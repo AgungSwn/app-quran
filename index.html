@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Al-Qur'an Candi Badut</title>
+<title>Evaluasi Ramadhan — Jama'ah Candi Badut</title>
 <meta name="theme-color" content="#d60080">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,23 +12,89 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+html,body{margin:0;height:100%;background:#fff;font-family:Poppins,system-ui,sans-serif;color:#1d2423}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #splash{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:2;transition:opacity .3s}
 #splash img{width:120px;height:120px;border-radius:24px}
+
+/* layar perkenalan untuk yang belum daftar */
+#intro{min-height:100%;overflow:auto;background:linear-gradient(160deg,#d60080 0%,#8e0057 55%,#5c0039 100%);color:#fff;
+  padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:auto}
+.head{display:flex;align-items:center;gap:14px}
+.head img{width:72px;height:72px;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.head h1{margin:0;font-size:clamp(26px,7vw,34px);line-height:1.1}
+.head p{margin:4px 0 0;opacity:.9;font-weight:500}
+.lead{font-size:16px;line-height:1.65;margin:22px 0 18px;opacity:.95}
+.fitur{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px}
+.fitur li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.fitur svg{width:40px;height:40px;padding:8px;border-radius:12px;background:#fff;stroke:#d60080;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fitur b{display:block;font-size:15px}
+.fitur span{font-size:14px;opacity:.9;line-height:1.5}
+.aksi{display:grid;gap:10px}
+.aksi button{min-height:52px;border-radius:14px;font:700 16px Poppins,system-ui,sans-serif;cursor:pointer}
+#bLanjut{border:0;background:#fff;color:#d60080;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#pilih{display:grid;gap:10px}
+#bDaftar{border:0;background:#fff;color:#d60080}
+#bMasuk{border:2px solid rgba(255,255,255,.8);background:transparent;color:#fff}
+.kecil{font-size:13px;opacity:.8;text-align:center;margin:16px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="splash"><img src="icon-192.png" alt="Candi Badut"></div>
-<iframe id="app" src="quran-app.html" title="Al-Qur'an Candi Badut" allow="clipboard-write; autoplay"></iframe>
+
+<main id="intro" hidden>
+ <div class="wrap">
+  <div class="head"><img src="icon-192.png" alt="CANDI BADUT"><div><h1>Evaluasi Ramadhan</h1><p>Jama'ah Candi Badut</p></div></div>
+  <p class="lead">Aplikasi untuk membantu jama'ah membaca Al-Qur'an dan mengevaluasi ibadah sehari-hari, terutama menyambut dan selama bulan Ramadhan. Semua catatan tersimpan di akun Anda sendiri dan bisa dibuka dari HP mana saja.</p>
+  <ul class="fitur">
+   <li><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 7h7M8 11h5"/></svg>
+     <div><b>Al-Qur'an digital</b><span>114 surah dengan huruf mushaf Kemenag, latin, terjemahan, tafsir, murottal, dan tanda batas baca.</span></div></li>
+   <li><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+     <div><b>Dashboard</b><span>Rangkuman ibadah Anda dalam angka dan grafik.</span></div></li>
+   <li><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+     <div><b>Utang Puasa</b><span>Catat utang puasa, cicil qadha, dan dapatkan jadwal qadha sebelum Ramadhan berikutnya.</span></div></li>
+   <li><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>
+     <div><b>5 Sukses Ramadhan</b><span>Puasa, Tarawih, Baca Qur'an sampai khatam, I'tikaf Lailatul Qodar, dan Zakat Fitrah.</span></div></li>
+   <li><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+     <div><b>PR Harian</b><span>Ceklis 13 Pengamalan Rutin lengkap dengan bacaan, arti, dan keutamaannya.</span></div></li>
+  </ul>
+  <div class="aksi">
+   <button id="bLanjut">Lanjut</button>
+   <div id="pilih" hidden>
+    <button id="bDaftar">Daftar baru</button>
+    <button id="bMasuk">Sudah punya akun? Masuk</button>
+   </div>
+  </div>
+  <p class="kecil">Cukup dengan nama dan PIN. Tanpa email, tanpa nomor HP.</p>
+ </div>
+</main>
+
+<iframe id="app" title="Evaluasi Ramadhan" allow="clipboard-write; autoplay" hidden></iframe>
+
 <script>
 {
-  const f=document.getElementById('app'),s=document.getElementById('splash');
-  // teruskan #surah-ayat dari alamat pembungkus ke aplikasi
-  if(location.hash)f.src='quran-app.html'+location.hash;
-  f.onload=()=>{s.style.opacity=0;setTimeout(()=>s.remove(),300)};
+  const f=document.getElementById('app'),s=document.getElementById('splash'),intro=document.getElementById('intro');
+  const ada=k=>{try{const v=localStorage.getItem(k);return v&&v!=='""'&&v!=='null'}catch(e){return false}};
+  const buka=hash=>{
+    intro.hidden=true;f.hidden=false;
+    f.onload=()=>{s.style.opacity=0;setTimeout(()=>s.remove(),300)};
+    f.src='quran-app.html'+(hash||'');
+  };
+  // sudah masuk, atau pernah daftar/masuk di HP ini -> langsung ke aplikasi
+  if(ada('qd_tok')||ada('qd_pernah'))buka(location.hash);
+  else{
+    intro.hidden=false;s.style.opacity=0;setTimeout(()=>s.remove(),300);
+    document.getElementById('bLanjut').onclick=e=>{e.target.hidden=true;document.getElementById('pilih').hidden=false};
+    document.getElementById('bDaftar').onclick=()=>buka('#daftar');
+    document.getElementById('bMasuk').onclick=()=>buka('#masuk');
+  }
 }
 </script>
 </body>
