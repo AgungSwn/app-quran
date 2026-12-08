@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1716);--soft:light-dark(#f6f7f5,#17211f);--ink:light-dark(#1d2423,#e8eeec);--mut:light-dark(#6b7573,#9aa7a4);--line:light-dark(#e6e9e7,#25312f);--pri:#0f8a74;--pri2:light-dark(#e3f3ef,#173a33);--gold:#b8874a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
 button,select,input{font:inherit;color:inherit}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -100,11 +101,16 @@ main{max-width:1040px;margin:auto;padding:16px}
   <select id="sTheme" style="min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px"><option value="">Ikuti perangkat</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
  <div style="text-align:right;margin-top:14px"><button class="btn" id="bClose">Selesai</button></div>
 </div></div>
+<div class="sheet" id="tf" hidden><div style="max-height:80vh;display:flex;flex-direction:column">
+ <h2 id="tfH">Tafsir</h2>
+ <div id="tfB" style="overflow:auto;white-space:pre-line;line-height:1.7"></div>
+ <div style="text-align:right;margin-top:14px"><button class="btn" id="tfC">Tutup</button></div>
+</div></div>
 <audio id="aud"></audio>
 
 <script>
 {
-const API='https://equran.id/api/v2';
+const API='/api';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -167,15 +173,20 @@ app.addEventListener('click',e=>{
   const d=e.target.closest('.dots');
   if(d){e.stopPropagation();const open=d.nextElementSibling;closePop();if(open)return;
     const n=+d.dataset.a,p=document.createElement('div');p.className='pop';
-    p.innerHTML=`<button data-act="last">Tandai terakhir baca</button><button data-act="play">${playing===n?'Hentikan audio':'Putar audio'}</button><button data-act="copy">Salin ayat</button><button data-act="link">Salin tautan ayat</button>`;
+    p.innerHTML=`<button data-act="last">Tandai terakhir baca</button><button data-act="play">${playing===n?'Hentikan audio':'Putar audio'}</button><button data-act="tafsir">Tafsir</button><button data-act="copy">Salin ayat</button><button data-act="link">Salin tautan ayat</button>`;
     p.onclick=ev=>{const act=ev.target.dataset.act;if(!act)return;const a=cur.ayat[n-1];closePop();
       if(act==='last'){store.set('last',{no:cur.nomor,nama:cur.namaLatin,ayat:n});fabUpdate();toast('Ditandai: '+cur.namaLatin+' ayat '+n)}
       if(act==='play')play(n);
+      if(act==='tafsir')tafsir(n);
       if(act==='copy')copy(`${a.teksArab}\n\n${a.teksLatin}\n\n"${a.teksIndonesia}" (QS. ${cur.namaLatin}: ${n})`);
       if(act==='link')copy(location.href.split('#')[0]+'#'+cur.nomor+'-'+n)};
     d.after(p)}
 });
 document.addEventListener('click',closePop);
+async function tafsir(n){
+  const b=$('#tfB');$('#tfH').textContent='Tafsir '+cur.namaLatin+' ayat '+n;b.textContent='Memuat…';$('#tf').hidden=false;
+  try{const d=await getJSON(API+'/tafsir?n='+cur.nomor+'&a='+n);b.textContent=d.teks}catch(e){b.textContent='Tafsir belum tersedia.'}
+}
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Tersalin'),()=>toast('Gagal menyalin'))}
 function play(n){
   if(playing===n){aud.pause();playing=null;return}
@@ -193,6 +204,7 @@ $('#bNext').onclick=()=>cur.suratSelanjutnya&&(location.hash=cur.suratSelanjutny
 
 const sh=$('#sheet');
 $('#bSet').onclick=()=>{$('#fs').value=set.fs;$('#cLat').checked=set.lat;$('#cTr').checked=set.tr;$('#sTheme').value=set.theme;sh.hidden=false};
+$('#tfC').onclick=()=>$('#tf').hidden=true;$('#tf').onclick=e=>{if(e.target.id==='tf')$('#tf').hidden=true};
 $('#bClose').onclick=()=>sh.hidden=true;sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
 $('#fs').oninput=e=>{set.fs=+e.target.value;applySet()};
 $('#cLat').onchange=e=>{set.lat=e.target.checked;applySet()};
