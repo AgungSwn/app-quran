@@ -1,29 +1,84 @@
 import { sql } from './_db.js';
 
-// Pengaturan pengurus, dikunci dengan SEED_KEY. Dipanggil oleh /admin.html.
-// POST {key, aksi:'simpan', pr:[{no,nama}...13], ramadhan_mulai:'YYYY-MM-DD', ramadhan_tahun:1448}
-// POST {key, aksi:'rekap'} -> jumlah jamaah terdaftar
+// Halaman pengurus, dikunci dengan SEED_KEY. Dipanggil oleh /admin.html.
+// POST {key, aksi:'statistik'}            -> angka ringkasan + pengaturan
+// POST {key, aksi:'simpan', ...pengaturan} -> simpan pengaturan, lalu kembalikan statistik
+const hariIniWIB = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+const mundur = (t, n) => { const d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+const KUNCI_TEKS = ['sodaqoh_bank', 'sodaqoh_rek', 'sodaqoh_nama', 'sodaqoh_ket'];
+
+async function simpan(b) {
+  const set = async (k, v) => sql`INSERT INTO pengaturan (kunci, nilai) VALUES (${k}, ${v})
+    ON CONFLICT (kunci) DO UPDATE SET nilai = EXCLUDED.nilai`;
+  if (Array.isArray(b.pr)) for (const x of b.pr) {
+    const no = parseInt(x.no, 10), nama = String(x.nama || '').trim().slice(0, 120);
+    if (no >= 1 && no <= 13 && nama) await sql`UPDATE pr_item SET nama = ${nama} WHERE no = ${no}`;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(b.ramadhan_mulai || '')) await set('ramadhan_mulai', b.ramadhan_mulai);
+  const th = parseInt(b.ramadhan_tahun, 10);
+  if (th > 1400 && th < 1600) await set('ramadhan_tahun', String(th));
+  if ('sodaqoh_aktif' in b) await set('sodaqoh_aktif', b.sodaqoh_aktif ? '1' : '0');
+  for (const k of KUNCI_TEKS) if (k in b) {
+    let v = String(b[k] || '').trim().slice(0, k === 'sodaqoh_ket' ? 400 : 60);
+    if (k === 'sodaqoh_rek') v = v.replace(/[^\d -]/g, '');
+    await set(k, v);
+  }
+}
+
+async function statistik() {
+  const t = hariIniWIB(), d7 = mundur(t, 6), d30 = mundur(t, 29), d14 = mundur(t, 13);
+  const [pg] = await sql`SELECT count(*)::int AS total,
+      count(*) FILTER (WHERE (dibuat AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS baru7 FROM jamaah`;
+  const [ak] = await sql`SELECT
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t})::int AS hari_ini,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7})::int AS h7,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d30})::int AS h30 FROM harian`;
+  const seri = await sql`SELECT to_char(g::date,'YYYY-MM-DD') AS tanggal,
+      (SELECT count(*) FROM harian h WHERE h.tanggal = g::date)::int AS n
+      FROM generate_series(${d14}::date, ${t}::date, interval '1 day') g ORDER BY g`;
+  const [bc] = await sql`SELECT (SELECT count(*) FROM tanda)::int AS pernah,
+      count(DISTINCT jamaah_id) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS h7,
+      count(*) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS klik7,
+      count(*)::int AS klik FROM aktivitas WHERE jenis = 'tandai'`;
+  const [pr] = await sql`SELECT count(DISTINCT jamaah_id)::int AS pernah,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t})::int AS hari_ini,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7})::int AS h7,
+      COALESCE(round(count(*) FILTER (WHERE tanggal >= ${d7})::numeric
+        / NULLIF(count(DISTINCT (jamaah_id, tanggal)) FILTER (WHERE tanggal >= ${d7}), 0), 1), 0)::float AS rata7
+      FROM pr_ceklis`;
+  const [lk] = await sql`SELECT count(*)::int AS lengkap FROM (SELECT jamaah_id FROM pr_ceklis WHERE tanggal = ${t}
+      GROUP BY jamaah_id HAVING count(*) = 13) x`;
+  const [sd] = await sql`SELECT count(DISTINCT jamaah_id)::int AS orang, count(*)::int AS klik,
+      count(*) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS klik7
+      FROM aktivitas WHERE jenis = 'salin_rek'`;
+  const [ut] = await sql`WITH x AS (SELECT u.jamaah_id, u.jumlah - count(q.*) AS sisa, count(q.*) AS sudah
+        FROM utang u LEFT JOIN qadha q ON q.utang_id = u.id GROUP BY u.id),
+      p AS (SELECT jamaah_id, sum(sisa) AS sisa, sum(sudah) AS sudah FROM x GROUP BY jamaah_id)
+      SELECT count(*)::int AS punya_catatan, count(*) FILTER (WHERE sisa > 0)::int AS masih,
+        COALESCE(sum(sisa),0)::int AS total_sisa, COALESCE(sum(sudah),0)::int AS total_qadha,
+        COALESCE(round(avg(sisa) FILTER (WHERE sisa > 0), 1), 0)::float AS rata_berutang,
+        COALESCE(max(sisa),0)::int AS terbanyak FROM p`;
+  const p = await sql`SELECT kunci, nilai FROM pengaturan`;
+  const prItem = await sql`SELECT no, nama FROM pr_item ORDER BY no`;
+  return { hari_ini: t, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
+    utang: { ...ut, rata_semua: pg.total ? Math.round(ut.total_sisa / pg.total * 10) / 10 : 0 },
+    pengaturan: Object.fromEntries(p.map(x => [x.kunci, x.nilai])), pr_item: prItem };
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ ok: false, message: 'Gunakan POST' });
-  const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  let b = {};
+  try { b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch (e) {}
   if (!process.env.SEED_KEY || b.key !== process.env.SEED_KEY)
     return res.status(401).json({ ok: false, message: 'Kunci pengurus salah' });
   try {
-    if (b.aksi === 'simpan') {
-      const pr = Array.isArray(b.pr) ? b.pr : [];
-      for (const x of pr) {
-        const no = parseInt(x.no, 10), nama = String(x.nama || '').trim().slice(0, 120);
-        if (no >= 1 && no <= 13 && nama) await sql`UPDATE pr_item SET nama = ${nama} WHERE no = ${no}`;
-      }
-      if (/^\d{4}-\d{2}-\d{2}$/.test(b.ramadhan_mulai || ''))
-        await sql`UPDATE pengaturan SET nilai = ${b.ramadhan_mulai} WHERE kunci = 'ramadhan_mulai'`;
-      const th = parseInt(b.ramadhan_tahun, 10);
-      if (th > 1400 && th < 1600)
-        await sql`UPDATE pengaturan SET nilai = ${String(th)} WHERE kunci = 'ramadhan_tahun'`;
-    }
-    const [r] = await sql`SELECT count(*)::int AS jamaah FROM jamaah`;
-    res.json({ ok: true, ...r });
+    if (b.aksi === 'simpan') await simpan(b);
+    res.json({ ok: true, ...(await statistik()) });
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, message: 'Terjadi kesalahan di server' });

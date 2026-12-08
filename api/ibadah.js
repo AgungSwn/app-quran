@@ -69,6 +69,7 @@ const aksi = {
     }
     const token = randomBytes(24).toString('hex');
     await sql`INSERT INTO sesi (token, jamaah_id) VALUES (${token}, ${j.id})`;
+    await sql`INSERT INTO harian (jamaah_id, tanggal) VALUES (${j.id}, ${hariIniWIB()}) ON CONFLICT DO NOTHING`;
     return { token, nama: j.nama };
   },
 
@@ -158,6 +159,7 @@ const aksi = {
       FROM surat WHERE nomor = ${s}`;
     if (!x || a > x.jumlah_ayat) throw new Salah('Ayat tidak valid');
     const idx = x.sebelum + a;
+    await sql`INSERT INTO aktivitas (jamaah_id, jenis) VALUES (${u.id}, 'tandai')`;
     await sql`INSERT INTO tanda (jamaah_id, surat, ayat) VALUES (${u.id}, ${s}, ${a})
       ON CONFLICT (jamaah_id) DO UPDATE SET surat = EXCLUDED.surat, ayat = EXCLUDED.ayat, diubah = now()`;
     const p = await pengaturan();
@@ -176,6 +178,13 @@ const aksi = {
         RETURNING khatam, idx`;
     }
     return { tanda: { surat: s, ayat: a }, baca, ramadhan: !!baca };
+  },
+
+  // ---------- Catatan klik (untuk statistik pengurus) ----------
+  async catat(b, req, u) {
+    if (!['salin_rek'].includes(b.jenis)) throw new Salah('Jenis tidak dikenal');
+    await sql`INSERT INTO aktivitas (jamaah_id, jenis) VALUES (${u.id}, ${b.jenis})`;
+    return {};
   },
 
   // ---------- Dashboard ----------
@@ -230,6 +239,8 @@ export default async function handler(req, res) {
     const f = aksi[b.aksi];
     if (!f) throw new Salah('Aksi tidak dikenal');
     const u = tanpaLogin.has(b.aksi) ? null : await siapa(req);
+    // catat hari aktif (sekali per hari per pengguna)
+    if (u) await sql`INSERT INTO harian (jamaah_id, tanggal) VALUES (${u.id}, ${hariIniWIB()}) ON CONFLICT DO NOTHING`;
     res.json({ ok: true, ...(await f(b, req, u)) });
   } catch (e) {
     if (!(e instanceof Salah)) console.error(e);
