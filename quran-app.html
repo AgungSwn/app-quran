@@ -294,7 +294,7 @@ app.addEventListener('click',e=>{
   const d=e.target.closest('.dots');
   if(d){e.stopPropagation();const open=d.nextElementSibling;closePop();if(open)return;
     const n=+d.dataset.a,p=document.createElement('div');p.className='pop';
-    p.innerHTML=`<button data-act="last">Tandai terakhir baca</button><button data-act="play">${playing===n?'Hentikan audio':'Putar audio'}</button><button data-act="tafsir">Tafsir</button><button data-act="copy">Salin ayat</button><button data-act="link">Salin tautan ayat</button>`;
+    p.innerHTML=`<button data-act="last"><svg class="ic" viewBox="0 0 24 24" style="color:var(--pri)"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Tandai akhir baca</button>`;
     p.onclick=ev=>{const act=ev.target.dataset.act;if(!act)return;const a=cur.ayat[n-1];closePop();
       if(act==='last'){store.set('last',{no:cur.nomor,nama:cur.namaLatin,ayat:n});fabUpdate();
         ib('tandai',{surat:cur.nomor,ayat:n}).then(j=>toast('Ditandai: '+cur.namaLatin+' ayat '+n+(j.ramadhan?' · dihitung untuk khatam Ramadhan':''))).catch(x=>toast('Ditandai di HP ini, gagal simpan ke akun: '+x.message))}
