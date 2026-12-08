@@ -39,7 +39,6 @@ main{max-width:1040px;margin:auto;padding:16px}
   <a class="logo" href="#dasbor">Evaluasi Harian</a>
   <div style="display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0">
   <div class="menu" id="uBox" hidden><button class="btn" id="bUser" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="uNama" style="font-weight:700;text-align:left"></span></button></div>
-  <button class="btn" id="bFull" aria-label="Layar penuh" title="Layar penuh" hidden><svg class="ic" viewBox="0 0 24 24"><path id="fIc" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="btn" id="bSet" aria-label="Pengaturan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
  </div>
@@ -168,6 +167,13 @@ main{max-width:1040px;margin:auto;padding:16px}
 .tr{margin:0;color:var(--ink)}
 .tr sup{color:var(--mut)}
 .mseg{max-width:320px;margin:14px auto 0}
+.sbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:14px}
+.sbar .mseg{margin:0;flex:1 1 220px}
+.bfok{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-weight:600;font-size:14px}
+body.fokus header,body.fokus #fab{display:none!important}
+body.fokus main{padding-top:calc(max(10px,env(safe-area-inset-top)) + 52px)}
+body.fokus .shead .sbar,body.fokus .pager{display:none}
+.xfok{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:600;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:18px 4px;border-bottom:1px solid var(--line);scroll-margin-top:130px}
 .ma{border-radius:10px;transition:background .3s;scroll-margin-top:140px}
 .ma.hl{background:var(--pri2)}
@@ -249,6 +255,7 @@ main{max-width:1040px;margin:auto;padding:16px}
  <div style="display:grid;gap:10px"><button class="pbtn" id="tgDMark">Tandai akhir baca di sini</button><button class="btn" id="tgDX" style="justify-content:center">Tutup</button></div>
 </div></div>
 <div class="tgc" id="tgC" hidden><span id="tgCTx"></span><div class="bar"><i id="tgCBar" style="width:0"></i></div><button id="tgCX">Batal</button></div>
+<button class="xfok" id="xFok" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Keluar layar penuh</button>
 <audio id="aud"></audio>
 
 <script>
@@ -314,7 +321,8 @@ async function renderSurah(no,ayat,tenang){
   const mk=n=>`<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(n)}</text></svg>`;
   const mus=set.mode==='mushaf';
   app.innerHTML=`<div class="shead"><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p>
-  <div class="seg mseg" role="group" aria-label="Tampilan baca"><button type="button" data-mode="ayat" aria-pressed="${!mus}">Per ayat</button><button type="button" data-mode="mushaf" aria-pressed="${mus}">Mushaf</button></div>${bism}</div>
+  <div class="sbar"><div class="seg mseg" role="group" aria-label="Tampilan baca"><button type="button" data-mode="ayat" aria-pressed="${!mus}">Per ayat</button><button type="button" data-mode="mushaf" aria-pressed="${mus}">Mushaf</button></div>
+  <button type="button" class="bfok" id="bFok"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Layar penuh</button></div>${bism}</div>
   ${mus?`<div class="mushaf">${s.ayat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${esc(a.teksArab)} <button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button></span>`).join(' ')}</div>
   <p class="note" style="text-align:center">Ketuk nomor ayat untuk menandai akhir baca.</p>`:
   s.ayat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
@@ -329,6 +337,7 @@ async function renderSurah(no,ayat,tenang){
     let vis=0;for(const a of s.ayat){const el=$('#a'+a.nomorAyat);if(el&&el.getBoundingClientRect().bottom>150){vis=a.nomorAyat;break}}
     renderSurah(no,scrollY>200?vis:0,true)});
   tgAmati();
+  $('#bFok').onclick=()=>fokus(true);
   if(ayat){const el=$('#a'+ayat);if(el){el.scrollIntoView();if(!tenang)el.classList.add('hl');$('#sAyat').value=ayat;setTimeout(()=>el.classList.remove('hl'),2500)}}
   else scrollTo(0,0);
 }
@@ -502,13 +511,19 @@ function tgSelesai(t){
 }
 $('#tgCX').onclick=()=>{store.set('tgt',null);app.style.paddingBottom='';if(tgObs){tgObs.disconnect();tgObs=null}$('#tgC').hidden=true;toast('Target baca dibatalkan')};
 
-// ================= Layar penuh =================
-{const b=$('#bFull'),fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
- if(document.fullscreenEnabled||document.webkitFullscreenEnabled){b.hidden=false;
-  b.onclick=()=>{try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-    else{const el=document.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>toast('Layar penuh tidak didukung di sini'))}}catch(e){toast('Layar penuh tidak didukung di sini')}};
-  const upd=()=>{$('#fIc').setAttribute('d',fsOn()?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');b.setAttribute('aria-label',fsOn()?'Keluar layar penuh':'Layar penuh')};
-  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);}}
+// ================= Layar penuh (khusus halaman Al-Qur'an) =================
+// Semua HP: sembunyikan menu & bilah atas. Browser yang mendukung (Android/PC) sekalian masuk layar penuh sungguhan.
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fokus(on){
+  document.body.classList.toggle('fokus',on);$('#xFok').hidden=!on;
+  try{
+    if(on&&!fsOn()){const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}}
+    if(!on&&fsOn()){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f)f.call(document)}
+  }catch(e){}
+}
+$('#xFok').onclick=()=>fokus(false);
+const fsKeluar=()=>{if(!fsOn()&&document.body.classList.contains('fokus')&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))fokus(false)};
+document.addEventListener('fullscreenchange',fsKeluar);document.addEventListener('webkitfullscreenchange',fsKeluar);
 
 // ---------- Dashboard ----------
 async function renderDasbor(){
@@ -701,6 +716,7 @@ async function route(){
   closePop();aud.pause();playing=null;
   const hs=location.hash.slice(1),m=hs.match(/^(\d{1,3})(?:-(\d{1,3}))?$/);
   const tab=['dasbor','utang','sukses','pr'].includes(hs)?hs:'quran';
+  if(!m&&document.body.classList.contains('fokus'))fokus(false);
   const masuk=!!tok;$('#tabs').hidden=!masuk;$('#uBox').hidden=!masuk;$('#uNama').textContent=namaku;
   if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Jamaah Candi Badut";scrollTo(0,0);return renderAuth()}
   syncTanda();
