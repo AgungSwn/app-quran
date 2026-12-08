@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengurus — Jamaah Candi Badut</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font:16px/1.5 Poppins,system-ui,sans-serif;color:#1d2423;background:#fff}
+main{max-width:620px;margin:auto;padding:24px 16px 60px}
+h1{color:#d60080;margin:0 0 4px;font-size:28px}
+p{color:#6b7573;margin:0 0 16px}
+label{display:block;margin:10px 0 4px;font-weight:600}
+input{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
+.pr{display:grid;grid-template-columns:32px 1fr;gap:8px;align-items:center;margin:6px 0}
+.pr span{font-weight:700;color:#d60080;text-align:right}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;min-height:46px;padding:0 22px;margin-top:16px;border:0;border-radius:10px;background:#d60080;color:#fff;cursor:pointer}
+#st{margin-top:12px;font-weight:600}
+#st.ok{color:#0b6b3a}#st.err{color:#a11b1b}
+#isi[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+ <h1>Pengaturan pengurus</h1>
+ <p>Nama 13 PR harian dan tanggal Ramadhan berikutnya. Berlaku untuk semua jamaah.</p>
+ <label>Kunci pengurus (sama dengan SEED_KEY)</label>
+ <input id="key" type="password" autocomplete="off">
+ <button id="buka">Buka</button>
+ <div id="isi" hidden>
+  <h2 style="margin:24px 0 4px">13 Pengamalan Rutin</h2>
+  <div id="prs"></div>
+  <h2 style="margin:24px 0 4px">Ramadhan berikutnya</h2>
+  <div class="g2">
+   <div><label>Tanggal 1 Ramadhan</label><input id="rm" type="date"></div>
+   <div><label>Tahun Hijriah</label><input id="rt" type="number" min="1400" max="1600"></div>
+  </div>
+  <button id="simpan">Simpan</button>
+ </div>
+ <div id="st"></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),st=(t,c)=>{$('st').textContent=t;$('st').className=c||''};
+async function api(body){const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:$('key').value.trim(),...body})});const j=await r.json();if(!j.ok)throw new Error(j.message);return j}
+$('buka').onclick=async()=>{
+  try{
+    const j=await api({aksi:'rekap'});
+    const i=await (await fetch('/api/ibadah',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"aksi":"info"}'})).json();
+    $('prs').innerHTML='';
+    i.pr.forEach(p=>{const d=document.createElement('div');d.className='pr';d.innerHTML='<span></span><input maxlength="120">';d.querySelector('span').textContent=p.no;const inp=d.querySelector('input');inp.value=p.nama;inp.dataset.no=p.no;$('prs').append(d)});
+    $('rm').value=i.pengaturan.ramadhan_mulai||'';$('rt').value=i.pengaturan.ramadhan_tahun||'';
+    $('isi').hidden=false;st('Terbuka. Jamaah terdaftar: '+j.jamaah+' orang.','ok');
+  }catch(e){st(e.message,'err')}
+};
+$('simpan').onclick=async()=>{
+  try{
+    const pr=[...$('prs').querySelectorAll('input')].map(i=>({no:+i.dataset.no,nama:i.value}));
+    const j=await api({aksi:'simpan',pr,ramadhan_mulai:$('rm').value,ramadhan_tahun:$('rt').value});
+    st('✓ Tersimpan. Jamaah terdaftar: '+j.jamaah+' orang.','ok');
+  }catch(e){st(e.message,'err')}
+};
+}
+</script>
+</body>
+</html>

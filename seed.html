@@ -15,7 +15,9 @@ button{font:inherit;font-weight:700;min-height:46px;padding:0 20px;margin-top:10
 button[disabled]{opacity:.5}
 .bar{height:12px;background:#f2e3ec;border-radius:99px;overflow:hidden;margin:18px 0 8px}
 .bar i{display:block;height:100%;width:0;background:#d60080;transition:width .2s}
-#log{font:13px/1.5 ui-monospace,monospace;background:#f6f7f5;border-radius:10px;padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap}
+#st.ok{background:#e6f6ee;color:#0b6b3a;border:1px solid #9fd9b8;border-radius:10px;padding:12px 14px;font-weight:700}
+#st.err{background:#fdecec;color:#a11b1b;border:1px solid #f1b3b3;border-radius:10px;padding:12px 14px;font-weight:700}
+#log{margin-top:12px;font:13px/1.5 ui-monospace,monospace;background:#f6f7f5;border-radius:10px;padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -33,7 +35,7 @@ button[disabled]{opacity:.5}
 const $=s=>document.getElementById(s),log=t=>{$('log').textContent+=t+'\n';$('log').scrollTop=1e9};
 $('go').onclick=async()=>{
   const key=$('key').value.trim();if(!key){$('st').textContent='Isi kuncinya dulu.';return}
-  $('go').disabled=true;let gagal=[];
+  $('go').disabled=true;$('st').className='';let gagal=[];
   for(let n=1;n<=114;n++){
     let ok=false;
     for(let coba=1;coba<=3&&!ok;coba++){
@@ -48,7 +50,8 @@ $('go').onclick=async()=>{
     $('bar').style.width=(n/114*100)+'%';$('st').textContent='Surah '+n+' dari 114';
   }
   const c=await (await fetch('/api/seed?key='+encodeURIComponent(key)+'&cek=1')).json();
-  $('st').textContent=(gagal.length?'Selesai dengan '+gagal.length+' surah gagal: '+gagal.join(', ')+'. Klik lagi untuk mengulang. ':'Selesai. ')+
+  $('st').className=gagal.length?'err':'ok';
+  $('st').textContent=(gagal.length?'✗ ':'✓ ')+(gagal.length?'Selesai dengan '+gagal.length+' surah gagal: '+gagal.join(', ')+'. Klik lagi untuk mengulang. ':'Selesai, semua berhasil. ')+
     'Isi database: '+c.surat+' surah, '+c.ayat+' ayat, '+c.tafsir+' tafsir.';
   $('go').disabled=false;
 };

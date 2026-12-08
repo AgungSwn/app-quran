@@ -26,6 +26,9 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .lnk{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;background:none;border:0;cursor:pointer;color:var(--ink)}
 .lnk[disabled]{opacity:.35;cursor:default}
 main{max-width:1040px;margin:auto;padding:16px}
+.tabs{display:flex;gap:4px;max-width:1040px;margin:auto;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 10px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--pri);border-bottom-color:var(--pri)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -35,6 +38,9 @@ main{max-width:1040px;margin:auto;padding:16px}
   <a class="logo" href="#">Qur'an Digital</a>
   <button class="btn" id="bSet" aria-label="Pengaturan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
+ <nav class="tabs" id="tabs" aria-label="Menu utama">
+  <a href="#" data-t="quran">Al-Qur'an</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#pr" data-t="pr">PR Harian</a>
+ </nav>
  <div class="nav" id="nav" hidden>
   <a class="lnk" href="#"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Daftar Surah</a>
   <span style="flex:1"></span>
@@ -58,6 +64,49 @@ main{max-width:1040px;margin:auto;padding:16px}
 .card b{display:block}.card small{color:var(--mut);font-size:13px}
 .card .ar{margin-left:auto;font-family:var(--af);font-size:24px;color:var(--pri)}
 .msg{padding:40px 16px;text-align:center;color:var(--mut)}
+</style>
+<style>
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin:6px 0 18px}
+.ph h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.1}
+.ph p{margin:4px 0 0;color:var(--mut)}
+.who{font-size:14px;color:var(--mut)}.who button{border:0;background:none;color:var(--pri);font-weight:600;cursor:pointer;min-height:44px;padding:0 4px}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);margin-bottom:14px}
+.box h2{margin:0 0 10px;font-size:18px}
+.big{font-size:clamp(34px,7vw,52px);font-weight:700;line-height:1;color:var(--pri)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px}
+.sum .box{margin:0;background:var(--soft);border:0}
+.sum small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.bar{height:10px;border-radius:99px;background:var(--pri2);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+.f label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.in{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px;width:100%}
+.pbtn{min-height:44px;border:0;border-radius:10px;padding:0 18px;background:var(--pri);color:#fff;font-weight:700;cursor:pointer}
+.gbtn{white-space:nowrap;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);cursor:pointer;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;border-radius:99px;background:var(--pri2);font-size:13px;white-space:nowrap}
+.chip button{border:0;background:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:var(--pri);font-size:16px}
+.err{color:#c4162a;font-weight:600;min-height:1.5em;margin:8px 0 0}
+.jd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.jd div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--soft);font-size:14px}
+.jd b{display:block;font-size:15px}
+.rh{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:4px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.rh.hd{font-weight:700;color:var(--mut);font-size:12px;border-bottom:2px solid var(--line)}
+.rh.today{background:var(--pri2);border-radius:10px}
+.rh small{display:block;color:var(--mut);font-size:12px}
+.rh input[type=checkbox],.pri input{width:24px;height:24px;accent-color:var(--pri);justify-self:center}
+.rh input[type=number]{width:100%;max-width:70px;min-height:36px;border:1px solid var(--line);border-radius:8px;text-align:center;background:var(--bg);font-size:16px;justify-self:center}
+.pri{display:flex;align-items:center;gap:14px;min-height:54px;padding:6px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.pri .n{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--pri2);color:var(--pri);font-weight:700;font-size:13px}
+.pri.ok span:not(.n){color:var(--mut);text-decoration:line-through}
+.pri input{margin-left:auto;flex:none}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.dnav b{text-align:center;font-size:17px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:6px}
+.wk div{display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--mut);height:100%;grid-template-rows:1fr auto auto}
+.wk i{align-self:end;width:70%;max-width:34px;background:var(--pri);border-radius:6px 6px 2px 2px;min-height:3px}
+.wk div.sel{color:var(--pri);font-weight:700}
+.note{font-size:13px;color:var(--mut)}
 </style>
 <main id="app"><div class="msg">Memuat…</div></main>
 
@@ -108,7 +157,7 @@ main{max-width:1040px;margin:auto;padding:16px}
  <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="28" max="64" step="2"></label>
  <div style="padding-top:10px">Jenis huruf Arab</div>
  <div class="fts" id="fts">
-  <button data-f="amiri"><b style="font-family:'Amiri Quran',Amiri,serif">بِسْمِ اللّٰهِ</b><small>Amiri (mirip NU)</small></button>
+  <button data-f="amiri"><b style="font-family:'Amiri Quran',Amiri,serif">بِسْمِ اللّٰهِ</b><small>Amiri</small></button>
   <button data-f="sch"><b style="font-family:'Scheherazade New',serif">بِسْمِ اللّٰهِ</b><small>Scheherazade</small></button>
   <button data-f="lpmq"><b style="font-family:'LPMQ Isep Misbah',serif">بِسْمِ اللّٰهِ</b><small>LPMQ Kemenag</small></button>
  </div>
@@ -142,9 +191,9 @@ const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const store={get(k,d){try{const v=localStorage.getItem('qd_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qd_'+k,JSON.stringify(v))}catch(e){}}};
 const TB={1:'0',2:'.015em',3:'.03em'};
 const AF={amiri:"'Amiri Quran',Amiri,serif",sch:"'Scheherazade New',serif",lpmq:"'LPMQ Isep Misbah','Amiri Quran',serif"};
-const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:2,f:'amiri'},store.get('set',{}));
-// versi 3: LPMQ sudah tebal, kembali ke ketebalan asli
-if(!set.v4){set.f='amiri';set.w=2;set.v4=1}
+const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:1,f:'lpmq'},store.get('set',{}));
+// versi 5: kembali ke LPMQ, ketebalan normal
+if(!set.v5){set.f='lpmq';set.w=1;set.v5=1}
 // versi 2: huruf Arab lebih besar, latin & terjemahan dinyalakan lagi
 if(!set.v2){set.fs=40;set.lat=true;set.tr=true;set.v2=1}
 let list=[],cache={},cur=null,playing=null;
@@ -172,7 +221,7 @@ function fabUpdate(){
 }
 
 function renderHome(q=''){
-  nav.hidden=true;document.title="Al-Qur'an Digital";
+  nav.hidden=true;document.title="Al-Qur'an Digital — Jamaah Candi Badut";
   const k=q.toLowerCase().replace(/[^a-z0-9]/g,'');
   const rows=list.filter(s=>!k||(s.namaLatin+s.arti+s.nomor).toLowerCase().replace(/[^a-z0-9]/g,'').includes(k));
   app.innerHTML=`<section class="hero"><h1>Al-Qur'an Digital</h1><p>Jamaah Candi Badut</p>
@@ -248,18 +297,201 @@ $('#cLat').onchange=e=>{set.lat=e.target.checked;applySet()};
 $('#cTr').onchange=e=>{set.tr=e.target.checked;applySet()};
 $('#sTheme').onchange=e=>{set.theme=e.target.value;applySet()};
 
+
+// ================= Fitur jamaah: masuk, Utang Puasa, 5 Sukses, PR =================
+const HARI=['Ahad','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear();
+const fmtS=d=>d.getDate()+' '+BLN[d.getMonth()];
+let hijri=null;try{hijri=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'})}catch(e){}
+function hij(d){if(!hijri)return null;const p=hijri.formatToParts(d);return{d:+p.find(x=>x.type==='day').value,m:+p.find(x=>x.type==='month').value}}
+// hari yang tidak boleh/tidak dipakai untuk qadha: bulan Ramadhan, 1 Syawal, 10–13 Dzulhijjah
+function terlarang(d){const h=hij(d);if(!h)return false;return h.m===9||(h.m===10&&h.d===1)||(h.m===12&&h.d>=10&&h.d<=13)}
+
+let tok=store.get('tok',''),namaku=store.get('nama',''),info=null;
+async function ib(aksi,data={}){
+  const r=await fetch(API+'/ibadah',{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({aksi,...data})});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&tok&&aksi!=='masuk'){tok='';store.set('tok','');route();throw new Error('Sesi habis, silakan masuk lagi')}
+  if(!r.ok||!j.ok)throw new Error(j.message||('Gagal ('+r.status+')'));
+  return j;
+}
+async function getInfo(){if(!info)info=await ib('info');return info}
+const whoLine=()=>`<div class="who">Masuk sebagai <b>${esc(namaku)}</b> · <button id="bOut">Keluar</button></div>`;
+function bindOut(){const b=$('#bOut');if(b)b.onclick=async()=>{try{await ib('keluar')}catch(e){}tok='';store.set('tok','');route()}}
+
+function renderMasuk(judul){
+  let daftar=false;
+  app.innerHTML=`<div class="ph"><div><h1>${judul}</h1><p>Masuk dulu supaya catatan ibadah Anda tersimpan dan bisa dibuka dari HP lain.</p></div></div>
+  <form class="box" id="fm" style="max-width:440px">
+    <h2 id="fmH">Masuk</h2>
+    <div class="f" style="grid-template-columns:1fr">
+      <label>Nama<input class="in" id="mNama" autocomplete="username" maxlength="60" placeholder="mis. Agung Swn" required></label>
+      <label>PIN (4–6 angka)<input class="in" id="mPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="current-password" required></label>
+    </div>
+    <p class="err" id="mErr"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="pbtn" id="mGo">Masuk</button>
+    <button type="button" class="gbtn" id="mTog">Daftar baru</button></div>
+    <p class="note">Ingat nama dan PIN Anda. PIN tidak bisa dilihat siapa pun, termasuk pengurus.</p>
+  </form>`;
+  $('#mTog').onclick=()=>{daftar=!daftar;$('#fmH').textContent=daftar?'Daftar baru':'Masuk';$('#mGo').textContent=daftar?'Daftar':'Masuk';$('#mTog').textContent=daftar?'Sudah punya akun? Masuk':'Daftar baru';$('#mErr').textContent=''};
+  $('#fm').onsubmit=async e=>{e.preventDefault();$('#mErr').textContent='';$('#mGo').disabled=true;
+    try{const j=await ib('masuk',{nama:$('#mNama').value,pin:$('#mPin').value,daftar});tok=j.token;namaku=j.nama;store.set('tok',tok);store.set('nama',namaku);toast(daftar?'Pendaftaran berhasil':'Selamat datang, '+namaku);route()}
+    catch(x){$('#mErr').textContent=x.message}finally{const b=$('#mGo');if(b)b.disabled=false}};
+}
+
+// ---------- Utang Puasa ----------
+async function renderUtang(){
+  if(!tok)return renderMasuk('Utang Puasa');
+  app.innerHTML='<div class="msg">Memuat…</div>';
+  const [inf,d]=await Promise.all([getInfo(),ib('utang_list')]);
+  const ut=d.utang,thR=+inf.pengaturan.ramadhan_tahun||1448;
+  const batas=addD(pd(inf.pengaturan.ramadhan_mulai||'2027-02-08'),-1),hariIni=new Date();hariIni.setHours(0,0,0,0);
+  const total=ut.reduce((a,u)=>a+u.jumlah,0),sudah=ut.reduce((a,u)=>a+u.qadha.length,0),sisa=total-sudah;
+  const sisaHari=Math.max(0,Math.round((batas-hariIni)/864e5));
+  const mode=store.get('qmode','sk');
+  // jadwal qadha yang disarankan
+  const sudahSet=new Set(ut.flatMap(u=>u.qadha));const jadwal=[];
+  for(let d=addD(hariIni,1);d<=batas&&jadwal.length<sisa;d=addD(d,1)){
+    const w=d.getDay();if(terlarang(d)||sudahSet.has(ymd(d)))continue;
+    if(mode==='sk'?(w===1||w===4):w!==5)jadwal.push(d);
+  }
+  const kurang=sisa-jadwal.length;
+  app.innerHTML=`<div class="ph"><div><h1>Utang Puasa</h1><p>Catat utang puasa Ramadhan dan cicil qadha-nya.</p></div>${whoLine()}</div>
+  <div class="sum">
+    <div class="box"><div class="big">${sisa}</div><small>hari utang belum dibayar</small></div>
+    <div class="box"><div class="big">${sudah}<span style="font-size:.5em;color:var(--mut)"> / ${total}</span></div><small>hari sudah di-qadha</small></div>
+    <div class="box"><div class="big">${sisaHari}</div><small>hari lagi sampai batas: ${fmt(batas)} (sebelum Ramadhan ${thR} H)</small></div>
+  </div>
+  <div class="box"><h2>Tambah catatan utang</h2>
+    <form class="f" id="fu">
+      <label>Ramadhan tahun (H)<input class="in" id="uTh" type="number" min="1400" max="1600" value="${thR-1}" required></label>
+      <label>Jumlah hari<input class="in" id="uJm" type="number" min="1" max="30" value="1" required></label>
+      <label>Keterangan<input class="in" id="uCt" maxlength="200" placeholder="mis. haid, sakit, safar"></label>
+      <button class="pbtn">Simpan</button>
+    </form><p class="err" id="uErr"></p></div>
+  ${ut.map(u=>{const s=u.jumlah-u.qadha.length;return `<div class="box" data-u="${u.id}">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+      <h2 style="margin:0">Ramadhan ${u.tahun} H — ${u.jumlah} hari</h2>
+      <b style="color:${s?'var(--pri)':'#0b8a4a'}">${s?'Sisa '+s+' hari':'Lunas ✓'}</b></div>
+    ${u.catatan?`<div class="note">${esc(u.catatan)}</div>`:''}
+    <div class="bar"><i style="width:${Math.round(u.qadha.length/u.jumlah*100)}%"></i></div>
+    <div class="chips">${u.qadha.map(t=>`<span class="chip">${fmtS(pd(t))} ${pd(t).getFullYear()}<button data-del="${t}" aria-label="Hapus qadha ${t}">×</button></span>`).join('')||'<span class="note">Belum ada qadha.</span>'}</div>
+    <div class="f" style="margin-top:12px">
+      ${s?`<label>Tanggal qadha<input class="in" type="date" data-tg value="${ymd(hariIni)}" max="${ymd(hariIni)}"></label><button class="pbtn" data-add>Catat sudah qadha</button>`:''}
+      <button class="gbtn" data-hapus style="justify-self:start">Hapus catatan ini</button>
+    </div></div>`}).join('')}
+  ${sisa?`<div class="box"><h2>Jadwal qadha yang disarankan</h2>
+    <div class="f" style="margin-bottom:10px"><label>Pola<select class="in" id="qMode"><option value="sk"${mode==='sk'?' selected':''}>Senin & Kamis</option><option value="all"${mode==='all'?' selected':''}>Setiap hari (kecuali Jumat)</option></select></label></div>
+    <p class="note">${sisa} hari dijadwalkan mulai besok sampai ${fmt(batas)}. Hari raya dan hari tasyrik otomatis dilewati.</p>
+    ${kurang>0?`<p class="err">Pola ini hanya cukup untuk ${jadwal.length} hari sebelum batas. Pilih "Setiap hari" atau mulai cicil sekarang.</p>`:''}
+    <div class="jd">${jadwal.map(d=>`<div><span><b>${HARI[d.getDay()]}</b>${fmtS(d)} ${d.getFullYear()}</span><button class="gbtn" data-jd="${ymd(d)}">Sudah</button></div>`).join('')}</div></div>`:''}
+  <p class="note">Batas qadha mengikuti tanggal 1 Ramadhan ${thR} H (${fmt(pd(inf.pengaturan.ramadhan_mulai))}) yang diatur pengurus; tanggal ini perkiraan.</p>`;
+  bindOut();
+  const ulang=async f=>{try{await f();renderUtang()}catch(x){toast(x.message)}};
+  $('#fu').onsubmit=e=>{e.preventDefault();ulang(()=>ib('utang_simpan',{tahun:$('#uTh').value,jumlah:$('#uJm').value,catatan:$('#uCt').value}))};
+  const qm=$('#qMode');if(qm)qm.onchange=()=>{store.set('qmode',qm.value);renderUtang()};
+  app.querySelectorAll('[data-u]').forEach(b=>{const id=+b.dataset.u;
+    b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>ulang(()=>ib('qadha',{utang_id:id,tanggal:x.dataset.del,hapus:1})));
+    const a=b.querySelector('[data-add]');if(a)a.onclick=e=>{e.preventDefault();ulang(()=>ib('qadha',{utang_id:id,tanggal:b.querySelector('[data-tg]').value}))};
+    const hb=b.querySelector('[data-hapus]');hb.onclick=e=>{e.preventDefault();if(hb.dataset.y){ulang(()=>ib('utang_hapus',{id}))}else{hb.dataset.y=1;hb.textContent='Yakin hapus? Klik lagi'}};
+  });
+  // tombol "Sudah" di jadwal: masuk ke utang tertua yang belum lunas
+  app.querySelectorAll('[data-jd]').forEach(x=>x.onclick=()=>{const u=ut.find(u=>u.qadha.length<u.jumlah);if(u)ulang(()=>ib('qadha',{utang_id:u.id,tanggal:x.dataset.jd}))});
+}
+
+// ---------- 5 Sukses ----------
+async function renderSukses(){
+  if(!tok)return renderMasuk('5 Sukses Ramadhan');
+  app.innerHTML='<div class="msg">Memuat…</div>';
+  const inf=await getInfo(),thR=+inf.pengaturan.ramadhan_tahun||1448;
+  const th=store.get('sth',thR);
+  const d=await ib('sukses_get',{tahun:th});
+  const H={};d.hari.forEach(x=>H[x.hari]=x);const T=d.target;
+  const mulai=th===thR?pd(inf.pengaturan.ramadhan_mulai):null,hariIni=ymd(new Date());
+  const sum=k=>d.hari.reduce((a,x)=>a+(k==='quran'?+x.quran:x[k]?1:0),0);
+  const juz=sum('quran'),targetJuz=T.target_khatam*30,malam=d.hari.filter(x=>x.hari>=21&&x.malam).length;
+  const card=(nama,nilai,dari,ket)=>`<div class="box"><b>${nama}</b><div class="big" style="font-size:34px;margin-top:6px">${nilai}<span style="font-size:.5em;color:var(--mut)"> / ${dari}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(parseFloat(nilai)/dari*100))}%"></i></div><small>${ket}</small></div>`;
+  app.innerHTML=`<div class="ph"><div><h1>5 Sukses Ramadhan</h1><p>Puasa, Tarawih, Baca Qur'an, Lailatul Qodar, Zakat Fitrah.</p></div>${whoLine()}</div>
+  <div class="f" style="margin-bottom:14px;max-width:420px"><label>Ramadhan tahun (H)<select class="in" id="sTh">${[thR+1,thR,thR-1,thR-2].map(y=>`<option${y===th?' selected':''}>${y}</option>`).join('')}</select></label>
+  <label>Target khatam<select class="in" id="sTg">${[1,2,3,4,5,6,10].map(n=>`<option value="${n}"${n===T.target_khatam?' selected':''}>${n}× khatam</option>`).join('')}</select></label></div>
+  <div class="sum">
+    ${card('1. Puasa',sum('puasa'),30,'hari puasa')}
+    ${card('2. Tarawih',sum('tarawih'),30,'malam tarawih')}
+    ${card("3. Baca Qur'an",+juz.toFixed(1),targetJuz,'juz · '+Math.floor(juz/30)+' kali khatam')}
+    ${card('4. Lailatul Qodar',malam,10,'malam ibadah di 10 malam terakhir')}
+    <div class="box"><b>5. Zakat Fitrah</b><label style="display:flex;gap:10px;align-items:center;margin:12px 0 8px;font-weight:600"><input type="checkbox" id="zk" style="width:24px;height:24px;accent-color:var(--pri)"${T.zakat?' checked':''}> Sudah bayar</label>
+      <input class="in" type="date" id="zt" value="${T.zakat_tgl||''}" aria-label="Tanggal bayar zakat"><small>${T.zakat?'Alhamdulillah, sudah ditunaikan':'Tunaikan sebelum sholat Idul Fitri'}</small></div>
+  </div>
+  <div class="box"><h2>Ceklis harian</h2>
+    <div class="rh hd"><span>Hari</span><span style="text-align:center">Puasa</span><span style="text-align:center">Tarawih</span><span style="text-align:center">Juz</span><span style="text-align:center">Malam</span></div>
+    ${Array.from({length:30},(_,i)=>{const n=i+1,x=H[n]||{},tg=mulai?addD(mulai,i):null,today=tg&&ymd(tg)===hariIni;
+      return `<div class="rh${today?' today':''}" data-h="${n}"><span><b>Ke-${n}</b>${tg?`<small>${fmtS(tg)}</small>`:''}</span>
+      <input type="checkbox" data-k="puasa" aria-label="Puasa hari ${n}"${x.puasa?' checked':''}>
+      <input type="checkbox" data-k="tarawih" aria-label="Tarawih malam ${n}"${x.tarawih?' checked':''}>
+      <input type="number" data-k="quran" min="0" max="30" step="0.5" inputmode="decimal" aria-label="Juz dibaca hari ${n}" value="${x.quran||''}" placeholder="0">
+      ${n>=21?`<input type="checkbox" data-k="malam" aria-label="Ibadah malam ${n}"${x.malam?' checked':''}>`:'<span></span>'}</div>`}).join('')}
+    <p class="note">"Juz" = jumlah juz yang dibaca hari itu (boleh 0,5). "Malam" = menghidupkan malam untuk mencari Lailatul Qodar, malam ke-21 sampai 30.</p>
+  </div>`;
+  bindOut();
+  $('#sTh').onchange=e=>{store.set('sth',+e.target.value);renderSukses()};
+  const simpanT=async()=>{try{await ib('sukses_target',{tahun:th,target_khatam:$('#sTg').value,zakat:$('#zk').checked,zakat_tgl:$('#zt').value});renderSukses()}catch(x){toast(x.message)}};
+  $('#sTg').onchange=simpanT;$('#zk').onchange=()=>{if($('#zk').checked&&!$('#zt').value)$('#zt').value=hariIni;simpanT()};$('#zt').onchange=simpanT;
+  const timer={};
+  app.querySelectorAll('.rh[data-h]').forEach(r=>{const n=+r.dataset.h;
+    const kirim=()=>{clearTimeout(timer[n]);timer[n]=setTimeout(async()=>{
+      const v=k=>r.querySelector(`[data-k="${k}"]`);
+      try{await ib('sukses_hari',{tahun:th,hari:n,puasa:v('puasa').checked,tarawih:v('tarawih').checked,quran:v('quran').value,malam:v('malam')?v('malam').checked:false});toast('Tersimpan')}
+      catch(x){toast(x.message)}},600)};
+    r.querySelectorAll('input').forEach(i=>i.addEventListener('change',kirim));
+  });
+}
+
+// ---------- PR Harian ----------
+async function renderPR(){
+  if(!tok)return renderMasuk('PR Harian');
+  app.innerHTML='<div class="msg">Memuat…</div>';
+  const inf=await getInfo();
+  const tg=store.get('prtg','')||ymd(new Date()),t=pd(tg);
+  const dari=ymd(addD(t,-6));
+  const d=await ib('pr_get',{dari,sampai:tg});
+  const done=new Set(d.ceklis[tg]||[]),n=done.size,belumDiisi=inf.pr.every(p=>/^Pengamalan \d+$/.test(p.nama));
+  const isToday=tg===ymd(new Date());
+  app.innerHTML=`<div class="ph"><div><h1>PR Harian</h1><p>13 Pengamalan Rutin.</p></div>${whoLine()}</div>
+  <div class="dnav"><button class="gbtn" id="pPrev" aria-label="Hari sebelumnya">‹ Kemarin</button><b>${isToday?'Hari ini, ':''}${fmt(t)}</b><button class="gbtn" id="pNext"${isToday?' disabled':''} aria-label="Hari berikutnya">Besok ›</button></div>
+  <div class="sum"><div class="box"><div class="big">${n}<span style="font-size:.5em;color:var(--mut)"> / 13</span></div><div class="bar"><i style="width:${Math.round(n/13*100)}%"></i></div><small>${n===13?'Lengkap, alhamdulillah':'pengamalan sudah dikerjakan'}</small></div>
+  <div class="box"><b>7 hari terakhir</b><div class="wk">${Array.from({length:7},(_,i)=>{const x=addD(t,i-6),c=(d.ceklis[ymd(x)]||[]).length;return `<div class="${i===6?'sel':''}"><i style="height:${Math.max(3,c/13*80)}px"></i><span>${c}</span><span>${HARI[x.getDay()].slice(0,3)}</span></div>`}).join('')}</div></div></div>
+  ${belumDiisi?'<p class="err">Nama 13 PR belum diisi pengurus. Sementara tampil sebagai "Pengamalan 1–13".</p>':''}
+  <div class="box" style="padding:4px 8px">${inf.pr.map(p=>`<label class="pri${done.has(p.no)?' ok':''}"><span class="n">${p.no}</span><span>${esc(p.nama)}</span><input type="checkbox" data-no="${p.no}"${done.has(p.no)?' checked':''}></label>`).join('')}</div>`;
+  bindOut();
+  $('#pPrev').onclick=()=>{store.set('prtg',ymd(addD(t,-1)));renderPR()};
+  $('#pNext').onclick=()=>{const x=ymd(addD(t,1));store.set('prtg',x>=ymd(new Date())?'':x);renderPR()};
+  app.querySelectorAll('[data-no]').forEach(c=>c.onchange=async()=>{
+    c.closest('.pri').classList.toggle('ok',c.checked);
+    try{await ib('pr_set',{tanggal:tg,no:+c.dataset.no,val:c.checked});renderPR()}catch(x){c.checked=!c.checked;toast(x.message)}});
+}
+
 async function route(){
   closePop();aud.pause();playing=null;
-  const m=location.hash.match(/^#(\d{1,3})(?:-(\d{1,3}))?$/);
+  const hs=location.hash.slice(1),m=hs.match(/^(\d{1,3})(?:-(\d{1,3}))?$/);
+  const tab=['utang','sukses','pr'].includes(hs)?hs:'quran';
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
+  $('#fab').hidden=tab!=='quran'||!store.get('last',null);
   try{
-    if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]?+m[2]:0);else renderHome();
-  }catch(e){app.innerHTML='<div class="msg">Gagal memuat data. Periksa koneksi internet lalu muat ulang.</div>'}
+    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian'}[tab]+' — Jamaah Candi Badut';
+      await ({utang:renderUtang,sukses:renderSukses,pr:renderPR})[tab]();}
+    else if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]?+m[2]:0);
+    else{if(!list.length)return;renderHome()}
+  }catch(e){app.innerHTML='<div class="msg">'+esc(e.message&&!/^\d+$/.test(e.message)?e.message:'Gagal memuat data. Periksa koneksi internet lalu muat ulang.')+'</div>'}
 }
 addEventListener('hashchange',route);
 
 (async()=>{
   applySet();fabUpdate();
-  try{list=await getJSON(API+'/surat')}catch(e){app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet.</div>';return}
+  try{list=await getJSON(API+'/surat')}catch(e){if(/^#(utang|sukses|pr)$/.test(location.hash))return route();app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet.</div>';return}
   $('#sSurah').innerHTML=list.map(s=>`<option value="${s.nomor}">${s.nomor}. ${esc(s.namaLatin)}</option>`).join('');
   route();
 })();

@@ -1,16 +1,18 @@
-# Al-Qur'an Candi Badut
+# Al-Qur'an Jamaah Candi Badut
 
-Aplikasi baca Al-Qur'an (Arab, latin, terjemahan Kemenag, tafsir, murottal).
-Hosting di Vercel, data di Neon (proyek `quran-candi-badut`).
+Aplikasi baca Al-Qur'an + catatan ibadah jamaah. Hosting di Vercel, data di Neon (proyek `quran-candi-badut`).
 
-## Isi folder
-- `index.html` — halaman pembungkus (ikon CANDI BADUT, bisa dipasang ke layar HP)
-- `quran-app.html` — aplikasi
-- `seed.html` — halaman untuk mengisi database (sekali saja)
-- `api/surat.js` — `/api/surat` dan `/api/surat/36`
-- `api/tafsir.js` — `/api/tafsir?n=36&a=1`
-- `api/seed.js` — dipanggil oleh seed.html, dikunci dengan SEED_KEY
+## Halaman
+- `index.html`: halaman pembungkus (ikon CANDI BADUT, bisa dipasang ke layar HP)
+- `quran-app.html`: aplikasi. Menu: Al-Qur'an, Utang Puasa, 5 Sukses, PR Harian
+- `seed.html`: mengisi data Al-Qur'an (sekali saja)
+- `admin.html`: pengurus mengisi nama 13 PR dan tanggal 1 Ramadhan berikutnya
+
+## API
+- `api/surat.js`, `api/tafsir.js`: data Al-Qur'an
+- `api/ibadah.js`: login nama + PIN, utang puasa, 5 sukses, PR harian
+- `api/admin.js`, `api/seed.js`: dikunci SEED_KEY
 
 ## Variabel lingkungan di Vercel
-- `DATABASE_URL` — connection string Neon (pooled)
-- `SEED_KEY` — kata kunci bebas untuk halaman seed.html
+- `DATABASE_URL`: connection string Neon (pooled)
+- `SEED_KEY`: kunci pengurus untuk seed.html dan admin.html
