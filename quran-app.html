@@ -110,7 +110,8 @@ main{max-width:1040px;margin:auto;padding:16px}
 
 <script>
 {
-const API='/api';
+// Di Vercel pakai API sendiri; dari GitHub Pages atau tempat lain ambil dari Vercel
+const API=location.hostname.endsWith('vercel.app')?'/api':'https://app-quran.vercel.app/api';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);

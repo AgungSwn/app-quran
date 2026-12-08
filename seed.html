@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isi Database — Candi Badut</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1d2423;background:#fff}
+main{max-width:560px;margin:auto;padding:24px 16px}
+h1{color:#d60080;margin:0 0 4px}
+p{color:#6b7573;margin:0 0 16px}
+input{font:inherit;width:100%;min-height:46px;padding:0 12px;border:1px solid #ccc;border-radius:10px}
+button{font:inherit;font-weight:700;min-height:46px;padding:0 20px;margin-top:10px;border:0;border-radius:10px;background:#d60080;color:#fff;cursor:pointer}
+button[disabled]{opacity:.5}
+.bar{height:12px;background:#f2e3ec;border-radius:99px;overflow:hidden;margin:18px 0 8px}
+.bar i{display:block;height:100%;width:0;background:#d60080;transition:width .2s}
+#log{font:13px/1.5 ui-monospace,monospace;background:#f6f7f5;border-radius:10px;padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+ <h1>Isi database Al-Qur'an</h1>
+ <p>Cukup dijalankan sekali setelah deploy. Mengambil 114 surah, ayat dan tafsir dari equran.id lalu menyimpannya ke Neon.</p>
+ <label>Kunci (isi sama dengan SEED_KEY di Vercel)<br><input id="key" type="password" autocomplete="off"></label>
+ <button id="go">Mulai isi data</button>
+ <div class="bar"><i id="bar"></i></div>
+ <div id="st">Belum mulai.</div>
+ <div id="log"></div>
+</main>
+<script>
+{
+const $=s=>document.getElementById(s),log=t=>{$('log').textContent+=t+'\n';$('log').scrollTop=1e9};
+$('go').onclick=async()=>{
+  const key=$('key').value.trim();if(!key){$('st').textContent='Isi kuncinya dulu.';return}
+  $('go').disabled=true;let gagal=[];
+  for(let n=1;n<=114;n++){
+    let ok=false;
+    for(let coba=1;coba<=3&&!ok;coba++){
+      try{
+        const r=await fetch('/api/seed?key='+encodeURIComponent(key)+'&n='+n),j=await r.json();
+        if(r.status===401){$('st').textContent=j.message;$('go').disabled=false;return}
+        if(!j.ok)throw new Error(j.message);
+        log(n+'. '+j.nama+' — '+j.ayat+' ayat, '+j.tafsir+' tafsir');ok=true;
+      }catch(e){log(n+'. gagal (percobaan '+coba+'): '+e.message);await new Promise(r=>setTimeout(r,1500))}
+    }
+    if(!ok)gagal.push(n);
+    $('bar').style.width=(n/114*100)+'%';$('st').textContent='Surah '+n+' dari 114';
+  }
+  const c=await (await fetch('/api/seed?key='+encodeURIComponent(key)+'&cek=1')).json();
+  $('st').textContent=(gagal.length?'Selesai dengan '+gagal.length+' surah gagal: '+gagal.join(', ')+'. Klik lagi untuk mengulang. ':'Selesai. ')+
+    'Isi database: '+c.surat+' surah, '+c.ayat+' ayat, '+c.tafsir+' tafsir.';
+  $('go').disabled=false;
+};
+}
+</script>
+</body>
+</html>
