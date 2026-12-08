@@ -74,7 +74,7 @@ main{max-width:1040px;margin:auto;padding:16px}
 .pop{position:absolute;top:44px;left:0;z-index:4;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
 .pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left}
 .pop button:hover{background:var(--soft)}
-.arab{font-family:"LPMQ Isep Misbah","Amiri Quran",serif;direction:rtl;text-align:right;font-size:var(--fs,34px);line-height:2.4;color:var(--ink)}
+.arab{font-family:"LPMQ Isep Misbah","Amiri Quran",serif;direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:light-dark(#000,#fff);-webkit-text-stroke:.02em currentColor;paint-order:stroke fill}
 .mark{display:inline-grid;place-items:center;width:2.9em;height:2.9em;margin:0 .2em;font:700 .44em/1 'Amiri Quran',serif;vertical-align:middle;color:#7a4a1c;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b07a3f%22%20stroke-width%3D%223%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2233%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2227%22%20stroke-width%3D%221.5%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%23b07a3f%22%20stroke-width%3D%222.5%22%3E%3Ccircle%20cx%3D%2292.0%22%20cy%3D%2250.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2286.4%22%20cy%3D%2271.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2271.0%22%20cy%3D%2286.4%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2250.0%22%20cy%3D%2292.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2229.0%22%20cy%3D%2286.4%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2213.6%22%20cy%3D%2271.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%228.0%22%20cy%3D%2250.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2213.6%22%20cy%3D%2229.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2229.0%22%20cy%3D%2213.6%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2250.0%22%20cy%3D%228.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2271.0%22%20cy%3D%2213.6%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2286.4%22%20cy%3D%2229.0%22%20r%3D%227%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2233%22%20fill%3D%22none%22%20stroke%3D%22%23d60080%22%20stroke-width%3D%221%22%20opacity%3D%22.5%22/%3E%3C/svg%3E") center/contain no-repeat,radial-gradient(circle,#fffaf2 0 33%,transparent 34%)}
 .lat{color:var(--pri);font-style:italic;margin:10px 0 4px}
 .tr{margin:0;color:var(--ink)}
@@ -95,7 +95,7 @@ main{max-width:1040px;margin:auto;padding:16px}
 <button class="fab" id="fab" hidden></button>
 <div class="sheet" id="sheet" hidden><div>
  <h2>Pengaturan baca</h2>
- <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="24" max="52" step="2"></label>
+ <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="28" max="64" step="2"></label>
  <label class="row">Tampilkan latin <input type="checkbox" id="cLat"></label>
  <label class="row">Tampilkan terjemahan <input type="checkbox" id="cTr"></label>
  <label class="row">Tema
@@ -117,7 +117,9 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const store={get(k,d){try{const v=localStorage.getItem('qd_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qd_'+k,JSON.stringify(v))}catch(e){}}};
-const set=Object.assign({fs:32,lat:true,tr:true,theme:''},store.get('set',{}));
+const set=Object.assign({fs:40,lat:true,tr:true,theme:''},store.get('set',{}));
+// versi 2: huruf Arab lebih besar, latin & terjemahan dinyalakan lagi
+if(!set.v2){set.fs=40;set.lat=true;set.tr=true;set.v2=1}
 let list=[],cache={},cur=null,playing=null;
 const app=$('#app'),nav=$('#nav'),aud=$('#aud');
 
