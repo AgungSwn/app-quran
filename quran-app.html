@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evaluasi Ramadhan — Jama'ah Candi Badut</title>
+<title>Evaluasi Harian — Jama'ah Candi Badut</title>
 <meta name="claude:search" content="Aplikasi baca Al-Qur'an digital dengan daftar 114 surah, teks Arab, latin dan terjemahan Indonesia, pilih ayat, audio murottal, dan tombol lanjut baca. Mirip Qur'an NU Online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ main{max-width:1040px;margin:auto;padding:16px}
 <body>
 <header>
  <div class="top">
-  <a class="logo" href="#dasbor">Evaluasi Ramadhan</a>
+  <a class="logo" href="#dasbor">Evaluasi Harian</a>
   <div style="display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0">
   <div class="menu" id="uBox" hidden><button class="btn" id="bUser" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="uNama" style="font-weight:700;text-align:left"></span></button></div>
   <button class="btn" id="bSet" aria-label="Pengaturan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -166,6 +166,12 @@ main{max-width:1040px;margin:auto;padding:16px}
 .lat{color:var(--pri);font-style:italic;margin:10px 0 4px}
 .tr{margin:0;color:var(--ink)}
 .tr sup{color:var(--mut)}
+.mseg{max-width:320px;margin:14px auto 0}
+.mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:18px 4px;border-bottom:1px solid var(--line);scroll-margin-top:130px}
+.ma{border-radius:10px;transition:background .3s;scroll-margin-top:140px}
+.ma.hl{background:var(--pri2)}
+.mk{border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit;line-height:1;vertical-align:middle;border-radius:50%}
+.mk:focus-visible{outline:2px solid var(--pri)}
 .pager{display:flex;justify-content:space-between;gap:10px;padding:24px 0 90px}
 </style>
 
@@ -228,7 +234,7 @@ const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const store={get(k,d){try{const v=localStorage.getItem('qd_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qd_'+k,JSON.stringify(v))}catch(e){}}};
 const TB={1:'0',2:'.015em',3:'.03em'};
 const AF={amiri:"'Amiri Quran',Amiri,serif",sch:"'Scheherazade New',serif",lpmq:"'LPMQ Isep Misbah','Amiri Quran',serif"};
-const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:1,f:'lpmq'},store.get('set',{}));
+const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:1,f:'lpmq',mode:'ayat'},store.get('set',{}));
 // versi 5: kembali ke LPMQ, ketebalan normal
 if(!set.v5){set.f='lpmq';set.w=1;set.v5=1}
 // versi 2: huruf Arab lebih besar, latin & terjemahan dinyalakan lagi
@@ -267,7 +273,7 @@ function renderHome(q=''){
   const i=$('#q');i.oninput=()=>{const p=i.selectionStart;renderHome(i.value);const n=$('#q');n.focus();n.setSelectionRange(p,p)};
 }
 
-async function renderSurah(no,ayat){
+async function renderSurah(no,ayat,tenang){
   nav.hidden=false;
   if(!cache[no]){app.innerHTML='<div class="msg">Memuat surah…</div>';cache[no]=await getJSON(API+'/surat/'+no)}
   const s=cur=cache[no];document.title=s.namaLatin+" — Al-Qur'an Digital";
@@ -277,22 +283,31 @@ async function renderSurah(no,ayat){
   $('#bPrev').disabled=!pv;$('#tPrev').textContent=pv?pv.namaLatin:'';
   $('#bNext').disabled=!nx;$('#tNext').textContent=nx?nx.namaLatin:'';
   const bism=no!=1&&no!=9?'<div class="bism">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>':'';
-  app.innerHTML=`<div class="shead"><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p>${bism}</div>
-  ${s.ayat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
+  const mk=n=>`<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(n)}</text></svg>`;
+  const mus=set.mode==='mushaf';
+  app.innerHTML=`<div class="shead"><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p>
+  <div class="seg mseg" role="group" aria-label="Tampilan baca"><button type="button" data-mode="ayat" aria-pressed="${!mus}">Per ayat</button><button type="button" data-mode="mushaf" aria-pressed="${mus}">Mushaf</button></div>${bism}</div>
+  ${mus?`<div class="mushaf">${s.ayat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${esc(a.teksArab)} <button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button></span>`).join(' ')}</div>
+  <p class="note" style="text-align:center">Ketuk nomor ayat untuk menandai akhir baca.</p>`:
+  s.ayat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
     <div class="menu"><button class="dots" data-a="${a.nomorAyat}" aria-label="Menu ayat ${a.nomorAyat}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div>
     <div><div class="arab">${esc(a.teksArab)} <svg class="mark" viewBox="0 0 100 100" role="img" aria-label="ayat ${a.nomorAyat}"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(a.nomorAyat)}</text></svg></div>
     <p class="lat">${esc(a.teksLatin)}</p>
     <p class="tr"><sup>${a.nomorAyat}</sup> ${esc(a.teksIndonesia)}</p></div></article>`).join('')}
   <div class="pager">${pv?`<a class="btn" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:'<span></span>'}${nx?`<a class="btn" href="#${nx.nomor}">${esc(nx.namaLatin)} ›</a>`:''}</div>`;
   applySet();
-  if(ayat){const el=$('#a'+ayat);if(el){el.scrollIntoView();el.classList.add('hl');$('#sAyat').value=ayat;setTimeout(()=>el.classList.remove('hl'),2500)}}
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{set.mode=b.dataset.mode;applySet();
+    // pertahankan posisi: ayat pertama yang terlihat
+    let vis=0;for(const a of s.ayat){const el=$('#a'+a.nomorAyat);if(el&&el.getBoundingClientRect().bottom>150){vis=a.nomorAyat;break}}
+    renderSurah(no,scrollY>200?vis:0,true)});
+  if(ayat){const el=$('#a'+ayat);if(el){el.scrollIntoView();if(!tenang)el.classList.add('hl');$('#sAyat').value=ayat;setTimeout(()=>el.classList.remove('hl'),2500)}}
   else scrollTo(0,0);
 }
 
 function closePop(){document.querySelectorAll('.pop').forEach(p=>p.remove())}
 app.addEventListener('click',e=>{
-  const d=e.target.closest('.dots');
-  if(d){e.stopPropagation();const open=d.nextElementSibling;closePop();if(open)return;
+  const d=e.target.closest('.dots,.mk');
+  if(d){e.stopPropagation();const open=d.classList.contains('dots')?d.nextElementSibling:document.querySelector('.pop[data-for="'+d.dataset.a+'"]');closePop();if(open)return;
     const n=+d.dataset.a,p=document.createElement('div');p.className='pop';
     p.innerHTML=`<button data-act="last"><svg class="ic" viewBox="0 0 24 24" style="color:var(--pri)"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Tandai akhir baca</button>`;
     p.onclick=ev=>{const act=ev.target.dataset.act;if(!act)return;const a=cur.ayat[n-1];closePop();
@@ -302,9 +317,10 @@ app.addEventListener('click',e=>{
       if(act==='tafsir')tafsir(n);
       if(act==='copy')copy(`${a.teksArab}\n\n${a.teksLatin}\n\n"${a.teksIndonesia}" (QS. ${cur.namaLatin}: ${n})`);
       if(act==='link')copy(location.href.split('#')[0]+'#'+cur.nomor+'-'+n)};
-    d.after(p)}
+    if(d.classList.contains('mk')){const r=d.getBoundingClientRect();p.dataset.for=n;p.style.position='fixed';p.style.top=Math.min(innerHeight-70,r.bottom+6)+'px';p.style.left=Math.max(8,Math.min(innerWidth-220,r.left+r.width/2-100))+'px';document.body.append(p)}
+    else d.after(p)}
 });
-document.addEventListener('click',closePop);
+document.addEventListener('click',closePop);addEventListener('scroll',()=>{const p=document.querySelector('.pop[data-for]');if(p)p.remove()},{passive:true});
 async function tafsir(n){
   const b=$('#tfB');$('#tfH').textContent='Tafsir '+cur.namaLatin+' ayat '+n;b.textContent='Memuat…';$('#tf').hidden=false;
   try{const d=await getJSON(API+'/tafsir?n='+cur.nomor+'&a='+n);b.textContent=d.teks}catch(e){b.textContent='Tafsir belum tersedia.'}
@@ -349,6 +365,8 @@ function hij(d){if(!hijri)return null;const p=hijri.formatToParts(d);return{d:+p
 // hari yang tidak boleh/tidak dipakai untuk qadha: bulan Ramadhan, 1 Syawal, 10–13 Dzulhijjah
 function terlarang(d){const h=hij(d);if(!h)return false;return h.m===9||(h.m===10&&h.d===1)||(h.m===12&&h.d>=10&&h.d<=13)}
 
+// tahun Ramadhan: Hijriah -> 'Masehi/Hijriah' (berlaku 1440–1451 H), Masehi -> 'Masehi/Hijriah'
+const THH=hj=>(hj-579)+'/'+hj, THM=m=>m+'/'+(m+579);
 const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
 let cum=null;function gIdx(s,a){if(!list.length)return 0;if(!cum){cum=[0];list.forEach(x=>cum.push(cum[cum.length-1]+x.jumlahAyat))}return cum[s-1]+a}
 function juzDari(s,a){let j=1;for(let i=0;i<30;i++){const [js,ja]=JUZ[i];if(s>js||(s===js&&a>=ja))j=i+1}return j}
@@ -380,7 +398,7 @@ function renderAuth(){
   let daftar=location.hash==='#daftar'?true:location.hash==='#masuk'?false:!store.get('pernah','');
   const draw=()=>{
   app.innerHTML=`<div class="auth">
-    <div class="logo2"><img src="icon-192.png" alt=""><div><h1>Evaluasi Ramadhan</h1><p>Jama'ah Candi Badut</p></div></div>
+    <div class="logo2"><img src="icon-192.png" alt=""><div><h1>Evaluasi Harian</h1><p>Jama'ah Candi Badut</p></div></div>
     <div class="seg"><button type="button" data-m="0" aria-pressed="${!daftar}">Masuk</button><button type="button" data-m="1" aria-pressed="${daftar}">Daftar baru</button></div>
     <form class="box" id="fm">
       <h2>${daftar?'Buat akun jamaah':'Masuk ke akun'}</h2>
@@ -421,14 +439,14 @@ async function renderDasbor(){
     <div class="box"><div class="big">${hariIniPR}<span style="font-size:.5em;color:var(--mut)"> / 13</span></div><small>PR hari ini</small></div>
     <div class="box"><div class="big">${rata.toFixed(1)}</div><small>rata-rata PR per hari (30 hari)</small></div>
     <div class="box"><div class="big">${sisa}</div><small>hari utang puasa belum dibayar</small></div>
-    <div class="box"><div class="big">${keRamadhan>0?keRamadhan:'—'}</div><small>${keRamadhan>0?'hari lagi menuju Ramadhan '+d.tahun+' H':'Ramadhan '+d.tahun+' H sedang/sudah berjalan'}</small></div>
+    <div class="box"><div class="big">${keRamadhan>0?keRamadhan:'—'}</div><small>${keRamadhan>0?'hari lagi menuju Ramadhan '+THH(d.tahun):'Ramadhan '+THH(d.tahun)+' sedang/sudah berjalan'}</small></div>
   </div>
   <div class="dg">
     <div class="box" style="grid-column:1/-1"><h2>PR harian, 30 hari terakhir</h2>
       <div class="ch30">${seri.map(x=>`<i class="${x.n?'':'z'}" style="height:${Math.max(2,x.n/13*100)}%" title="${fmtS(x.t)}: ${x.n}/13"></i>`).join('')}</div>
       <div class="ax"><span>${fmtS(seri[0].t)}</span><span>${fmtS(seri[15].t)}</span><span>Hari ini</span></div>
       <p class="note">${isi} dari 30 hari terisi · ${beruntun?beruntun+' hari berturut-turut lengkap 13/13':'belum ada hari lengkap berturut-turut sampai hari ini'}.</p></div>
-    <div class="box"><h2>5 Sukses Ramadhan ${d.tahun} H</h2>
+    <div class="box"><h2>5 Sukses Ramadhan ${THH(d.tahun)}</h2>
       ${hb('Puasa',S.puasa,30,S.puasa+'/30')}
       ${hb('Tarawih',S.tarawih,30,S.tarawih+'/30')}
       ${hb("Baca Qur'an",pctK,100,B.khatam+'/'+S.target_khatam+' khatam')}
@@ -469,18 +487,18 @@ async function renderUtang(){
   <div class="sum">
     <div class="box"><div class="big">${sisa}</div><small>hari utang belum dibayar</small></div>
     <div class="box"><div class="big">${sudah}<span style="font-size:.5em;color:var(--mut)"> / ${total}</span></div><small>hari sudah di-qadha</small></div>
-    <div class="box"><div class="big">${sisaHari}</div><small>hari lagi sampai batas: ${fmt(batas)} (sebelum Ramadhan ${batas.getFullYear()})</small></div>
+    <div class="box"><div class="big">${sisaHari}</div><small>hari lagi sampai batas: ${fmt(batas)} (sebelum Ramadhan ${THH(thR)})</small></div>
   </div>
   <div class="box"><h2>Tambah catatan utang</h2>
     <form class="f" id="fu">
-      <label>Ramadhan tahun<input class="in" id="uTh" type="number" min="1990" max="2100" value="${new Date().getFullYear()}" required></label>
+      <label>Ramadhan tahun (Masehi)<input class="in" id="uTh" type="number" min="1990" max="2100" value="${new Date().getFullYear()}" required></label>
       <label>Jumlah hari<input class="in" id="uJm" type="number" min="1" max="30" value="1" required></label>
       <label>Keterangan<input class="in" id="uCt" maxlength="200" placeholder="mis. haid, sakit, safar"></label>
       <button class="pbtn">Simpan</button>
     </form><p class="err" id="uErr"></p></div>
   ${ut.map(u=>{const s=u.jumlah-u.qadha.length;return `<div class="box" data-u="${u.id}">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
-      <h2 style="margin:0">Ramadhan ${u.tahun} — ${u.jumlah} hari</h2>
+      <h2 style="margin:0">Ramadhan ${THM(u.tahun)} — ${u.jumlah} hari</h2>
       <b style="color:${s?'var(--pri)':'#0b8a4a'}">${s?'Sisa '+s+' hari':'Lunas ✓'}</b></div>
     ${u.catatan?`<div class="note">${esc(u.catatan)}</div>`:''}
     <div class="bar"><i style="width:${Math.round(u.qadha.length/u.jumlah*100)}%"></i></div>
@@ -522,8 +540,8 @@ async function renderSukses(){
   const totalBaca=B.khatam*6236+B.idx,targetAyat=T.target_khatam*6236,pct=Math.min(100,Math.round(totalBaca/targetAyat*100));
   const td=d.tanda,posisi=td?`QS ${esc(namaSurat(td.surat))}: ${td.ayat} · Juz ${juzDari(td.surat,td.ayat)}`:'Belum ada tanda baca';
   const card=(nama,nilai,dari,ket)=>`<div class="box"><b>${nama}</b><div class="big" style="font-size:34px;margin-top:6px">${nilai}<span style="font-size:.5em;color:var(--mut)"> / ${dari}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(parseFloat(nilai)/dari*100))}%"></i></div><small>${ket}</small></div>`;
-  app.innerHTML=`<div class="ph"><div><h1>5 Sukses Ramadhan</h1><p>Puasa, Tarawih, Baca Qur'an, Lailatul Qodar, Zakat Fitrah.</p></div>${whoLine()}</div>
-  <div class="f" style="margin-bottom:14px;max-width:420px"><label>Ramadhan tahun (H)<select class="in" id="sTh">${[thR+1,thR,thR-1,thR-2].map(y=>`<option${y===th?' selected':''}>${y}</option>`).join('')}</select></label>
+  app.innerHTML=`<div class="ph"><div><h1>5 Sukses Ramadhan ${THH(th)}</h1><p>Puasa, Tarawih, Baca Qur'an, Lailatul Qodar, Zakat Fitrah.</p></div>${whoLine()}</div>
+  <div class="f" style="margin-bottom:14px;max-width:420px"><label>Ramadhan tahun<select class="in" id="sTh">${[thR+1,thR,thR-1,thR-2].map(y=>`<option value="${y}"${y===th?' selected':''}>${THH(y)}</option>`).join('')}</select></label>
   <label>Target khatam<select class="in" id="sTg">${[1,2,3,4,5,6,10].map(n=>`<option value="${n}"${n===T.target_khatam?' selected':''}>${n}× khatam</option>`).join('')}</select></label></div>
   <div class="sum">
     ${card('1. Puasa',sum('puasa'),30,'hari puasa')}
