@@ -14,6 +14,19 @@ const cocokPin = (pin, simpan) => {
 const kunciNama = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const tgl = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : null;
 const bulat = (v, min, max) => { const n = parseInt(v, 10); return n >= min && n <= max ? n : null; };
+const hariIniWIB = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+const JUZ30 = 5673, JUZ1_AKHIR = 148, TOTAL_AYAT = 6236;
+async function pengaturan() {
+  const p = await sql`SELECT kunci, nilai FROM pengaturan`;
+  return Object.fromEntries(p.map(x => [x.kunci, x.nilai]));
+}
+// tanggal hari ini masuk Ramadhan yang diatur pengurus? (30 hari mulai tanggal 1 Ramadhan)
+function dalamRamadhan(p) {
+  const m = p.ramadhan_mulai; if (!m) return false;
+  const akhir = new Date(m + 'T00:00:00Z'); akhir.setUTCDate(akhir.getUTCDate() + 29);
+  const t = hariIniWIB();
+  return t >= m && t <= akhir.toISOString().slice(0, 10);
+}
 class Salah extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
 
 async function siapa(req) {
@@ -75,8 +88,8 @@ const aksi = {
     return { utang: rows };
   },
   async utang_simpan(b, req, u) {
-    const tahun = bulat(b.tahun, 1400, 1600), jumlah = bulat(b.jumlah, 1, 30);
-    if (!tahun || !jumlah) throw new Salah('Tahun (H) dan jumlah hari 1–30 wajib');
+    const tahun = bulat(b.tahun, 1900, 2100), jumlah = bulat(b.jumlah, 1, 30);
+    if (!tahun || !jumlah) throw new Salah('Tahun dan jumlah hari 1–30 wajib');
     const cat = String(b.catatan || '').slice(0, 200), id = bulat(b.id, 1, 2e9);
     if (id) await sql`UPDATE utang SET tahun = ${tahun}, jumlah = ${jumlah}, catatan = ${cat} WHERE id = ${id} AND jamaah_id = ${u.id}`;
     else await sql`INSERT INTO utang (jamaah_id, tahun, jumlah, catatan) VALUES (${u.id}, ${tahun}, ${jumlah}, ${cat})`;
@@ -107,7 +120,10 @@ const aksi = {
       WHERE jamaah_id = ${u.id} AND tahun = ${tahun} ORDER BY hari`;
     const [t] = await sql`SELECT target_khatam, zakat, to_char(zakat_tgl,'YYYY-MM-DD') AS zakat_tgl FROM sukses_target
       WHERE jamaah_id = ${u.id} AND tahun = ${tahun}`;
-    return { tahun, hari, target: t || { target_khatam: 1, zakat: false, zakat_tgl: null } };
+    const [bc] = await sql`SELECT khatam, idx FROM baca WHERE jamaah_id = ${u.id} AND tahun = ${tahun}`;
+    const [td] = await sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`;
+    return { tahun, hari, target: t || { target_khatam: 1, zakat: false, zakat_tgl: null },
+      baca: bc || { khatam: 0, idx: 0 }, tanda: td || null };
   },
   async sukses_hari(b, req, u) {
     const tahun = bulat(b.tahun, 1400, 1600), hari = bulat(b.hari, 1, 30);
@@ -128,6 +144,59 @@ const aksi = {
       ON CONFLICT (jamaah_id, tahun) DO UPDATE SET target_khatam = EXCLUDED.target_khatam,
         zakat = EXCLUDED.zakat, zakat_tgl = EXCLUDED.zakat_tgl`;
     return { ok: true };
+  },
+
+  // ---------- Batas baca Al-Qur'an ----------
+  async profil(b, req, u) {
+    const [td] = await sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`;
+    return { nama: u.nama, tanda: td || null };
+  },
+  async tandai(b, req, u) {
+    const s = bulat(b.surat, 1, 114), a = bulat(b.ayat, 1, 286);
+    if (!s || !a) throw new Salah('Ayat tidak valid');
+    const [x] = await sql`SELECT jumlah_ayat, (SELECT COALESCE(sum(jumlah_ayat),0) FROM surat WHERE nomor < ${s})::int AS sebelum
+      FROM surat WHERE nomor = ${s}`;
+    if (!x || a > x.jumlah_ayat) throw new Salah('Ayat tidak valid');
+    const idx = x.sebelum + a;
+    await sql`INSERT INTO tanda (jamaah_id, surat, ayat) VALUES (${u.id}, ${s}, ${a})
+      ON CONFLICT (jamaah_id) DO UPDATE SET surat = EXCLUDED.surat, ayat = EXCLUDED.ayat, diubah = now()`;
+    const p = await pengaturan();
+    let baca = null;
+    if (dalamRamadhan(p)) {
+      const th = parseInt(p.ramadhan_tahun, 10);
+      // khatam bertambah saat sampai ayat terakhir An-Nas, atau saat batas pindah dari juz 30 kembali ke awal
+      [baca] = await sql`INSERT INTO baca (jamaah_id, tahun, khatam, idx)
+        VALUES (${u.id}, ${th}, ${idx === TOTAL_AYAT ? 1 : 0}, ${idx})
+        ON CONFLICT (jamaah_id, tahun) DO UPDATE SET
+          khatam = baca.khatam + CASE
+            WHEN EXCLUDED.idx = ${TOTAL_AYAT} AND baca.idx < ${TOTAL_AYAT} THEN 1
+            WHEN baca.idx >= ${JUZ30} AND baca.idx < ${TOTAL_AYAT} AND EXCLUDED.idx <= ${JUZ1_AKHIR} THEN 1
+            ELSE 0 END,
+          idx = EXCLUDED.idx, diubah = now()
+        RETURNING khatam, idx`;
+    }
+    return { tanda: { surat: s, ayat: a }, baca, ramadhan: !!baca };
+  },
+
+  // ---------- Dashboard ----------
+  async dashboard(b, req, u) {
+    const p = await pengaturan(), th = parseInt(p.ramadhan_tahun, 10) || 1448;
+    const sampai = hariIniWIB(), d = new Date(sampai + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 29);
+    const dari = d.toISOString().slice(0, 10);
+    const pr = await sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, count(*)::int AS n FROM pr_ceklis
+      WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai} GROUP BY tanggal`;
+    const [ut] = await sql`SELECT COALESCE(sum(u.jumlah),0)::int AS total,
+      (SELECT count(*) FROM qadha q JOIN utang x ON x.id = q.utang_id WHERE x.jamaah_id = ${u.id})::int AS sudah
+      FROM utang u WHERE u.jamaah_id = ${u.id}`;
+    const [sk] = await sql`SELECT count(*) FILTER (WHERE puasa)::int AS puasa, count(*) FILTER (WHERE tarawih)::int AS tarawih,
+      count(*) FILTER (WHERE malam AND hari >= 21)::int AS itikaf FROM sukses_harian WHERE jamaah_id = ${u.id} AND tahun = ${th}`;
+    const [tg] = await sql`SELECT target_khatam, zakat FROM sukses_target WHERE jamaah_id = ${u.id} AND tahun = ${th}`;
+    const [bc] = await sql`SELECT khatam, idx FROM baca WHERE jamaah_id = ${u.id} AND tahun = ${th}`;
+    const [td] = await sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`;
+    return { hari_ini: sampai, dari, pengaturan: p, tahun: th,
+      pr: Object.fromEntries(pr.map(r => [r.tanggal, r.n])),
+      utang: ut, sukses: { ...sk, target_khatam: tg ? tg.target_khatam : 1, zakat: tg ? tg.zakat : false },
+      baca: bc || { khatam: 0, idx: 0 }, tanda: td || null };
   },
 
   // ---------- PR harian ----------
