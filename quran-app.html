@@ -302,7 +302,9 @@ async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.stat
 let fabOff=false;
 function fabUpdate(){
   const l=store.get('last',null),f=$('#fab');
-  if(!l||fabOff||store.get('tgt',null)){f.hidden=true;return}
+  // hanya di tab Al-Qur'an (daftar surah & halaman surah) dan saat sudah masuk
+  const diQuran=!/^#(dasbor|utang|sukses|pr|sodaqoh|masuk|daftar)$/.test(location.hash);
+  if(!l||fabOff||store.get('tgt',null)||!diQuran||!tok){f.hidden=true;return}
   f.hidden=false;f.textContent='Lanjut Baca — '+l.nama+' : '+l.ayat;
   f.onclick=()=>{fabOff=true;f.hidden=true;bukaTarget(l)};
 }
