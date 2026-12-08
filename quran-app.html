@@ -39,6 +39,7 @@ main{max-width:1040px;margin:auto;padding:16px}
   <a class="logo" href="#dasbor">Evaluasi Harian</a>
   <div style="display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0">
   <div class="menu" id="uBox" hidden><button class="btn" id="bUser" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="uNama" style="font-weight:700;text-align:left"></span></button></div>
+  <button class="btn" id="bFull" aria-label="Layar penuh" title="Layar penuh" hidden><svg class="ic" viewBox="0 0 24 24"><path id="fIc" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="btn" id="bSet" aria-label="Pengaturan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
  </div>
@@ -176,6 +177,14 @@ main{max-width:1040px;margin:auto;padding:16px}
 </style>
 
 <style>
+.tgc{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--pri);border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:14px;font-weight:600;white-space:nowrap;max-width:calc(100vw - 24px)}
+.tgc .bar{width:90px;margin:0;flex:none}
+.tgc button{border:0;background:var(--soft);border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer;font-weight:600}
+.opt{display:grid;grid-template-columns:24px 1fr;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.opt input[type=radio]{width:20px;height:20px;accent-color:var(--pri)}
+.opt .sub{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.opt .sub .in{width:auto;min-height:40px}
+.done{text-align:center}.done .big{font-size:44px}
 .fab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;border:0;border-radius:999px;background:var(--pri);color:#fff;font-weight:700;min-height:48px;padding:0 22px;box-shadow:0 8px 24px rgba(214,0,128,.35);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.35);display:grid;place-items:end center}
 .sheet>div{background:var(--bg);width:min(480px,100%);border-radius:20px 20px 0 0;padding:20px;max-height:90vh;overflow:auto}
@@ -197,7 +206,7 @@ main{max-width:1040px;margin:auto;padding:16px}
 <button class="fab" id="fab" hidden></button>
 <div class="sheet" id="sheet" hidden><div>
  <h2>Pengaturan baca</h2>
- <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="28" max="64" step="2"></label>
+ <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="18" max="64" step="2"> <output id="fsV" style="min-width:3.5em;text-align:right;font-size:14px;color:var(--mut)"></output></label>
  <div style="padding-top:10px">Jenis huruf Arab</div>
  <div class="fts" id="fts">
   <button data-f="amiri"><b style="font-family:'Amiri Quran',Amiri,serif">بِسْمِ اللّٰهِ</b><small>Amiri</small></button>
@@ -222,6 +231,24 @@ main{max-width:1040px;margin:auto;padding:16px}
  <div style="text-align:right;margin-top:14px"><button class="btn" id="tfC">Tutup</button></div>
 </div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fffaf2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#b5844a" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="#e7c48f" stroke-width="2" stroke-dasharray="3 4"/><circle cx="50" cy="50" r="36" fill="none" stroke="#b5844a" stroke-width="1.5"/></symbol></svg>
+<div class="sheet" id="tgS" hidden><div>
+ <h2>Target baca</h2>
+ <p class="note" id="tgFrom" style="margin:0 0 6px"></p>
+ <label class="opt"><input type="radio" name="tg" value="n" checked><b>Jumlah ayat</b>
+  <span class="sub"><input class="in" id="tgN" type="number" min="1" max="6236" value="10" inputmode="numeric" style="max-width:110px"> ayat</span></label>
+ <label class="opt"><input type="radio" name="tg" value="s"><b>Sampai dengan…</b>
+  <span class="sub"><select class="in" id="tgSur" style="max-width:200px"></select> ayat <input class="in" id="tgAy" type="number" min="1" value="1" inputmode="numeric" style="max-width:90px"></span></label>
+ <label class="opt"><input type="radio" name="tg" value="b"><b>Bebas</b><span class="sub note">Tanpa target, langsung baca.</span></label>
+ <p class="err" id="tgErr"></p>
+ <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px"><button class="btn" id="tgX">Batal</button><button class="pbtn" id="tgGo">Mulai baca</button></div>
+</div></div>
+<div class="sheet" id="tgD" hidden><div class="done">
+ <div class="big" style="color:var(--pri)">Alhamdulillah</div>
+ <h2 style="margin:8px 0">Target baca tercapai</h2>
+ <p id="tgDTx" style="margin:0 0 16px"></p>
+ <div style="display:grid;gap:10px"><button class="pbtn" id="tgDMark">Tandai akhir baca di sini</button><button class="btn" id="tgDX" style="justify-content:center">Tutup</button></div>
+</div></div>
+<div class="tgc" id="tgC" hidden><span id="tgCTx"></span><div class="bar"><i id="tgCBar" style="width:0"></i></div><button id="tgCX">Batal</button></div>
 <audio id="aud"></audio>
 
 <script>
@@ -256,11 +283,12 @@ function applySet(){
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1800)}
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return (await r.json()).data}
 
+let fabOff=false;
 function fabUpdate(){
   const l=store.get('last',null),f=$('#fab');
-  if(!l){f.hidden=true;return}
+  if(!l||fabOff||store.get('tgt',null)){f.hidden=true;return}
   f.hidden=false;f.textContent='Lanjut Baca — '+l.nama+' : '+l.ayat;
-  f.onclick=()=>{location.hash=l.no+'-'+l.ayat};
+  f.onclick=()=>{fabOff=true;f.hidden=true;bukaTarget(l)};
 }
 
 function renderHome(q=''){
@@ -300,6 +328,7 @@ async function renderSurah(no,ayat,tenang){
     // pertahankan posisi: ayat pertama yang terlihat
     let vis=0;for(const a of s.ayat){const el=$('#a'+a.nomorAyat);if(el&&el.getBoundingClientRect().bottom>150){vis=a.nomorAyat;break}}
     renderSurah(no,scrollY>200?vis:0,true)});
+  tgAmati();
   if(ayat){const el=$('#a'+ayat);if(el){el.scrollIntoView();if(!tenang)el.classList.add('hl');$('#sAyat').value=ayat;setTimeout(()=>el.classList.remove('hl'),2500)}}
   else scrollTo(0,0);
 }
@@ -341,12 +370,12 @@ $('#bPrev').onclick=()=>cur.suratSebelumnya&&(location.hash=cur.suratSebelumnya.
 $('#bNext').onclick=()=>cur.suratSelanjutnya&&(location.hash=cur.suratSelanjutnya.nomor);
 
 const sh=$('#sheet');
-$('#bSet').onclick=()=>{$('#fs').value=set.fs;$('#cLat').checked=set.lat;$('#cTr').checked=set.tr;$('#sTheme').value=set.theme;sh.hidden=false};
+$('#bSet').onclick=()=>{$('#fs').value=set.fs;$('#fsV').textContent=set.fs+' px';$('#cLat').checked=set.lat;$('#cTr').checked=set.tr;$('#sTheme').value=set.theme;sh.hidden=false};
 $('#tfC').onclick=()=>$('#tf').hidden=true;$('#tf').onclick=e=>{if(e.target.id==='tf')$('#tf').hidden=true};
 $('#bClose').onclick=()=>sh.hidden=true;sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
 $('#fts').onclick=e=>{const b=e.target.closest('button');if(b){set.f=b.dataset.f;applySet()}};
 $('#tbs').onclick=e=>{const b=e.target.closest('button');if(b){set.w=+b.dataset.w;applySet()}};
-$('#fs').oninput=e=>{set.fs=+e.target.value;applySet()};
+$('#fs').oninput=e=>{set.fs=+e.target.value;$('#fsV').textContent=set.fs+' px';applySet()};
 $('#cLat').onchange=e=>{set.lat=e.target.checked;applySet()};
 $('#cTr').onchange=e=>{set.tr=e.target.checked;applySet()};
 $('#sTheme').onchange=e=>{set.theme=e.target.value;applySet()};
@@ -422,6 +451,64 @@ function renderAuth(){
 }
 const renderMasuk=()=>renderAuth();
 
+
+
+// ================= Target baca =================
+function posLabel(i){const p=posDari(i);return p?`QS ${namaSurat(p[0])}: ${p[1]}`:''}
+function bukaTarget(l){
+  const mulai=gIdx(l.no,l.ayat);
+  $('#tgFrom').textContent='Mulai setelah QS '+l.nama+' ayat '+l.ayat+'.';
+  if(!$('#tgSur').options.length)$('#tgSur').innerHTML=list.map(s=>`<option value="${s.nomor}">${s.nomor}. ${esc(s.namaLatin)}</option>`).join('');
+  $('#tgSur').value=l.no;$('#tgAy').max=(list.find(s=>s.nomor===l.no)||{}).jumlahAyat||286;$('#tgAy').value=Math.min(+$('#tgAy').max,l.ayat+10);
+  $('#tgErr').textContent='';$('#tgS').hidden=false;
+  $('#tgSur').onchange=()=>{const j=(list.find(s=>s.nomor===+$('#tgSur').value)||{}).jumlahAyat||286;$('#tgAy').max=j;if(+$('#tgAy').value>j)$('#tgAy').value=j};
+  ['tgN','tgSur','tgAy'].forEach(id=>$('#'+id).onfocus=()=>{const r=$('#'+id).closest('.opt').querySelector('input[type=radio]');r.checked=true});
+  $('#tgX').onclick=()=>{$('#tgS').hidden=true;location.hash=l.no+'-'+l.ayat};
+  $('#tgGo').onclick=()=>{
+    const m=document.querySelector('input[name=tg]:checked').value;let akhir=0;
+    if(m==='n'){const n=parseInt($('#tgN').value,10);if(!(n>=1)){$('#tgErr').textContent='Isi jumlah ayat';return}akhir=Math.min(6236,mulai+n)}
+    if(m==='s'){akhir=gIdx(+$('#tgSur').value,Math.max(1,parseInt($('#tgAy').value,10)||1));if(akhir<=mulai){$('#tgErr').textContent='Pilih ayat setelah posisi sekarang';return}}
+    store.set('tgt',akhir?{mulai,akhir,baca:mulai}:null);$('#tgS').hidden=true;
+    const nx=posDari(Math.min(6236,mulai+1))||[l.no,l.ayat];
+    if(location.hash==='#'+nx[0]+'-'+nx[1])route();else location.hash=nx[0]+'-'+nx[1];
+  };
+}
+let tgObs=null;
+function tgChip(){
+  const t=store.get('tgt',null),c=$('#tgC');
+  if(!t||!/^#\d/.test(location.hash)){c.hidden=true;return}
+  const tot=t.akhir-t.mulai,sdh=Math.max(0,t.baca-t.mulai);
+  c.hidden=false;$('#tgCTx').textContent=`Target: ${sdh}/${tot} ayat`;$('#tgCBar').style.width=Math.round(sdh/tot*100)+'%';
+}
+function tgAmati(){
+  if(tgObs){tgObs.disconnect();tgObs=null}
+  tgChip();const t=store.get('tgt',null);app.style.paddingBottom=t?'55vh':'';if(!t||!cur)return;
+  tgObs=new IntersectionObserver(es=>{
+    const t=store.get('tgt',null);if(!t)return;
+    for(const e of es){if(!e.isIntersecting)continue;
+      const n=+e.target.id.slice(1),i=gIdx(cur.nomor,n);
+      if(i>t.baca&&i<=t.akhir){t.baca=i;store.set('tgt',t);tgChip()}
+      if(i>=t.akhir){tgSelesai(t);break}}
+  },{rootMargin:'0px 0px -50% 0px',threshold:0});
+  app.querySelectorAll('.ay[id],.ma[id]').forEach(el=>tgObs.observe(el));
+}
+function tgSelesai(t){
+  store.set('tgt',null);if(tgObs){tgObs.disconnect();tgObs=null}$('#tgC').hidden=true;app.style.paddingBottom='';
+  const p=posDari(t.akhir);
+  $('#tgDTx').textContent=`Anda sudah membaca ${t.akhir-t.mulai} ayat, sampai ${posLabel(t.akhir)}.`;$('#tgD').hidden=false;
+  $('#tgDMark').onclick=()=>{$('#tgD').hidden=true;if(!p)return;store.set('last',{no:p[0],nama:namaSurat(p[0]),ayat:p[1]});
+    ib('tandai',{surat:p[0],ayat:p[1]}).then(j=>toast('Ditandai: '+namaSurat(p[0])+' ayat '+p[1]+(j.ramadhan?' · dihitung untuk khatam Ramadhan':''))).catch(x=>toast('Ditandai di HP ini, gagal simpan ke akun: '+x.message))};
+  $('#tgDX').onclick=()=>$('#tgD').hidden=true;
+}
+$('#tgCX').onclick=()=>{store.set('tgt',null);app.style.paddingBottom='';if(tgObs){tgObs.disconnect();tgObs=null}$('#tgC').hidden=true;toast('Target baca dibatalkan')};
+
+// ================= Layar penuh =================
+{const b=$('#bFull'),fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ if(document.fullscreenEnabled||document.webkitFullscreenEnabled){b.hidden=false;
+  b.onclick=()=>{try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else{const el=document.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>toast('Layar penuh tidak didukung di sini'))}}catch(e){toast('Layar penuh tidak didukung di sini')}};
+  const upd=()=>{$('#fIc').setAttribute('d',fsOn()?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');b.setAttribute('aria-label',fsOn()?'Keluar layar penuh':'Layar penuh')};
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);}}
 
 // ---------- Dashboard ----------
 async function renderDasbor(){
@@ -618,7 +705,7 @@ async function route(){
   if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Jamaah Candi Badut";scrollTo(0,0);return renderAuth()}
   syncTanda();
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
-  $('#fab').hidden=tab!=='quran'||!store.get('last',null);
+  $('#fab').hidden=tab!=='quran'||!store.get('last',null)||fabOff||!!store.get('tgt',null);tgChip();
   try{
     if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian'}[tab]+' — Jamaah Candi Badut';
       await ({dasbor:renderDasbor,utang:renderUtang,sukses:renderSukses,pr:renderPR})[tab]();}
