@@ -544,16 +544,19 @@ document.addEventListener('fullscreenchange',fsKeluar);document.addEventListener
 
 
 // ---------- Sodaqoh ----------
-function renderSodaqoh(){
-  app.innerHTML=`<div class="ph"><div><h1>Sodaqoh</h1><p>Transfer ke rekening BCA, nominal bebas.</p></div></div>
+async function renderSodaqoh(){
+  app.innerHTML='<div class="msg">Memuat…</div>';
+  const g=(await getInfo()).pengaturan,bank=g.sodaqoh_bank||'BCA',rek=g.sodaqoh_rek||'',an=g.sodaqoh_nama||'';
+  if(g.sodaqoh_aktif==='0'){app.innerHTML='<div class="msg">Menu Sodaqoh sedang tidak ditampilkan.</div>';return}
+  app.innerHTML=`<div class="ph"><div><h1>Sodaqoh</h1><p>Transfer ke rekening ${esc(bank)}, nominal bebas.</p></div></div>
   <div class="sdq">
-    <p class="ket">Mohon maaf, apabila berkenan sodaqoh untuk biaya perawatan aplikasi.</p>
-    <div class="rek">
-      <div class="bank">BCA</div>
+    <p class="ket">${esc(g.sodaqoh_ket||'Mohon maaf, apabila berkenan sodaqoh untuk biaya perawatan aplikasi.')}</p>
+    <div class="rek"${rek?'':' hidden'}>
+      <div class="bank">${esc(bank)}</div>
       <div class="lbl">Nomor rekening</div>
-      <div class="no" id="rekNo">4400042751</div>
+      <div class="no" id="rekNo">${esc(rek)}</div>
       <div class="lbl">Atas nama</div>
-      <div class="an">AGUNG SETIAWAN</div>
+      <div class="an">${esc(an)}</div>
       <button type="button" id="rekCp"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Salin nomor rekening</span></button>
     </div>
     <p class="note" style="margin-top:12px">Transfer dari bank atau e-wallet apa saja. Jumlah sodaqoh tidak ditentukan.</p>
@@ -568,10 +571,11 @@ function renderSodaqoh(){
   // QRIS hanya tampil kalau qris.png sudah diunggah ke repo
   const im=$('#qrImg');im.onload=()=>{$('#qrBox').hidden=false;$('#qrNote').hidden=false};im.src='qris.png?v='+Date.now();
   $('#rekCp').onclick=async()=>{
-    const no='4400042751',sp=$('#rekCp span');let ok=false;
+    const no=rek.replace(/\D/g,''),sp=$('#rekCp span');let ok=false;
+    ib('catat',{jenis:'salin_rek'}).catch(()=>{});
     try{await navigator.clipboard.writeText(no);ok=true}catch(e){
       try{const t=document.createElement('textarea');t.value=no;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();t.setSelectionRange(0,99);ok=document.execCommand('copy');t.remove()}catch(e2){}}
-    if(ok){sp.textContent='Tersalin ✓';toast('Nomor rekening BCA tersalin');setTimeout(()=>{if(sp.isConnected)sp.textContent='Salin nomor rekening'},2000)}
+    if(ok){sp.textContent='Tersalin ✓';toast('Nomor rekening '+bank+' tersalin');setTimeout(()=>{if(sp.isConnected)sp.textContent='Salin nomor rekening'},2000)}
     else{const r=document.createRange();r.selectNodeContents($('#rekNo'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Tekan lama nomor lalu pilih Salin')}
   };
 }
@@ -771,6 +775,7 @@ async function route(){
   const masuk=!!tok;$('#tabs').hidden=!masuk;$('#uBox').hidden=!masuk;$('#uNama').textContent=namaku;
   if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Jamaah Candi Badut";scrollTo(0,0);return renderAuth()}
   syncTanda();
+  getInfo().then(i=>{const a=document.querySelector('#tabs a[data-t="sodaqoh"]');if(a)a.hidden=i.pengaturan.sodaqoh_aktif==='0'}).catch(()=>{});
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   $('#fab').hidden=tab!=='quran'||!store.get('last',null)||fabOff||!!store.get('tgt',null);tgChip();
   try{

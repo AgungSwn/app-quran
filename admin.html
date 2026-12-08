@@ -3,65 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pengurus — Jamaah Candi Badut</title>
+<title>Admin — Evaluasi Harian</title>
+<meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font:16px/1.5 Poppins,system-ui,sans-serif;color:#1d2423;background:#fff}
-main{max-width:620px;margin:auto;padding:24px 16px 60px}
-h1{color:#d60080;margin:0 0 4px;font-size:28px}
-p{color:#6b7573;margin:0 0 16px}
-label{display:block;margin:10px 0 4px;font-weight:600}
-input{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
-.pr{display:grid;grid-template-columns:32px 1fr;gap:8px;align-items:center;margin:6px 0}
-.pr span{font-weight:700;color:#d60080;text-align:right}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{font:inherit;font-weight:700;min-height:46px;padding:0 22px;margin-top:16px;border:0;border-radius:10px;background:#d60080;color:#fff;cursor:pointer}
-#st{margin-top:12px;font-weight:600}
-#st.ok{color:#0b6b3a}#st.err{color:#a11b1b}
-#isi[hidden]{display:none}
+:root{--pri:#d60080;--pri2:#fce4f1;--soft:#fbf5f8;--ink:#1d2423;--mut:#6b7573;--line:#efe4ea}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 Poppins,system-ui,sans-serif;color:var(--ink);background:#fff}
+header{background:linear-gradient(135deg,#d60080,#8e0057);color:#fff}
+.hd{max-width:1080px;margin:auto;padding:18px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hd img{width:48px;height:48px;border-radius:12px}
+.hd h1{margin:0;font-size:22px;line-height:1.2}.hd p{margin:0;opacity:.85;font-size:14px}
+.hd .r{margin-left:auto;display:flex;gap:8px}
+.hd button{min-height:40px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:10px;padding:0 14px;font:600 14px Poppins,sans-serif;cursor:pointer}
+main{max-width:1080px;margin:auto;padding:18px 16px 60px}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:#fff}
+.box h2{margin:0 0 12px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:14px}
+.k{background:var(--soft);border-radius:14px;padding:14px 16px}
+.k b{display:block;font-size:clamp(28px,6vw,38px);line-height:1;color:var(--pri)}
+.k span{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+.k small{display:block;font-size:12px;color:var(--ink);margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.two .box{margin:0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}.row b{white-space:nowrap}
+.ch{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:130px;border-bottom:1px solid var(--line)}
+.ch div{display:grid;justify-items:center;align-content:end;height:100%;gap:2px;font-size:11px;color:var(--mut)}
+.ch i{width:100%;max-width:26px;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px;margin:10px 0}
+input,textarea{font:inherit;font-weight:400;width:100%;min-height:44px;padding:8px 12px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600}.sw input{width:22px;height:22px;min-height:0;accent-color:var(--pri)}
+.pbtn{min-height:46px;border:0;border-radius:10px;padding:0 22px;background:var(--pri);color:#fff;font:700 16px Poppins,sans-serif;cursor:pointer}
+.prs{display:grid;grid-template-columns:28px 1fr;gap:6px 8px;align-items:center}.prs span{text-align:right;font-weight:700;color:var(--pri)}
+.prs input{min-height:40px}
+details summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
+.st{font-weight:600;margin-top:10px}.st.ok{color:#0b6b3a}.st.err{color:#b3122a}
+.login{max-width:420px;margin:40px auto}
+.note{font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
+<header><div class="hd"><img src="icon-192.png" alt=""><div><h1>Admin Evaluasi Harian</h1><p>Jama'ah Candi Badut</p></div>
+ <div class="r" id="hdR" hidden><button id="bMuat">Muat ulang</button><button id="bKeluar">Keluar</button></div></div></header>
 <main>
- <h1>Pengaturan pengurus</h1>
- <p>Nama 13 PR harian dan tanggal Ramadhan berikutnya. Berlaku untuk semua jamaah.</p>
- <label>Kunci pengurus (sama dengan SEED_KEY)</label>
- <input id="key" type="password" autocomplete="off">
- <button id="buka">Buka</button>
+ <form class="box login" id="fLogin">
+  <h2>Masuk pengurus</h2>
+  <label>Kunci pengurus (SEED_KEY)<input id="key" type="password" autocomplete="current-password" required></label>
+  <button class="pbtn" style="width:100%">Masuk</button>
+  <div class="st" id="lgSt"></div>
+ </form>
+
  <div id="isi" hidden>
-  <h2 style="margin:24px 0 4px">13 Pengamalan Rutin</h2>
-  <div id="prs"></div>
-  <h2 style="margin:24px 0 4px">Ramadhan berikutnya</h2>
-  <div class="g2">
-   <div><label>Tanggal 1 Ramadhan</label><input id="rm" type="date"></div>
-   <div><label>Tahun Hijriah</label><input id="rt" type="number" min="1400" max="1600"></div>
+  <p class="note" id="perTgl" style="margin:0 0 12px"></p>
+  <div class="grid">
+   <div class="k"><b id="kTotal">0</b><span>Total pengguna</span><small id="kBaru"></small></div>
+   <div class="k"><b id="kAktif">0</b><span>Pengguna aktif 7 hari</span><small id="kAktif2"></small></div>
+   <div class="k"><b id="kBaca">0</b><span>Membaca Al-Qur'an (7 hari)</span><small id="kBaca2"></small></div>
+   <div class="k"><b id="kPR">0</b><span>Mengisi PR (7 hari)</span><small id="kPR2"></small></div>
+   <div class="k"><b id="kSdq">0</b><span>Pengguna salin rekening</span><small id="kSdq2"></small></div>
+   <div class="k"><b id="kUt">0</b><span>Masih punya utang puasa</span><small id="kUt2"></small></div>
   </div>
-  <button id="simpan">Simpan</button>
+
+  <div class="box"><h2>Pengguna aktif per hari (14 hari)</h2><div class="ch" id="ch"></div><div class="ax"><span id="ax0"></span><span>Hari ini</span></div></div>
+
+  <div class="two">
+   <div class="box"><h2>Pengguna</h2><div id="tPg"></div></div>
+   <div class="box"><h2>Baca Al-Qur'an (klik "Tandai akhir baca")</h2><div id="tBc"></div></div>
+   <div class="box"><h2>PR Harian</h2><div id="tPr"></div></div>
+   <div class="box"><h2>Sodaqoh (klik "Salin nomor rekening")</h2><div id="tSd"></div><p class="note">Angka ini menghitung klik salin, bukan transfer yang benar-benar masuk.</p></div>
+   <div class="box" style="grid-column:1/-1"><h2>Utang puasa</h2><div id="tUt"></div></div>
+  </div>
+
+  <div class="box" style="margin-top:14px"><h2>Pengaturan tab Sodaqoh</h2>
+   <label class="sw"><input type="checkbox" id="sAktif"> Tampilkan tab Sodaqoh di aplikasi</label>
+   <div class="two" style="gap:0 14px">
+    <label>Nama bank<input id="sBank" maxlength="60"></label>
+    <label>Nomor rekening<input id="sRek" maxlength="60" inputmode="numeric"></label>
+    <label>Atas nama<input id="sNama" maxlength="60"></label>
+   </div>
+   <label>Keterangan<textarea id="sKet" maxlength="400"></textarea></label>
+   <p class="note">QRIS: unggah gambar QRIS statis bernama <b>qris.png</b> ke root repo, nanti tampil otomatis di bawah rekening.</p>
+   <button class="pbtn" data-simpan>Simpan pengaturan</button><div class="st" data-st></div>
+  </div>
+
+  <details class="box"><summary>Pengaturan lain: 13 PR & tanggal Ramadhan</summary>
+   <h3 style="margin:12px 0 6px;font-size:16px">Nama 13 PR</h3><div class="prs" id="prs"></div>
+   <div class="two" style="gap:0 14px;margin-top:10px">
+    <label>Tanggal 1 Ramadhan berikutnya<input id="rm" type="date"></label>
+    <label>Tahun Hijriah Ramadhan itu<input id="rt" type="number" min="1400" max="1600"></label>
+   </div>
+   <button class="pbtn" data-simpan>Simpan</button><div class="st" data-st></div>
+  </details>
  </div>
- <div id="st"></div>
 </main>
 <script>
 {
-const $=id=>document.getElementById(id),st=(t,c)=>{$('st').textContent=t;$('st').className=c||''};
-async function api(body){const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:$('key').value.trim(),...body})});const j=await r.json();if(!j.ok)throw new Error(j.message);return j}
-$('buka').onclick=async()=>{
-  try{
-    const j=await api({aksi:'rekap'});
-    const i=await (await fetch('/api/ibadah',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"aksi":"info"}'})).json();
-    $('prs').innerHTML='';
-    i.pr.forEach(p=>{const d=document.createElement('div');d.className='pr';d.innerHTML='<span></span><input maxlength="120">';d.querySelector('span').textContent=p.no;const inp=d.querySelector('input');inp.value=p.nama;inp.dataset.no=p.no;$('prs').append(d)});
-    $('rm').value=i.pengaturan.ramadhan_mulai||'';$('rt').value=i.pengaturan.ramadhan_tahun||'';
-    $('isi').hidden=false;st('Terbuka. Jamaah terdaftar: '+j.jamaah+' orang.','ok');
-  }catch(e){st(e.message,'err')}
-};
-$('simpan').onclick=async()=>{
-  try{
-    const pr=[...$('prs').querySelectorAll('input')].map(i=>({no:+i.dataset.no,nama:i.value}));
-    const j=await api({aksi:'simpan',pr,ramadhan_mulai:$('rm').value,ramadhan_tahun:$('rt').value});
-    st('✓ Tersimpan. Jamaah terdaftar: '+j.jamaah+' orang.','ok');
-  }catch(e){st(e.message,'err')}
-};
+const $=id=>document.getElementById(id);
+const fmtT=s=>{const [y,m,d]=s.split('-').map(Number);return d+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m-1]+' '+y};
+let kunci='';try{kunci=sessionStorage.getItem('adm_key')||''}catch(e){}
+async function api(body){
+  const r=await fetch((location.hostname.endsWith('vercel.app')?'':'https://app-quran.vercel.app')+'/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:kunci,...body})});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!j.ok)throw new Error(j.message||'Gagal ('+r.status+')');return j;
+}
+const rows=(el,arr)=>{const box=$(el);box.textContent='';arr.forEach(([a,b])=>{const d=document.createElement('div');d.className='row';const s=document.createElement('span');s.textContent=a;const v=document.createElement('b');v.textContent=b;d.append(s,v);box.append(d)})};
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
+function tampil(j){
+  const P=j.pengguna,A=j.aktif,B=j.baca,R=j.pr,S=j.sodaqoh,U=j.utang,T=P.total;
+  $('perTgl').textContent='Data per '+fmtT(j.hari_ini)+' (WIB). Aktif = membuka aplikasi dalam keadaan masuk.';
+  $('kTotal').textContent=T;$('kBaru').textContent='+'+P.baru7+' pendaftar baru 7 hari';
+  $('kAktif').textContent=A.h7;$('kAktif2').textContent=A.hari_ini+' hari ini · '+A.h30+' dalam 30 hari';
+  $('kBaca').textContent=B.h7;$('kBaca2').textContent=B.pernah+' orang punya tanda baca';
+  $('kPR').textContent=R.h7;$('kPR2').textContent=R.hari_ini+' hari ini · '+R.lengkap+' lengkap 13/13';
+  $('kSdq').textContent=S.orang;$('kSdq2').textContent=S.klik+' klik · '+S.klik7+' dalam 7 hari';
+  $('kUt').textContent=U.masih;$('kUt2').textContent='rata-rata '+U.rata_berutang+' hari per orang';
+  const mx=Math.max(1,...A.seri.map(x=>x.n));
+  $('ch').innerHTML='';A.seri.forEach(x=>{const d=document.createElement('div');d.title=fmtT(x.tanggal)+': '+x.n+' orang';
+    const n=document.createElement('span');n.textContent=x.n;const i=document.createElement('i');i.style.height=Math.max(2,x.n/mx*100)+'px';d.append(n,i);$('ch').append(d)});
+  $('ax0').textContent=fmtT(A.seri[0].tanggal);
+  rows('tPg',[['Total terdaftar',T+' orang'],['Pendaftar baru 7 hari',P.baru7],['Aktif hari ini',A.hari_ini+' ('+pct(A.hari_ini,T)+')'],['Aktif 7 hari',A.h7+' ('+pct(A.h7,T)+')'],['Aktif 30 hari',A.h30+' ('+pct(A.h30,T)+')']]);
+  rows('tBc',[['Pernah menandai akhir baca',B.pernah+' orang ('+pct(B.pernah,T)+')'],['Menandai dalam 7 hari',B.h7+' orang'],['Jumlah klik 7 hari',B.klik7],['Jumlah klik seluruhnya',B.klik]]);
+  rows('tPr',[['Pernah mengisi PR',R.pernah+' orang ('+pct(R.pernah,T)+')'],['Mengisi hari ini',R.hari_ini+' orang'],['Lengkap 13/13 hari ini',R.lengkap+' orang'],['Mengisi dalam 7 hari',R.h7+' orang'],['Rata-rata PR per orang per hari (7 hari)',R.rata7+' / 13']]);
+  rows('tSd',[['Pengguna yang menyalin rekening',S.orang+' orang ('+pct(S.orang,T)+')'],['Jumlah klik seluruhnya',S.klik],['Jumlah klik 7 hari',S.klik7]]);
+  rows('tUt',[['Punya catatan utang',U.punya_catatan+' orang'],['Masih punya utang',U.masih+' orang ('+pct(U.masih,T)+' dari pengguna)'],['Total sisa utang',U.total_sisa+' hari'],['Rata-rata sisa per orang yang berutang',U.rata_berutang+' hari'],['Rata-rata sisa per seluruh pengguna',U.rata_semua+' hari'],['Sisa terbanyak satu orang',U.terbanyak+' hari'],['Total hari sudah di-qadha',U.total_qadha+' hari']]);
+  const g=j.pengaturan;
+  $('sAktif').checked=g.sodaqoh_aktif!=='0';$('sBank').value=g.sodaqoh_bank||'';$('sRek').value=g.sodaqoh_rek||'';$('sNama').value=g.sodaqoh_nama||'';$('sKet').value=g.sodaqoh_ket||'';
+  $('rm').value=g.ramadhan_mulai||'';$('rt').value=g.ramadhan_tahun||'';
+  $('prs').innerHTML='';j.pr_item.forEach(p=>{const s=document.createElement('span');s.textContent=p.no;const i=document.createElement('input');i.maxLength=120;i.value=p.nama;i.dataset.no=p.no;$('prs').append(s,i)});
+}
+async function muat(){try{const j=await api({aksi:'statistik'});$('fLogin').hidden=true;$('isi').hidden=false;$('hdR').hidden=false;tampil(j)}catch(e){$('fLogin').hidden=false;$('isi').hidden=true;$('hdR').hidden=true;$('lgSt').textContent=e.message;$('lgSt').className='st err'}}
+$('fLogin').onsubmit=e=>{e.preventDefault();kunci=$('key').value.trim();try{sessionStorage.setItem('adm_key',kunci)}catch(x){}muat()};
+$('bMuat').onclick=muat;
+$('bKeluar').onclick=()=>{kunci='';try{sessionStorage.removeItem('adm_key')}catch(e){}$('key').value='';$('lgSt').textContent='';$('isi').hidden=true;$('hdR').hidden=true;$('fLogin').hidden=false};
+document.querySelectorAll('[data-simpan]').forEach(b=>b.onclick=async()=>{
+  const st=b.parentElement.querySelector('[data-st]');st.textContent='Menyimpan…';st.className='st';
+  try{const j=await api({aksi:'simpan',sodaqoh_aktif:$('sAktif').checked,sodaqoh_bank:$('sBank').value,sodaqoh_rek:$('sRek').value,sodaqoh_nama:$('sNama').value,sodaqoh_ket:$('sKet').value,
+      pr:[...$('prs').querySelectorAll('input')].map(i=>({no:+i.dataset.no,nama:i.value})),ramadhan_mulai:$('rm').value,ramadhan_tahun:$('rt').value});
+    tampil(j);st.textContent='✓ Tersimpan. Jamaah melihat perubahan setelah membuka ulang aplikasi.';st.className='st ok'}
+  catch(e){st.textContent=e.message;st.className='st err'}});
+if(kunci)muat();
 }
 </script>
 </body>
