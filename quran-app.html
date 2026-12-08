@@ -366,7 +366,7 @@ function hij(d){if(!hijri)return null;const p=hijri.formatToParts(d);return{d:+p
 function terlarang(d){const h=hij(d);if(!h)return false;return h.m===9||(h.m===10&&h.d===1)||(h.m===12&&h.d>=10&&h.d<=13)}
 
 // tahun Ramadhan: Hijriah -> 'Masehi/Hijriah' (berlaku 1440–1451 H), Masehi -> 'Masehi/Hijriah'
-const THH=hj=>(hj-579)+'/'+hj, THM=m=>m+'/'+(m+579);
+const THH=hj=>(hj+579)+'/'+hj, THM=m=>m+'/'+(m-579);
 const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
 let cum=null;function gIdx(s,a){if(!list.length)return 0;if(!cum){cum=[0];list.forEach(x=>cum.push(cum[cum.length-1]+x.jumlahAyat))}return cum[s-1]+a}
 function juzDari(s,a){let j=1;for(let i=0;i<30;i++){const [js,ja]=JUZ[i];if(s>js||(s===js&&a>=ja))j=i+1}return j}
