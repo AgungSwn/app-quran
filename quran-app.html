@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Al-Qur'an Digital</title>
+<meta name="claude:search" content="Aplikasi baca Al-Qur'an digital dengan daftar 114 surah, teks Arab, latin dan terjemahan Indonesia, pilih ayat, audio murottal, dan tombol lanjut baca. Mirip Qur'an NU Online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1716);--soft:light-dark(#f6f7f5,#17211f);--ink:light-dark(#1d2423,#e8eeec);--mut:light-dark(#6b7573,#9aa7a4);--line:light-dark(#e6e9e7,#25312f);--pri:#0f8a74;--pri2:light-dark(#e3f3ef,#173a33);--gold:#b8874a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;max-width:1040px;margin:auto;padding:12px 16px}
+.logo{font-weight:700;font-size:20px;color:var(--pri);text-decoration:none;margin-right:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.nav{display:flex;align-items:center;gap:8px;max-width:1040px;margin:auto;padding:8px 16px;background:var(--soft);flex-wrap:wrap}
+.nav select{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:var(--bg);font-weight:600;max-width:220px}
+.lnk{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;background:none;border:0;cursor:pointer;color:var(--ink)}
+.lnk[disabled]{opacity:.35;cursor:default}
+main{max-width:1040px;margin:auto;padding:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <a class="logo" href="#">Qur'an Digital</a>
+  <button class="btn" id="bSet" aria-label="Pengaturan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ </div>
+ <div class="nav" id="nav" hidden>
+  <a class="lnk" href="#"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Daftar Surah</a>
+  <span style="flex:1"></span>
+  <button class="lnk" id="bPrev"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span id="tPrev"></span></button>
+  <select id="sSurah" aria-label="Pilih surah"></select>
+  <select id="sAyat" aria-label="Pilih ayat"></select>
+  <button class="lnk" id="bNext"><span id="tNext"></span><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+ </div>
+</header>
+
+<style>
+.hero{background:linear-gradient(135deg,#0f8a74,#0b5e50);color:#fff;border-radius:20px;padding:clamp(20px,4vw,36px);margin-bottom:20px}
+.hero h1{margin:0 0 6px;font-size:clamp(28px,5vw,42px);line-height:1.05}
+.hero p{margin:0 0 16px;opacity:.85}
+.search{display:flex;align-items:center;gap:8px;background:#fff;color:#1d2423;border-radius:999px;padding:0 16px;max-width:460px}
+.search input{border:0;outline:0;background:none;min-height:46px;width:100%;font-size:16px;color:#1d2423}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;background:var(--bg);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--pri);transform:translateY(-1px)}
+.num{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--pri2);color:var(--pri);font-weight:700;font-size:14px}
+.card b{display:block}.card small{color:var(--mut);font-size:13px}
+.card .ar{margin-left:auto;font-family:"Amiri Quran",serif;font-size:24px;color:var(--pri)}
+.msg{padding:40px 16px;text-align:center;color:var(--mut)}
+</style>
+<main id="app"><div class="msg">Memuat…</div></main>
+
+<style>
+.shead{text-align:center;padding:20px 0 8px;border-bottom:1px solid var(--line)}
+.shead h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05}
+.shead p{margin:6px 0;color:var(--mut)}
+.bism{font-family:"Amiri Quran",serif;font-size:32px;margin:18px 0 4px;color:var(--ink)}
+.ay{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:22px 0;border-bottom:1px solid var(--line);scroll-margin-top:130px}
+.ay.hl{background:linear-gradient(90deg,transparent,var(--pri2),transparent)}
+.menu{position:relative}
+.dots{width:44px;height:44px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--mut)}
+.dots:hover{background:var(--soft)}
+.pop{position:absolute;top:44px;left:0;z-index:4;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
+.pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left}
+.pop button:hover{background:var(--soft)}
+.arab{font-family:"Amiri Quran",serif;direction:rtl;text-align:right;font-size:var(--fs,32px);line-height:2.3}
+.mark{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin:0 .2em;font-size:.65em;line-height:1;vertical-align:middle;color:var(--gold);border:2px double var(--gold);border-radius:50%}
+.lat{color:var(--pri);font-style:italic;margin:10px 0 4px}
+.tr{margin:0;color:var(--ink)}
+.tr sup{color:var(--mut)}
+.pager{display:flex;justify-content:space-between;gap:10px;padding:24px 0 90px}
+</style>
+
+<style>
+.fab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;border:0;border-radius:999px;background:var(--pri);color:#fff;font-weight:700;min-height:48px;padding:0 22px;box-shadow:0 8px 24px rgba(15,138,116,.35);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.35);display:grid;place-items:end center}
+.sheet>div{background:var(--bg);width:min(480px,100%);border-radius:20px 20px 0 0;padding:20px}
+.sheet h2{margin:0 0 12px;font-size:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
+.row input[type=range]{width:160px;accent-color:var(--pri)}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:10;font-size:14px}
+</style>
+<button class="fab" id="fab" hidden></button>
+<div class="sheet" id="sheet" hidden><div>
+ <h2>Pengaturan baca</h2>
+ <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="24" max="52" step="2"></label>
+ <label class="row">Tampilkan latin <input type="checkbox" id="cLat"></label>
+ <label class="row">Tampilkan terjemahan <input type="checkbox" id="cTr"></label>
+ <label class="row">Tema
+  <select id="sTheme" style="min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px"><option value="">Ikuti perangkat</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
+ <div style="text-align:right;margin-top:14px"><button class="btn" id="bClose">Selesai</button></div>
+</div></div>
+<audio id="aud"></audio>
+
+<script>
+{
+const API='https://equran.id/api/v2';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const store={get(k,d){try{const v=localStorage.getItem('qd_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qd_'+k,JSON.stringify(v))}catch(e){}}};
+const set=Object.assign({fs:32,lat:true,tr:true,theme:''},store.get('set',{}));
+let list=[],cache={},cur=null,playing=null;
+const app=$('#app'),nav=$('#nav'),aud=$('#aud');
+
+function applySet(){
+  document.documentElement.style.setProperty('--fs',set.fs+'px');
+  if(set.theme)document.documentElement.dataset.theme=set.theme;else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('.lat').forEach(e=>e.hidden=!set.lat);
+  document.querySelectorAll('.tr').forEach(e=>e.hidden=!set.tr);
+  store.set('set',set);
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1800)}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return (await r.json()).data}
+
+function fabUpdate(){
+  const l=store.get('last',null),f=$('#fab');
+  if(!l){f.hidden=true;return}
+  f.hidden=false;f.textContent='Lanjut Baca — '+l.nama+' : '+l.ayat;
+  f.onclick=()=>{location.hash=l.no+'-'+l.ayat};
+}
+
+function renderHome(q=''){
+  nav.hidden=true;document.title="Al-Qur'an Digital";
+  const k=q.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const rows=list.filter(s=>!k||(s.namaLatin+s.arti+s.nomor).toLowerCase().replace(/[^a-z0-9]/g,'').includes(k));
+  app.innerHTML=`<section class="hero"><h1>Al-Qur'an Digital</h1><p>114 surah dengan teks Arab, latin, terjemahan Kemenag dan murottal.</p>
+   <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Cari surah, mis. Yasin, Al-Kahf, 36" value="${esc(q)}"></label></section>
+   <div class="grid">${rows.map(s=>`<a class="card" href="#${s.nomor}"><span class="num">${s.nomor}</span><span><b>${esc(s.namaLatin)}</b><small>${esc(s.arti)} · ${s.jumlahAyat} ayat · ${esc(s.tempatTurun)}</small></span><span class="ar">${esc(s.nama)}</span></a>`).join('')||'<div class="msg">Surah tidak ditemukan.</div>'}</div>`;
+  const i=$('#q');i.oninput=()=>{const p=i.selectionStart;renderHome(i.value);const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+}
+
+async function renderSurah(no,ayat){
+  nav.hidden=false;
+  if(!cache[no]){app.innerHTML='<div class="msg">Memuat surah…</div>';cache[no]=await getJSON(API+'/surat/'+no)}
+  const s=cur=cache[no];document.title=s.namaLatin+" — Al-Qur'an Digital";
+  $('#sSurah').value=no;
+  $('#sAyat').innerHTML=s.ayat.map(a=>`<option value="${a.nomorAyat}">Ayat ${a.nomorAyat}</option>`).join('');
+  const pv=s.suratSebelumnya,nx=s.suratSelanjutnya;
+  $('#bPrev').disabled=!pv;$('#tPrev').textContent=pv?pv.namaLatin:'';
+  $('#bNext').disabled=!nx;$('#tNext').textContent=nx?nx.namaLatin:'';
+  const bism=no!=1&&no!=9?'<div class="bism">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>':'';
+  app.innerHTML=`<div class="shead"><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p>${bism}</div>
+  ${s.ayat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
+    <div class="menu"><button class="dots" data-a="${a.nomorAyat}" aria-label="Menu ayat ${a.nomorAyat}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div>
+    <div><div class="arab">${esc(a.teksArab)} <span class="mark">${arNum(a.nomorAyat)}</span></div>
+    <p class="lat">${esc(a.teksLatin)}</p>
+    <p class="tr"><sup>${a.nomorAyat}</sup> ${esc(a.teksIndonesia)}</p></div></article>`).join('')}
+  <div class="pager">${pv?`<a class="btn" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:'<span></span>'}${nx?`<a class="btn" href="#${nx.nomor}">${esc(nx.namaLatin)} ›</a>`:''}</div>`;
+  applySet();
+  if(ayat){const el=$('#a'+ayat);if(el){el.scrollIntoView();el.classList.add('hl');$('#sAyat').value=ayat;setTimeout(()=>el.classList.remove('hl'),2500)}}
+  else scrollTo(0,0);
+}
+
+function closePop(){document.querySelectorAll('.pop').forEach(p=>p.remove())}
+app.addEventListener('click',e=>{
+  const d=e.target.closest('.dots');
+  if(d){e.stopPropagation();const open=d.nextElementSibling;closePop();if(open)return;
+    const n=+d.dataset.a,p=document.createElement('div');p.className='pop';
+    p.innerHTML=`<button data-act="last">Tandai terakhir baca</button><button data-act="play">${playing===n?'Hentikan audio':'Putar audio'}</button><button data-act="copy">Salin ayat</button><button data-act="link">Salin tautan ayat</button>`;
+    p.onclick=ev=>{const act=ev.target.dataset.act;if(!act)return;const a=cur.ayat[n-1];closePop();
+      if(act==='last'){store.set('last',{no:cur.nomor,nama:cur.namaLatin,ayat:n});fabUpdate();toast('Ditandai: '+cur.namaLatin+' ayat '+n)}
+      if(act==='play')play(n);
+      if(act==='copy')copy(`${a.teksArab}\n\n${a.teksLatin}\n\n"${a.teksIndonesia}" (QS. ${cur.namaLatin}: ${n})`);
+      if(act==='link')copy(location.href.split('#')[0]+'#'+cur.nomor+'-'+n)};
+    d.after(p)}
+});
+document.addEventListener('click',closePop);
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Tersalin'),()=>toast('Gagal menyalin'))}
+function play(n){
+  if(playing===n){aud.pause();playing=null;return}
+  const a=cur.ayat[n-1],src=a.audio&&(a.audio['05']||Object.values(a.audio)[0]);
+  if(!src){toast('Audio tidak tersedia');return}
+  playing=n;aud.src=src;aud.play().catch(()=>toast('Audio gagal diputar'));
+  $('#a'+n).scrollIntoView({behavior:'smooth',block:'center'});
+}
+aud.onended=()=>{if(playing&&playing<cur.ayat.length){play(playing+1)}else playing=null};
+
+$('#sSurah').onchange=e=>location.hash=e.target.value;
+$('#sAyat').onchange=e=>location.hash=cur.nomor+'-'+e.target.value;
+$('#bPrev').onclick=()=>cur.suratSebelumnya&&(location.hash=cur.suratSebelumnya.nomor);
+$('#bNext').onclick=()=>cur.suratSelanjutnya&&(location.hash=cur.suratSelanjutnya.nomor);
+
+const sh=$('#sheet');
+$('#bSet').onclick=()=>{$('#fs').value=set.fs;$('#cLat').checked=set.lat;$('#cTr').checked=set.tr;$('#sTheme').value=set.theme;sh.hidden=false};
+$('#bClose').onclick=()=>sh.hidden=true;sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
+$('#fs').oninput=e=>{set.fs=+e.target.value;applySet()};
+$('#cLat').onchange=e=>{set.lat=e.target.checked;applySet()};
+$('#cTr').onchange=e=>{set.tr=e.target.checked;applySet()};
+$('#sTheme').onchange=e=>{set.theme=e.target.value;applySet()};
+
+async function route(){
+  closePop();aud.pause();playing=null;
+  const m=location.hash.match(/^#(\d{1,3})(?:-(\d{1,3}))?$/);
+  try{
+    if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]?+m[2]:0);else renderHome();
+  }catch(e){app.innerHTML='<div class="msg">Gagal memuat data. Periksa koneksi internet lalu muat ulang.</div>'}
+}
+addEventListener('hashchange',route);
+
+(async()=>{
+  applySet();fabUpdate();
+  try{list=await getJSON(API+'/surat')}catch(e){app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet.</div>';return}
+  $('#sSurah').innerHTML=list.map(s=>`<option value="${s.nomor}">${s.nomor}. ${esc(s.namaLatin)}</option>`).join('');
+  route();
+})();
+}
+</script>
+</body>
+</html>
