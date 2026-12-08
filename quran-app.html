@@ -6,7 +6,7 @@
 <title>Al-Qur'an Digital</title>
 <meta name="claude:search" content="Aplikasi baca Al-Qur'an digital dengan daftar 114 surah, teks Arab, latin dan terjemahan Indonesia, pilih ayat, audio murottal, dan tombol lanjut baca. Mirip Qur'an NU Online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'LPMQ Isep Misbah';src:local('LPMQ Isep Misbah'),url('LPMQ%20IsepMisbah.ttf') format('truetype'),url('LPMQIsepMisbah.ttf') format('truetype');font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#161014);--soft:light-dark(#fbf5f8,#21171d);--ink:light-dark(#1d2423,#e8eeec);--mut:light-dark(#6b7573,#9aa7a4);--line:light-dark(#efe4ea,#33252d);--pri:#d60080;--pri2:light-dark(#fce4f1,#3a1229);--gold:#b8874a}
@@ -56,7 +56,7 @@ main{max-width:1040px;margin:auto;padding:16px}
 .card:hover{border-color:var(--pri);transform:translateY(-1px)}
 .num{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--pri2);color:var(--pri);font-weight:700;font-size:14px}
 .card b{display:block}.card small{color:var(--mut);font-size:13px}
-.card .ar{margin-left:auto;font-family:"LPMQ Isep Misbah","Amiri Quran",serif;font-size:24px;color:var(--pri)}
+.card .ar{margin-left:auto;font-family:var(--af);font-size:24px;color:var(--pri)}
 .msg{padding:40px 16px;text-align:center;color:var(--mut)}
 </style>
 <main id="app"><div class="msg">Memuat…</div></main>
@@ -65,7 +65,7 @@ main{max-width:1040px;margin:auto;padding:16px}
 .shead{text-align:center;padding:20px 0 8px;border-bottom:1px solid var(--line)}
 .shead h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05}
 .shead p{margin:6px 0;color:var(--mut)}
-.bism{font-family:"LPMQ Isep Misbah","Amiri Quran",serif;font-size:32px;margin:18px 0 4px;color:var(--ink)}
+.bism{font-family:var(--af);font-size:32px;margin:18px 0 4px;color:var(--ink)}
 .ay{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:22px 0;border-bottom:1px solid var(--line);scroll-margin-top:130px}
 .ay.hl{background:linear-gradient(90deg,transparent,var(--pri2),transparent)}
 .menu{position:relative}
@@ -74,9 +74,9 @@ main{max-width:1040px;margin:auto;padding:16px}
 .pop{position:absolute;top:44px;left:0;z-index:4;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
 .pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left}
 .pop button:hover{background:var(--soft)}
-.arab{font-family:"LPMQ Isep Misbah","Amiri Quran",serif;direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill}
+.arab{font-family:var(--af);direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill}
 .mark{display:inline-block;width:1.3em;height:1.3em;margin:0 .15em;vertical-align:middle;-webkit-text-stroke:0}
-.mark text{font:700 34px 'Amiri Quran',serif;fill:#7a4a1c;-webkit-text-stroke:0}
+.mark text{font:500 36px Tahoma,'Segoe UI','Noto Sans Arabic',Arial,sans-serif;fill:#6b4320;-webkit-text-stroke:0}
 .lat{color:var(--pri);font-style:italic;margin:10px 0 4px}
 .tr{margin:0;color:var(--ink)}
 .tr sup{color:var(--mut)}
@@ -86,7 +86,7 @@ main{max-width:1040px;margin:auto;padding:16px}
 <style>
 .fab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;border:0;border-radius:999px;background:var(--pri);color:#fff;font-weight:700;min-height:48px;padding:0 22px;box-shadow:0 8px 24px rgba(214,0,128,.35);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.35);display:grid;place-items:end center}
-.sheet>div{background:var(--bg);width:min(480px,100%);border-radius:20px 20px 0 0;padding:20px}
+.sheet>div{background:var(--bg);width:min(480px,100%);border-radius:20px 20px 0 0;padding:20px;max-height:90vh;overflow:auto}
 .sheet h2{margin:0 0 12px;font-size:20px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
 .row input[type=range]{width:160px;accent-color:var(--pri)}
@@ -94,17 +94,27 @@ main{max-width:1040px;margin:auto;padding:16px}
 .tbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 4px;border-bottom:1px solid var(--line)}
 .tbs button{display:grid;gap:2px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;color:var(--ink)}
 .tbs button[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}
-.tbs b{font:30px/1.6 "LPMQ Isep Misbah","Amiri Quran",serif;color:light-dark(#000,#fff);-webkit-text-stroke:var(--s) currentColor;paint-order:stroke fill}
-.tbs small{font-size:13px;color:var(--mut)}
+.tbs b{font:30px/1.6 var(--af);color:light-dark(#000,#fff);-webkit-text-stroke:var(--s) currentColor;paint-order:stroke fill}
+.fts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 4px;border-bottom:1px solid var(--line)}
+.fts button{display:grid;gap:2px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.fts button[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}
+.fts b{font-size:28px;line-height:1.7;font-weight:400;color:light-dark(#000,#fff)}
+.tbs small,.fts small{font-size:13px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:10;font-size:14px}
 </style>
 <button class="fab" id="fab" hidden></button>
 <div class="sheet" id="sheet" hidden><div>
  <h2>Pengaturan baca</h2>
  <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="28" max="64" step="2"></label>
+ <div style="padding-top:10px">Jenis huruf Arab</div>
+ <div class="fts" id="fts">
+  <button data-f="amiri"><b style="font-family:'Amiri Quran',Amiri,serif">بِسْمِ اللّٰهِ</b><small>Amiri (mirip NU)</small></button>
+  <button data-f="sch"><b style="font-family:'Scheherazade New',serif">بِسْمِ اللّٰهِ</b><small>Scheherazade</small></button>
+  <button data-f="lpmq"><b style="font-family:'LPMQ Isep Misbah',serif">بِسْمِ اللّٰهِ</b><small>LPMQ Kemenag</small></button>
+ </div>
  <div style="padding-top:10px">Ketebalan huruf Arab</div>
  <div class="tbs" id="tbs">
-  <button data-w="1" style="--s:0"><b>بِسْمِ اللّٰهِ</b><small>Asli (seperti NU)</small></button>
+  <button data-w="1" style="--s:0"><b>بِسْمِ اللّٰهِ</b><small>Normal</small></button>
   <button data-w="2" style="--s:.015em"><b>بِسْمِ اللّٰهِ</b><small>Tebal</small></button>
   <button data-w="3" style="--s:.03em"><b>بِسْمِ اللّٰهِ</b><small>Sangat tebal</small></button>
  </div>
@@ -119,7 +129,7 @@ main{max-width:1040px;margin:auto;padding:16px}
  <div id="tfB" style="overflow:auto;white-space:pre-line;line-height:1.7"></div>
  <div style="text-align:right;margin-top:14px"><button class="btn" id="tfC">Tutup</button></div>
 </div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="33" fill="#fffaf2"/><g fill="none" stroke="#b07a3f" stroke-width="3"><circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="27" stroke-width="1.5"/></g><g fill="#fff" stroke="#b07a3f" stroke-width="2.5"><circle cx="92.0" cy="50.0" r="7"/><circle cx="86.4" cy="71.0" r="7"/><circle cx="71.0" cy="86.4" r="7"/><circle cx="50.0" cy="92.0" r="7"/><circle cx="29.0" cy="86.4" r="7"/><circle cx="13.6" cy="71.0" r="7"/><circle cx="8.0" cy="50.0" r="7"/><circle cx="13.6" cy="29.0" r="7"/><circle cx="29.0" cy="13.6" r="7"/><circle cx="50.0" cy="8.0" r="7"/><circle cx="71.0" cy="13.6" r="7"/><circle cx="86.4" cy="29.0" r="7"/></g></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fffaf2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#b5844a" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="#e7c48f" stroke-width="2" stroke-dasharray="3 4"/><circle cx="50" cy="50" r="36" fill="none" stroke="#b5844a" stroke-width="1.5"/></symbol></svg>
 <audio id="aud"></audio>
 
 <script>
@@ -131,9 +141,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const store={get(k,d){try{const v=localStorage.getItem('qd_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qd_'+k,JSON.stringify(v))}catch(e){}}};
 const TB={1:'0',2:'.015em',3:'.03em'};
-const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:1},store.get('set',{}));
+const AF={amiri:"'Amiri Quran',Amiri,serif",sch:"'Scheherazade New',serif",lpmq:"'LPMQ Isep Misbah','Amiri Quran',serif"};
+const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:2,f:'amiri'},store.get('set',{}));
 // versi 3: LPMQ sudah tebal, kembali ke ketebalan asli
-if(!set.v3){set.w=1;set.v3=1}
+if(!set.v4){set.f='amiri';set.w=2;set.v4=1}
 // versi 2: huruf Arab lebih besar, latin & terjemahan dinyalakan lagi
 if(!set.v2){set.fs=40;set.lat=true;set.tr=true;set.v2=1}
 let list=[],cache={},cur=null,playing=null;
@@ -142,6 +153,8 @@ const app=$('#app'),nav=$('#nav'),aud=$('#aud');
 function applySet(){
   document.documentElement.style.setProperty('--fs',set.fs+'px');
   document.documentElement.style.setProperty('--tb',TB[set.w]||TB[2]);
+  document.documentElement.style.setProperty('--af',AF[set.f]||AF.amiri);
+  document.querySelectorAll('#fts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==set.f));
   document.querySelectorAll('#tbs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==set.w));
   if(set.theme)document.documentElement.dataset.theme=set.theme;else delete document.documentElement.dataset.theme;
   document.querySelectorAll('.lat').forEach(e=>e.hidden=!set.lat);
@@ -228,6 +241,7 @@ const sh=$('#sheet');
 $('#bSet').onclick=()=>{$('#fs').value=set.fs;$('#cLat').checked=set.lat;$('#cTr').checked=set.tr;$('#sTheme').value=set.theme;sh.hidden=false};
 $('#tfC').onclick=()=>$('#tf').hidden=true;$('#tf').onclick=e=>{if(e.target.id==='tf')$('#tf').hidden=true};
 $('#bClose').onclick=()=>sh.hidden=true;sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
+$('#fts').onclick=e=>{const b=e.target.closest('button');if(b){set.f=b.dataset.f;applySet()}};
 $('#tbs').onclick=e=>{const b=e.target.closest('button');if(b){set.w=+b.dataset.w;applySet()}};
 $('#fs').oninput=e=>{set.fs=+e.target.value;applySet()};
 $('#cLat').onchange=e=>{set.lat=e.target.checked;applySet()};
