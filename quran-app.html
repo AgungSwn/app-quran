@@ -43,7 +43,7 @@ main{max-width:1040px;margin:auto;padding:16px}
   </div>
  </div>
  <nav class="tabs" id="tabs" aria-label="Menu utama">
-  <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#" data-t="quran">Al-Qur'an</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#pr" data-t="pr">PR Harian</a>
+  <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#" data-t="quran">Al-Qur'an</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#pr" data-t="pr">PR Harian</a><a href="#sodaqoh" data-t="sodaqoh">Sodaqoh</a>
  </nav>
  <div class="nav" id="nav" hidden>
   <a class="lnk" href="#"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Daftar Surah</a>
@@ -111,6 +111,15 @@ main{max-width:1040px;margin:auto;padding:16px}
 .wk i{align-self:end;width:70%;max-width:34px;background:var(--pri);border-radius:6px 6px 2px 2px;min-height:3px}
 .wk div.sel{color:var(--pri);font-weight:700}
 .note{font-size:13px;color:var(--mut)}
+.sdq{max-width:460px;margin:0 auto;text-align:center}
+.sdq .ket{background:var(--soft);border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.6;margin:0 0 18px}
+.qr{background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(214,0,128,.18);border:2px solid var(--pri2)}
+.qr img{display:block;width:100%;height:auto;border-radius:8px}
+.qr .kosong{padding:60px 16px;color:#6b7573;font-size:15px}
+.doa{margin:22px 0 8px}
+.doa .ar{font-family:var(--af);direction:rtl;font-size:clamp(30px,8vw,40px);line-height:1.9;color:var(--pri)}
+.doa .lt{font-weight:700;font-size:18px;margin:4px 0}
+.doa p{margin:6px 0 0;font-size:16px}
 .rh{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr))}
 .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
 .dg .box{margin:0}
@@ -525,6 +534,24 @@ $('#xFok').onclick=()=>fokus(false);
 const fsKeluar=()=>{if(!fsOn()&&document.body.classList.contains('fokus')&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))fokus(false)};
 document.addEventListener('fullscreenchange',fsKeluar);document.addEventListener('webkitfullscreenchange',fsKeluar);
 
+
+// ---------- Sodaqoh ----------
+function renderSodaqoh(){
+  app.innerHTML=`<div class="ph"><div><h1>Sodaqoh</h1><p>Lewat QRIS BCA, nominal bebas.</p></div></div>
+  <div class="sdq">
+    <p class="ket">Mohon maaf, apabila berkenan sodaqoh untuk biaya perawatan aplikasi.</p>
+    <div class="qr"><img id="qrImg" src="qris.png?v=${Date.now()}" alt="QRIS BCA untuk sodaqoh">
+      <div class="kosong" id="qrNo" hidden>Gambar QRIS belum dipasang pengurus.</div></div>
+    <p class="note" style="margin-top:12px">Pindai dengan m-BCA atau aplikasi bank/e-wallet lain yang mendukung QRIS. Jumlah sodaqoh diisi sendiri, tidak ditentukan.<br>Di HP: tekan lama gambar untuk menyimpannya, lalu buka dari galeri di aplikasi pembayaran.</p>
+    <div class="doa">
+      <div class="ar">اَلْحَمْدُ لِلّٰهِ، جَزَاكُمُ اللّٰهُ خَيْرًا</div>
+      <div class="lt">Alhamdulillah, Jazakumullohu Khoiro</div>
+      <p>Semoga Alloh paring rejeki yang banyak, halal, barokah.</p>
+    </div>
+  </div>`;
+  const im=$('#qrImg');im.onerror=()=>{im.hidden=true;$('#qrNo').hidden=false};
+}
+
 // ---------- Dashboard ----------
 async function renderDasbor(){
   app.innerHTML='<div class="msg">Memuat…</div>';
@@ -715,7 +742,7 @@ async function renderPR(){
 async function route(){
   closePop();aud.pause();playing=null;
   const hs=location.hash.slice(1),m=hs.match(/^(\d{1,3})(?:-(\d{1,3}))?$/);
-  const tab=['dasbor','utang','sukses','pr'].includes(hs)?hs:'quran';
+  const tab=['dasbor','utang','sukses','pr','sodaqoh'].includes(hs)?hs:'quran';
   if(!m&&document.body.classList.contains('fokus'))fokus(false);
   const masuk=!!tok;$('#tabs').hidden=!masuk;$('#uBox').hidden=!masuk;$('#uNama').textContent=namaku;
   if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Jamaah Candi Badut";scrollTo(0,0);return renderAuth()}
@@ -723,8 +750,8 @@ async function route(){
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   $('#fab').hidden=tab!=='quran'||!store.get('last',null)||fabOff||!!store.get('tgt',null);tgChip();
   try{
-    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian'}[tab]+' — Jamaah Candi Badut';
-      await ({dasbor:renderDasbor,utang:renderUtang,sukses:renderSukses,pr:renderPR})[tab]();}
+    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',sodaqoh:'Sodaqoh'}[tab]+' — Jamaah Candi Badut';
+      await ({dasbor:renderDasbor,utang:renderUtang,sukses:renderSukses,pr:renderPR,sodaqoh:renderSodaqoh})[tab]();}
     else if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]?+m[2]:0);
     else{if(!list.length){app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet lalu muat ulang.</div>';return}renderHome()}
   }catch(e){app.innerHTML='<div class="msg">'+esc(e.message&&!/^\d+$/.test(e.message)?e.message:'Gagal memuat data. Periksa koneksi internet lalu muat ulang.')+'</div>'}
