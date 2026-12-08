@@ -10,7 +10,8 @@ export default async function handler(req, res) {
       const rows = await sql`
         SELECT nomor, nama, nama_latin, jumlah_ayat, tempat_turun, arti
         FROM surat ORDER BY nomor`;
-      cacheLama(res);
+      // daftar kosong (database belum diisi) jangan disimpan di cache
+      if (rows.length === 114) cacheLama(res); else res.setHeader('Cache-Control', 'no-store');
       return res.json({
         code: 200,
         data: rows.map(r => ({
