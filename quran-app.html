@@ -6,14 +6,14 @@
 <title>Al-Qur'an Digital</title>
 <meta name="claude:search" content="Aplikasi baca Al-Qur'an digital dengan daftar 114 surah, teks Arab, latin dan terjemahan Indonesia, pilih ayat, audio murottal, dan tombol lanjut baca. Mirip Qur'an NU Online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'LPMQ Isep Misbah';src:local('LPMQ Isep Misbah'),url('LPMQ%20IsepMisbah.ttf') format('truetype'),url('LPMQIsepMisbah.ttf') format('truetype');font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#161014);--soft:light-dark(#fbf5f8,#21171d);--ink:light-dark(#1d2423,#e8eeec);--mut:light-dark(#6b7573,#9aa7a4);--line:light-dark(#efe4ea,#33252d);--pri:#d60080;--pri2:light-dark(#fce4f1,#3a1229);--gold:#b8874a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Poppins",system-ui,sans-serif}
 button,select,input{font:inherit;color:inherit}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -74,8 +74,9 @@ main{max-width:1040px;margin:auto;padding:16px}
 .pop{position:absolute;top:44px;left:0;z-index:4;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
 .pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left}
 .pop button:hover{background:var(--soft)}
-.arab{font-family:"LPMQ Isep Misbah","Amiri Quran",serif;direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:light-dark(#000,#fff);-webkit-text-stroke:.02em currentColor;paint-order:stroke fill}
-.mark{display:inline-grid;place-items:center;width:2.9em;height:2.9em;margin:0 .2em;font:700 .44em/1 'Amiri Quran',serif;vertical-align:middle;color:#7a4a1c;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b07a3f%22%20stroke-width%3D%223%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2233%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2227%22%20stroke-width%3D%221.5%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%23b07a3f%22%20stroke-width%3D%222.5%22%3E%3Ccircle%20cx%3D%2292.0%22%20cy%3D%2250.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2286.4%22%20cy%3D%2271.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2271.0%22%20cy%3D%2286.4%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2250.0%22%20cy%3D%2292.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2229.0%22%20cy%3D%2286.4%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2213.6%22%20cy%3D%2271.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%228.0%22%20cy%3D%2250.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2213.6%22%20cy%3D%2229.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2229.0%22%20cy%3D%2213.6%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2250.0%22%20cy%3D%228.0%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2271.0%22%20cy%3D%2213.6%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2286.4%22%20cy%3D%2229.0%22%20r%3D%227%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2233%22%20fill%3D%22none%22%20stroke%3D%22%23d60080%22%20stroke-width%3D%221%22%20opacity%3D%22.5%22/%3E%3C/svg%3E") center/contain no-repeat,radial-gradient(circle,#fffaf2 0 33%,transparent 34%)}
+.arab{font-family:"LPMQ Isep Misbah","Amiri Quran",serif;direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,.04em) currentColor;paint-order:stroke fill}
+.mark{display:inline-block;width:1.3em;height:1.3em;margin:0 .15em;vertical-align:middle;-webkit-text-stroke:0}
+.mark text{font:700 36px 'LPMQ Isep Misbah','Amiri Quran',serif;fill:#7a4a1c;-webkit-text-stroke:0}
 .lat{color:var(--pri);font-style:italic;margin:10px 0 4px}
 .tr{margin:0;color:var(--ink)}
 .tr sup{color:var(--mut)}
@@ -90,12 +91,23 @@ main{max-width:1040px;margin:auto;padding:16px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
 .row input[type=range]{width:160px;accent-color:var(--pri)}
 .row input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
+.tbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 4px;border-bottom:1px solid var(--line)}
+.tbs button{display:grid;gap:2px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.tbs button[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}
+.tbs b{font:30px/1.6 "LPMQ Isep Misbah","Amiri Quran",serif;color:light-dark(#000,#fff);-webkit-text-stroke:var(--s) currentColor;paint-order:stroke fill}
+.tbs small{font-size:13px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:10;font-size:14px}
 </style>
 <button class="fab" id="fab" hidden></button>
 <div class="sheet" id="sheet" hidden><div>
  <h2>Pengaturan baca</h2>
  <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="28" max="64" step="2"></label>
+ <div style="padding-top:10px">Ketebalan huruf Arab</div>
+ <div class="tbs" id="tbs">
+  <button data-w="1" style="--s:.02em"><b>بِسْمِ اللّٰهِ</b><small>Normal</small></button>
+  <button data-w="2" style="--s:.04em"><b>بِسْمِ اللّٰهِ</b><small>Tebal</small></button>
+  <button data-w="3" style="--s:.065em"><b>بِسْمِ اللّٰهِ</b><small>Sangat tebal</small></button>
+ </div>
  <label class="row">Tampilkan latin <input type="checkbox" id="cLat"></label>
  <label class="row">Tampilkan terjemahan <input type="checkbox" id="cTr"></label>
  <label class="row">Tema
@@ -107,6 +119,7 @@ main{max-width:1040px;margin:auto;padding:16px}
  <div id="tfB" style="overflow:auto;white-space:pre-line;line-height:1.7"></div>
  <div style="text-align:right;margin-top:14px"><button class="btn" id="tfC">Tutup</button></div>
 </div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="33" fill="#fffaf2"/><g fill="none" stroke="#b07a3f" stroke-width="3"><circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="27" stroke-width="1.5"/></g><g fill="#fff" stroke="#b07a3f" stroke-width="2.5"><circle cx="92.0" cy="50.0" r="7"/><circle cx="86.4" cy="71.0" r="7"/><circle cx="71.0" cy="86.4" r="7"/><circle cx="50.0" cy="92.0" r="7"/><circle cx="29.0" cy="86.4" r="7"/><circle cx="13.6" cy="71.0" r="7"/><circle cx="8.0" cy="50.0" r="7"/><circle cx="13.6" cy="29.0" r="7"/><circle cx="29.0" cy="13.6" r="7"/><circle cx="50.0" cy="8.0" r="7"/><circle cx="71.0" cy="13.6" r="7"/><circle cx="86.4" cy="29.0" r="7"/></g></symbol></svg>
 <audio id="aud"></audio>
 
 <script>
@@ -117,7 +130,8 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const store={get(k,d){try{const v=localStorage.getItem('qd_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qd_'+k,JSON.stringify(v))}catch(e){}}};
-const set=Object.assign({fs:40,lat:true,tr:true,theme:''},store.get('set',{}));
+const TB={1:'.02em',2:'.04em',3:'.065em'};
+const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:2},store.get('set',{}));
 // versi 2: huruf Arab lebih besar, latin & terjemahan dinyalakan lagi
 if(!set.v2){set.fs=40;set.lat=true;set.tr=true;set.v2=1}
 let list=[],cache={},cur=null,playing=null;
@@ -125,6 +139,8 @@ const app=$('#app'),nav=$('#nav'),aud=$('#aud');
 
 function applySet(){
   document.documentElement.style.setProperty('--fs',set.fs+'px');
+  document.documentElement.style.setProperty('--tb',TB[set.w]||TB[2]);
+  document.querySelectorAll('#tbs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==set.w));
   if(set.theme)document.documentElement.dataset.theme=set.theme;else delete document.documentElement.dataset.theme;
   document.querySelectorAll('.lat').forEach(e=>e.hidden=!set.lat);
   document.querySelectorAll('.tr').forEach(e=>e.hidden=!set.tr);
@@ -144,7 +160,7 @@ function renderHome(q=''){
   nav.hidden=true;document.title="Al-Qur'an Digital";
   const k=q.toLowerCase().replace(/[^a-z0-9]/g,'');
   const rows=list.filter(s=>!k||(s.namaLatin+s.arti+s.nomor).toLowerCase().replace(/[^a-z0-9]/g,'').includes(k));
-  app.innerHTML=`<section class="hero"><h1>Al-Qur'an Digital</h1><p>114 surah dengan teks Arab, latin, terjemahan Kemenag dan murottal.</p>
+  app.innerHTML=`<section class="hero"><h1>Al-Qur'an Digital</h1><p>Jamaah Candi Badut</p>
    <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Cari surah, mis. Yasin, Al-Kahf, 36" value="${esc(q)}"></label></section>
    <div class="grid">${rows.map(s=>`<a class="card" href="#${s.nomor}"><span class="num">${s.nomor}</span><span><b>${esc(s.namaLatin)}</b><small>${esc(s.arti)} · ${s.jumlahAyat} ayat · ${esc(s.tempatTurun)}</small></span><span class="ar">${esc(s.nama)}</span></a>`).join('')||'<div class="msg">Surah tidak ditemukan.</div>'}</div>`;
   const i=$('#q');i.oninput=()=>{const p=i.selectionStart;renderHome(i.value);const n=$('#q');n.focus();n.setSelectionRange(p,p)};
@@ -163,7 +179,7 @@ async function renderSurah(no,ayat){
   app.innerHTML=`<div class="shead"><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p>${bism}</div>
   ${s.ayat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
     <div class="menu"><button class="dots" data-a="${a.nomorAyat}" aria-label="Menu ayat ${a.nomorAyat}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div>
-    <div><div class="arab">${esc(a.teksArab)} <span class="mark">${arNum(a.nomorAyat)}</span></div>
+    <div><div class="arab">${esc(a.teksArab)} <svg class="mark" viewBox="0 0 100 100" role="img" aria-label="ayat ${a.nomorAyat}"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(a.nomorAyat)}</text></svg></div>
     <p class="lat">${esc(a.teksLatin)}</p>
     <p class="tr"><sup>${a.nomorAyat}</sup> ${esc(a.teksIndonesia)}</p></div></article>`).join('')}
   <div class="pager">${pv?`<a class="btn" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:'<span></span>'}${nx?`<a class="btn" href="#${nx.nomor}">${esc(nx.namaLatin)} ›</a>`:''}</div>`;
@@ -210,6 +226,7 @@ const sh=$('#sheet');
 $('#bSet').onclick=()=>{$('#fs').value=set.fs;$('#cLat').checked=set.lat;$('#cTr').checked=set.tr;$('#sTheme').value=set.theme;sh.hidden=false};
 $('#tfC').onclick=()=>$('#tf').hidden=true;$('#tf').onclick=e=>{if(e.target.id==='tf')$('#tf').hidden=true};
 $('#bClose').onclick=()=>sh.hidden=true;sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
+$('#tbs').onclick=e=>{const b=e.target.closest('button');if(b){set.w=+b.dataset.w;applySet()}};
 $('#fs').oninput=e=>{set.fs=+e.target.value;applySet()};
 $('#cLat').onchange=e=>{set.lat=e.target.checked;applySet()};
 $('#cTr').onchange=e=>{set.tr=e.target.checked;applySet()};
