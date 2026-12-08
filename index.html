@@ -87,14 +87,18 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;
     f.onload=()=>{s.style.opacity=0;setTimeout(()=>s.remove(),300)};
     f.src='quran-app.html'+(hash||'');
   };
-  // sudah masuk, atau pernah daftar/masuk di HP ini -> langsung ke aplikasi
-  if(ada('qd_tok')||ada('qd_pernah'))buka(location.hash);
-  else{
-    intro.hidden=false;s.style.opacity=0;setTimeout(()=>s.remove(),300);
-    document.getElementById('bLanjut').onclick=e=>{e.target.hidden=true;document.getElementById('pilih').hidden=false};
-    document.getElementById('bDaftar').onclick=()=>buka('#daftar');
-    document.getElementById('bMasuk').onclick=()=>buka('#masuk');
-  }
+  const lanjut=document.getElementById('bLanjut'),pilih=document.getElementById('pilih');
+  const tampilIntro=()=>{
+    f.hidden=true;f.removeAttribute('src');intro.hidden=false;lanjut.hidden=false;pilih.hidden=true;scrollTo(0,0);
+    if(s.isConnected){s.style.opacity=0;setTimeout(()=>s.remove(),300)}
+  };
+  lanjut.onclick=()=>{lanjut.hidden=true;pilih.hidden=false};
+  document.getElementById('bDaftar').onclick=()=>buka('#daftar');
+  document.getElementById('bMasuk').onclick=()=>buka('#masuk');
+  // aplikasi memberi tahu saat pengguna menekan Keluar
+  addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.candi==='keluar')tampilIntro()});
+  // sudah masuk -> langsung ke aplikasi; belum masuk -> layar perkenalan
+  if(ada('qd_tok'))buka(location.hash);else tampilIntro();
 }
 </script>
 </body>

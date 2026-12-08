@@ -367,7 +367,10 @@ async function ib(aksi,data={}){
 }
 async function getInfo(){if(!info)info=await ib('info');return info}
 const whoLine=()=>'';function bindOut(){}
-async function keluar(){try{await ib('keluar')}catch(e){}tok='';namaku='';store.set('tok','');store.set('nama','');route()}
+async function keluar(){try{await ib('keluar')}catch(e){}tok='';namaku='';store.set('tok','');store.set('nama','');
+  // kalau dibuka lewat halaman pembungkus, kembali ke layar perkenalan
+  try{if(window.parent!==window){window.parent.postMessage({candi:'keluar'},'*');return}}catch(e){}
+  route()}
 $('#bUser').onclick=e=>{e.stopPropagation();const box=$('#uBox'),o=box.querySelector('.pop');closePop();if(o)return;
   const p=document.createElement('div');p.className='pop';p.style.left='auto';p.style.right='0';
   p.innerHTML='<div style="padding:8px 10px;font-size:14px;color:var(--mut)">Masuk sebagai<br><b style="color:var(--ink)"></b></div><button data-x>Keluar</button>';
