@@ -74,9 +74,9 @@ main{max-width:1040px;margin:auto;padding:16px}
 .pop{position:absolute;top:44px;left:0;z-index:4;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
 .pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left}
 .pop button:hover{background:var(--soft)}
-.arab{font-family:"LPMQ Isep Misbah","Amiri Quran",serif;direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,.04em) currentColor;paint-order:stroke fill}
+.arab{font-family:"LPMQ Isep Misbah","Amiri Quran",serif;direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill}
 .mark{display:inline-block;width:1.3em;height:1.3em;margin:0 .15em;vertical-align:middle;-webkit-text-stroke:0}
-.mark text{font:700 36px 'LPMQ Isep Misbah','Amiri Quran',serif;fill:#7a4a1c;-webkit-text-stroke:0}
+.mark text{font:700 34px 'Amiri Quran',serif;fill:#7a4a1c;-webkit-text-stroke:0}
 .lat{color:var(--pri);font-style:italic;margin:10px 0 4px}
 .tr{margin:0;color:var(--ink)}
 .tr sup{color:var(--mut)}
@@ -104,9 +104,9 @@ main{max-width:1040px;margin:auto;padding:16px}
  <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="28" max="64" step="2"></label>
  <div style="padding-top:10px">Ketebalan huruf Arab</div>
  <div class="tbs" id="tbs">
-  <button data-w="1" style="--s:.02em"><b>بِسْمِ اللّٰهِ</b><small>Normal</small></button>
-  <button data-w="2" style="--s:.04em"><b>بِسْمِ اللّٰهِ</b><small>Tebal</small></button>
-  <button data-w="3" style="--s:.065em"><b>بِسْمِ اللّٰهِ</b><small>Sangat tebal</small></button>
+  <button data-w="1" style="--s:0"><b>بِسْمِ اللّٰهِ</b><small>Asli (seperti NU)</small></button>
+  <button data-w="2" style="--s:.015em"><b>بِسْمِ اللّٰهِ</b><small>Tebal</small></button>
+  <button data-w="3" style="--s:.03em"><b>بِسْمِ اللّٰهِ</b><small>Sangat tebal</small></button>
  </div>
  <label class="row">Tampilkan latin <input type="checkbox" id="cLat"></label>
  <label class="row">Tampilkan terjemahan <input type="checkbox" id="cTr"></label>
@@ -130,8 +130,10 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const store={get(k,d){try{const v=localStorage.getItem('qd_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qd_'+k,JSON.stringify(v))}catch(e){}}};
-const TB={1:'.02em',2:'.04em',3:'.065em'};
-const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:2},store.get('set',{}));
+const TB={1:'0',2:'.015em',3:'.03em'};
+const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:1},store.get('set',{}));
+// versi 3: LPMQ sudah tebal, kembali ke ketebalan asli
+if(!set.v3){set.w=1;set.v3=1}
 // versi 2: huruf Arab lebih besar, latin & terjemahan dinyalakan lagi
 if(!set.v2){set.fs=40;set.lat=true;set.tr=true;set.v2=1}
 let list=[],cache={},cur=null,playing=null;
