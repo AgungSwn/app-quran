@@ -113,6 +113,12 @@ main{max-width:1040px;margin:auto;padding:16px}
 .note{font-size:13px;color:var(--mut)}
 .sdq{max-width:460px;margin:0 auto;text-align:center}
 .sdq .ket{background:var(--soft);border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.6;margin:0 0 18px}
+.rek{background:linear-gradient(135deg,#0a4fa3,#06306a);color:#fff;border-radius:20px;padding:20px 22px;text-align:left;box-shadow:0 10px 30px rgba(6,48,106,.25)}
+.rek .bank{font-weight:800;font-size:22px;letter-spacing:.06em;font-style:italic}
+.rek .lbl{font-size:13px;opacity:.8;margin-top:14px}
+.rek .no{font-size:clamp(26px,7vw,32px);font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all}
+.rek .an{font-size:17px;font-weight:600}
+.rek button{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:12px;background:#fff;color:#06306a;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .qr{background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(214,0,128,.18);border:2px solid var(--pri2)}
 .qr img{display:block;width:100%;height:auto;border-radius:8px}
 .qr .kosong{padding:60px 16px;color:#6b7573;font-size:15px}
@@ -539,19 +545,35 @@ document.addEventListener('fullscreenchange',fsKeluar);document.addEventListener
 
 // ---------- Sodaqoh ----------
 function renderSodaqoh(){
-  app.innerHTML=`<div class="ph"><div><h1>Sodaqoh</h1><p>Lewat QRIS BCA, nominal bebas.</p></div></div>
+  app.innerHTML=`<div class="ph"><div><h1>Sodaqoh</h1><p>Transfer ke rekening BCA, nominal bebas.</p></div></div>
   <div class="sdq">
     <p class="ket">Mohon maaf, apabila berkenan sodaqoh untuk biaya perawatan aplikasi.</p>
-    <div class="qr"><img id="qrImg" src="qris.png?v=${Date.now()}" alt="QRIS BCA untuk sodaqoh">
-      <div class="kosong" id="qrNo" hidden>Gambar QRIS belum dipasang pengurus.</div></div>
-    <p class="note" style="margin-top:12px">Pindai dengan m-BCA atau aplikasi bank/e-wallet lain yang mendukung QRIS. Jumlah sodaqoh diisi sendiri, tidak ditentukan.<br>Di HP: tekan lama gambar untuk menyimpannya, lalu buka dari galeri di aplikasi pembayaran.</p>
+    <div class="rek">
+      <div class="bank">BCA</div>
+      <div class="lbl">Nomor rekening</div>
+      <div class="no" id="rekNo">4400042751</div>
+      <div class="lbl">Atas nama</div>
+      <div class="an">AGUNG SETIAWAN</div>
+      <button type="button" id="rekCp"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Salin nomor rekening</span></button>
+    </div>
+    <p class="note" style="margin-top:12px">Transfer dari bank atau e-wallet apa saja. Jumlah sodaqoh tidak ditentukan.</p>
+    <div class="qr" id="qrBox" hidden style="margin-top:16px"><img id="qrImg" alt="QRIS untuk sodaqoh"></div>
+    <p class="note" id="qrNote" hidden style="margin-top:12px">Atau pindai QRIS di atas. Di HP: tekan lama gambar untuk menyimpannya.</p>
     <div class="doa">
       <div class="ar">اَلْحَمْدُ لِلّٰهِ، جَزَاكُمُ اللّٰهُ خَيْرًا</div>
       <div class="lt">Alhamdulillah, Jazakumullohu Khoiro</div>
       <p>Semoga Alloh paring rejeki yang banyak, halal, barokah.</p>
     </div>
   </div>`;
-  const im=$('#qrImg');im.onerror=()=>{im.hidden=true;$('#qrNo').hidden=false};
+  // QRIS hanya tampil kalau qris.png sudah diunggah ke repo
+  const im=$('#qrImg');im.onload=()=>{$('#qrBox').hidden=false;$('#qrNote').hidden=false};im.src='qris.png?v='+Date.now();
+  $('#rekCp').onclick=async()=>{
+    const no='4400042751',sp=$('#rekCp span');let ok=false;
+    try{await navigator.clipboard.writeText(no);ok=true}catch(e){
+      try{const t=document.createElement('textarea');t.value=no;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();t.setSelectionRange(0,99);ok=document.execCommand('copy');t.remove()}catch(e2){}}
+    if(ok){sp.textContent='Tersalin ✓';toast('Nomor rekening BCA tersalin');setTimeout(()=>{if(sp.isConnected)sp.textContent='Salin nomor rekening'},2000)}
+    else{const r=document.createRange();r.selectNodeContents($('#rekNo'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Tekan lama nomor lalu pilih Salin')}
+  };
 }
 
 // ---------- Dashboard ----------
