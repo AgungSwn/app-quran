@@ -572,7 +572,7 @@ async function renderSodaqoh(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
   const g=(await getInfo()).pengaturan,bank=g.sodaqoh_bank||'BCA',rek=g.sodaqoh_rek||'',an=g.sodaqoh_nama||'';if(rid!==routeSeq)return;
   if(g.sodaqoh_aktif==='0'){app.innerHTML='<div class="msg">Menu Sodaqoh sedang tidak ditampilkan.</div>';return}
-  app.innerHTML=`<div class="ph"><div><h1>Sodaqoh</h1><p>Transfer ke rekening ${esc(bank)}, nominal bebas.</p></div></div>
+  app.innerHTML=`<div class="ph"><div><h1>Sodaqoh</h1><p>${rek?`Transfer ke rekening ${esc(bank)} atau pindai QRIS`:'Pindai QRIS'}, nominal bebas.</p></div></div>
   <div class="sdq">
     <p class="ket">${esc(g.sodaqoh_ket||'Mohon maaf, apabila berkenan sodaqoh untuk biaya perawatan aplikasi.')}</p>
     <div class="rek"${rek?'':' hidden'}>
@@ -583,9 +583,9 @@ async function renderSodaqoh(){const rid=routeSeq;
       <div class="an">${esc(an)}</div>
       <button type="button" id="rekCp"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Salin nomor rekening</span></button>
     </div>
-    <p class="note" style="margin-top:12px">Transfer dari bank atau e-wallet apa saja. Jumlah sodaqoh tidak ditentukan.</p>
-    <div class="qr" id="qrBox" hidden style="margin-top:16px"><img id="qrImg" alt="QRIS untuk sodaqoh"></div>
-    <p class="note" id="qrNote" hidden style="margin-top:12px">Atau pindai QRIS di atas. Di HP: tekan lama gambar untuk menyimpannya.</p>
+    ${rek?'<p class="note" style="margin-top:12px">Transfer dari bank atau e-wallet apa saja. Jumlah sodaqoh tidak ditentukan.</p>':''}
+    <div class="qr" id="qrBox" hidden style="margin-top:${rek?16:0}px"><img id="qrImg" alt="QRIS untuk sodaqoh"></div>
+    <p class="note" id="qrNote" hidden style="margin-top:12px">${rek?'Atau pindai QRIS di atas.':'Pindai dengan aplikasi bank atau e-wallet berlogo QRIS. Jumlah sodaqoh diisi sendiri, tidak ditentukan.'}<br>Di HP: tekan lama gambar untuk menyimpannya, lalu buka dari galeri di aplikasi pembayaran.</p>
     <div class="doa">
       <div class="ar">اَلْحَمْدُ لِلّٰهِ، جَزَاكُمُ اللّٰهُ خَيْرًا</div>
       <div class="lt">Alhamdulillah, Jazakumullohu Khoiro</div>
