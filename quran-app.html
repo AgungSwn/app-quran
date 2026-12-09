@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evaluasi Harian — Jama'ah Candi Badut</title>
+<title>Evaluasi Harian — Kegiatan Rutin Jama'ah</title>
 <meta name="claude:search" content="Aplikasi baca Al-Qur'an digital dengan daftar 114 surah, teks Arab, latin dan terjemahan Indonesia, pilih ayat, audio murottal, dan tombol lanjut baca. Mirip Qur'an NU Online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -316,10 +316,10 @@ function fabUpdate(){
 }
 
 function renderHome(q=''){
-  nav.hidden=true;document.title="Al-Qur'an Digital — Jamaah Candi Badut";
+  nav.hidden=true;document.title="Al-Qur'an Digital — Kegiatan Rutin Jama'ah";
   const k=q.toLowerCase().replace(/[^a-z0-9]/g,'');
   const rows=list.filter(s=>!k||(s.namaLatin+s.arti+s.nomor).toLowerCase().replace(/[^a-z0-9]/g,'').includes(k));
-  app.innerHTML=`<section class="hero"><h1>Al-Qur'an Digital</h1><p>Jamaah Candi Badut</p>
+  app.innerHTML=`<section class="hero"><h1>Al-Qur'an Digital</h1><p>Kegiatan Rutin Jama'ah</p>
    <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Cari surah, mis. Yasin, Al-Kahf, 36" value="${esc(q)}"></label></section>
    <div class="grid">${rows.map(s=>`<a class="card" href="#${s.nomor}"><span class="num">${s.nomor}</span><span><b>${esc(s.namaLatin)}</b><small>${esc(s.arti)} · ${s.jumlahAyat} ayat · ${esc(s.tempatTurun)}</small></span></a>`).join('')||'<div class="msg">Surah tidak ditemukan.</div>'}</div>`;
   const i=$('#q');i.oninput=()=>{const p=i.selectionStart;renderHome(i.value);const n=$('#q');n.focus();n.setSelectionRange(p,p)};
@@ -455,7 +455,7 @@ function renderAuth(){
   let daftar=location.hash==='#daftar'?true:location.hash==='#masuk'?false:!store.get('pernah','');
   const draw=()=>{
   app.innerHTML=`<div class="auth">
-    <div class="logo2"><img src="icon-192.png" alt=""><div><h1>Evaluasi Harian</h1><p>Jama'ah Candi Badut</p></div></div>
+    <div class="logo2"><img src="icon-192.png" alt=""><div><h1>Evaluasi Harian</h1><p>Kegiatan Rutin Jama'ah</p></div></div>
     <div class="seg"><button type="button" data-m="0" aria-pressed="${!daftar}">Masuk</button><button type="button" data-m="1" aria-pressed="${daftar}">Daftar baru</button></div>
     <form class="box" id="fm">
       <h2>${daftar?'Buat akun jamaah':'Masuk ke akun'}</h2>
@@ -595,7 +595,7 @@ async function renderDasbor(){const rid=routeSeq;
   const keRamadhan=Math.round((mulai-hari)/864e5),td=d.tanda;
   const hb=(nama,v,dari,teks)=>`<div class="hb"><span>${nama}</span><div class="bar"><i style="width:${Math.min(100,Math.round(v/dari*100))}%"></i></div><b>${teks}</b></div>`;
   const R=52,C=2*Math.PI*R,f=U.total?U.sudah/U.total:0;
-  app.innerHTML=`<section class="hero" style="margin-bottom:16px"><h1 style="font-size:clamp(26px,5vw,40px);overflow-wrap:anywhere">${esc(namaku)}</h1><p style="margin:0;font-size:17px;opacity:.95">Selamat Datang di Aplikasi<br><b style="font-size:20px">Jama'ah Candi Badut</b></p></section>
+  app.innerHTML=`<section class="hero" style="margin-bottom:16px"><h1 style="font-size:clamp(26px,5vw,40px);overflow-wrap:anywhere">${esc(namaku)}</h1><p style="margin:0;font-size:17px;opacity:.95">Selamat Datang di Aplikasi<br><b style="font-size:20px">Kegiatan Rutin Jama'ah</b></p></section>
   <div class="k4">
     <div class="box"><div class="big">${hariIniPR}<span style="font-size:.5em;color:var(--mut)"> / 13</span></div><small>PR hari ini</small></div>
     <div class="box"><div class="big">${rata.toFixed(1)}</div><small>rata-rata PR per hari (30 hari)</small></div>
@@ -778,13 +778,13 @@ async function route(){
   const tab=['dasbor','utang','sukses','pr','sodaqoh'].includes(hs)?hs:'quran';
   if(!m&&document.body.classList.contains('fokus'))fokus(false);
   const masuk=!!tok;$('#tabs').hidden=!masuk;$('#uBox').hidden=!masuk;$('#uNama').textContent=namaku;
-  if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Jamaah Candi Badut";scrollTo(0,0);return renderAuth()}
+  if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Kegiatan Rutin Jama'ah";scrollTo(0,0);return renderAuth()}
   syncTanda();
   getInfo().then(i=>{const a=document.querySelector('#tabs a[data-t="sodaqoh"]');if(a)a.hidden=i.pengaturan.sodaqoh_aktif==='0'}).catch(()=>{});
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   $('#fab').hidden=tab!=='quran'||!store.get('last',null)||fabOff||!!store.get('tgt',null);tgChip();
   try{
-    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',sodaqoh:'Sodaqoh'}[tab]+' — Jamaah Candi Badut';
+    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
       await ({dasbor:renderDasbor,utang:renderUtang,sukses:renderSukses,pr:renderPR,sodaqoh:renderSodaqoh})[tab]();}
     else if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]?+m[2]:0);
     else{if(!list.length){app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet lalu muat ulang.</div>';return}renderHome()}
