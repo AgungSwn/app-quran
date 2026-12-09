@@ -40,8 +40,7 @@ async function siapa(req) {
 const aksi = {
   // ---------- umum ----------
   async info() {
-    const pr = await sql`SELECT no, nama FROM pr_item ORDER BY no`;
-    const p = await sql`SELECT kunci, nilai FROM pengaturan`;
+    const [pr, p] = await Promise.all([sql`SELECT no, nama FROM pr_item ORDER BY no`, sql`SELECT kunci, nilai FROM pengaturan`]);
     return { pr, pengaturan: Object.fromEntries(p.map(x => [x.kunci, x.nilai])) };
   },
 
@@ -117,12 +116,14 @@ const aksi = {
   // ---------- 5 Sukses ----------
   async sukses_get(b, req, u) {
     const tahun = bulat(b.tahun, 1400, 1600); if (!tahun) throw new Salah('Tahun tidak valid');
-    const hari = await sql`SELECT hari, puasa, tarawih, quran::float AS quran, malam FROM sukses_harian
-      WHERE jamaah_id = ${u.id} AND tahun = ${tahun} ORDER BY hari`;
-    const [t] = await sql`SELECT target_khatam, zakat, to_char(zakat_tgl,'YYYY-MM-DD') AS zakat_tgl FROM sukses_target
-      WHERE jamaah_id = ${u.id} AND tahun = ${tahun}`;
-    const [bc] = await sql`SELECT khatam, idx FROM baca WHERE jamaah_id = ${u.id} AND tahun = ${tahun}`;
-    const [td] = await sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`;
+    const [hari, [t], [bc], [td]] = await Promise.all([
+      sql`SELECT hari, puasa, tarawih, quran::float AS quran, malam FROM sukses_harian
+        WHERE jamaah_id = ${u.id} AND tahun = ${tahun} ORDER BY hari`,
+      sql`SELECT target_khatam, zakat, to_char(zakat_tgl,'YYYY-MM-DD') AS zakat_tgl FROM sukses_target
+        WHERE jamaah_id = ${u.id} AND tahun = ${tahun}`,
+      sql`SELECT khatam, idx FROM baca WHERE jamaah_id = ${u.id} AND tahun = ${tahun}`,
+      sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`,
+    ]);
     return { tahun, hari, target: t || { target_khatam: 1, zakat: false, zakat_tgl: null },
       baca: bc || { khatam: 0, idx: 0 }, tanda: td || null };
   },
@@ -197,29 +198,32 @@ const aksi = {
 
   // ---------- Dashboard ----------
   async dashboard(b, req, u) {
-    const p = await pengaturan(), th = parseInt(p.ramadhan_tahun, 10) || 1448;
     const sampai = hariIniWIB(), d = new Date(sampai + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 29);
     const dari = d.toISOString().slice(0, 10);
-    const pr = await sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, count(*)::int AS n FROM pr_ceklis
-      WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai} GROUP BY tanggal`;
-    const [ut] = await sql`SELECT COALESCE(sum(u.jumlah),0)::int AS total,
-      (SELECT count(*) FROM qadha q JOIN utang x ON x.id = q.utang_id WHERE x.jamaah_id = ${u.id})::int AS sudah
-      FROM utang u WHERE u.jamaah_id = ${u.id}`;
-    const [sk] = await sql`SELECT count(*) FILTER (WHERE puasa)::int AS puasa, count(*) FILTER (WHERE tarawih)::int AS tarawih,
-      count(*) FILTER (WHERE malam AND hari >= 21)::int AS itikaf FROM sukses_harian WHERE jamaah_id = ${u.id} AND tahun = ${th}`;
-    const [tg] = await sql`SELECT target_khatam, zakat FROM sukses_target WHERE jamaah_id = ${u.id} AND tahun = ${th}`;
-    const [bc] = await sql`SELECT khatam, idx FROM baca WHERE jamaah_id = ${u.id} AND tahun = ${th}`;
-    const [td] = await sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`;
-    const d7 = new Date(sampai + 'T00:00:00Z'); d7.setUTCDate(d7.getUTCDate() - 6);
-    const [bl] = await sql`SELECT
+    const d7 = new Date(sampai + 'T00:00:00Z'); d7.setUTCDate(d7.getUTCDate() - 6); const s7 = d7.toISOString().slice(0, 10);
+    const p = await pengaturan(), th = parseInt(p.ramadhan_tahun, 10) || 1448;
+    // semua query berjalan bersamaan (sekali tunggu, bukan antre satu-satu)
+    const [pr, [ut], [sk], [tg], [bc], [td], [bl]] = await Promise.all([
+      sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, count(*)::int AS n FROM pr_ceklis
+        WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai} GROUP BY tanggal`,
+      sql`SELECT COALESCE(sum(u.jumlah),0)::int AS total,
+        (SELECT count(*) FROM qadha q JOIN utang x ON x.id = q.utang_id WHERE x.jamaah_id = ${u.id})::int AS sudah
+        FROM utang u WHERE u.jamaah_id = ${u.id}`,
+      sql`SELECT count(*) FILTER (WHERE puasa)::int AS puasa, count(*) FILTER (WHERE tarawih)::int AS tarawih,
+        count(*) FILTER (WHERE malam AND hari >= 21)::int AS itikaf FROM sukses_harian WHERE jamaah_id = ${u.id} AND tahun = ${th}`,
+      sql`SELECT target_khatam, zakat FROM sukses_target WHERE jamaah_id = ${u.id} AND tahun = ${th}`,
+      sql`SELECT khatam, idx FROM baca WHERE jamaah_id = ${u.id} AND tahun = ${th}`,
+      sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`,
+      sql`SELECT
         COALESCE(sum(ayat) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date = ${sampai}), 0)::int AS hari_ini,
-        COALESCE(sum(ayat) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7.toISOString().slice(0, 10)}), 0)::int AS h7,
+        COALESCE(sum(ayat) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${s7}), 0)::int AS h7,
         (array_agg(dari ORDER BY waktu) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date = ${sampai}))[1] AS dari,
         (array_agg(sampai ORDER BY waktu DESC) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date = ${sampai}))[1] AS sampai,
         (array_agg(dari ORDER BY waktu DESC))[1] AS akhir_dari, (array_agg(sampai ORDER BY waktu DESC))[1] AS akhir_sampai,
         (array_agg(ayat ORDER BY waktu DESC))[1] AS akhir_ayat,
         to_char((max(waktu) AT TIME ZONE 'Asia/Jakarta')::date, 'YYYY-MM-DD') AS akhir_tgl
-      FROM baca_log WHERE jamaah_id = ${u.id}`;
+        FROM baca_log WHERE jamaah_id = ${u.id}`,
+    ]);
     return { hari_ini: sampai, dari, pengaturan: p, tahun: th, baca_log: bl,
       pr: Object.fromEntries(pr.map(r => [r.tanggal, r.n])),
       utang: ut, sukses: { ...sk, target_khatam: tg ? tg.target_khatam : 1, zakat: tg ? tg.zakat : false },
@@ -257,9 +261,11 @@ export default async function handler(req, res) {
     const f = aksi[b.aksi];
     if (!f) throw new Salah('Aksi tidak dikenal');
     const u = tanpaLogin.has(b.aksi) ? null : await siapa(req);
-    // catat hari aktif (sekali per hari per pengguna)
-    if (u) await sql`INSERT INTO harian (jamaah_id, tanggal) VALUES (${u.id}, ${hariIniWIB()}) ON CONFLICT DO NOTHING`;
-    res.json({ ok: true, ...(await f(b, req, u)) });
+    // catat hari aktif (sekali per hari per pengguna), dijalankan bersamaan dengan aksinya
+    const catatHari = u ? sql`INSERT INTO harian (jamaah_id, tanggal) VALUES (${u.id}, ${hariIniWIB()}) ON CONFLICT DO NOTHING` : null;
+    const hasil = await f(b, req, u);
+    if (catatHari) await catatHari.catch(e => console.error(e));
+    res.json({ ok: true, ...hasil });
   } catch (e) {
     if (!(e instanceof Salah)) console.error(e);
     res.status(e.status || 500).json({ ok: false, message: e instanceof Salah ? e.message : 'Terjadi kesalahan di server' });

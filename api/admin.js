@@ -27,39 +27,41 @@ async function simpan(b) {
 
 async function statistik() {
   const t = hariIniWIB(), d7 = mundur(t, 6), d30 = mundur(t, 29), d14 = mundur(t, 13);
-  const [pg] = await sql`SELECT count(*)::int AS total,
-      count(*) FILTER (WHERE (dibuat AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS baru7 FROM jamaah`;
-  const [ak] = await sql`SELECT
+  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem] = await Promise.all([
+    sql`SELECT count(*)::int AS total,
+      count(*) FILTER (WHERE (dibuat AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS baru7 FROM jamaah`,
+    sql`SELECT
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t})::int AS hari_ini,
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7})::int AS h7,
-      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d30})::int AS h30 FROM harian`;
-  const seri = await sql`SELECT to_char(g::date,'YYYY-MM-DD') AS tanggal,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d30})::int AS h30 FROM harian`,
+    sql`SELECT to_char(g::date,'YYYY-MM-DD') AS tanggal,
       (SELECT count(*) FROM harian h WHERE h.tanggal = g::date)::int AS n
-      FROM generate_series(${d14}::date, ${t}::date, interval '1 day') g ORDER BY g`;
-  const [bc] = await sql`SELECT (SELECT count(*) FROM tanda)::int AS pernah,
+      FROM generate_series(${d14}::date, ${t}::date, interval '1 day') g ORDER BY g`,
+    sql`SELECT (SELECT count(*) FROM tanda)::int AS pernah,
       count(DISTINCT jamaah_id) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS h7,
       count(*) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS klik7,
-      count(*)::int AS klik FROM aktivitas WHERE jenis = 'tandai'`;
-  const [pr] = await sql`SELECT count(DISTINCT jamaah_id)::int AS pernah,
+      count(*)::int AS klik FROM aktivitas WHERE jenis = 'tandai'`,
+    sql`SELECT count(DISTINCT jamaah_id)::int AS pernah,
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t})::int AS hari_ini,
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7})::int AS h7,
       COALESCE(round(count(*) FILTER (WHERE tanggal >= ${d7})::numeric
         / NULLIF(count(DISTINCT (jamaah_id, tanggal)) FILTER (WHERE tanggal >= ${d7}), 0), 1), 0)::float AS rata7
-      FROM pr_ceklis`;
-  const [lk] = await sql`SELECT count(*)::int AS lengkap FROM (SELECT jamaah_id FROM pr_ceklis WHERE tanggal = ${t}
-      GROUP BY jamaah_id HAVING count(*) = 13) x`;
-  const [sd] = await sql`SELECT count(DISTINCT jamaah_id)::int AS orang, count(*)::int AS klik,
+      FROM pr_ceklis`,
+    sql`SELECT count(*)::int AS lengkap FROM (SELECT jamaah_id FROM pr_ceklis WHERE tanggal = ${t}
+      GROUP BY jamaah_id HAVING count(*) = 13) x`,
+    sql`SELECT count(DISTINCT jamaah_id)::int AS orang, count(*)::int AS klik,
       count(*) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS klik7
-      FROM aktivitas WHERE jenis = 'salin_rek'`;
-  const [ut] = await sql`WITH x AS (SELECT u.jamaah_id, u.jumlah - count(q.*) AS sisa, count(q.*) AS sudah
+      FROM aktivitas WHERE jenis = 'salin_rek'`,
+    sql`WITH x AS (SELECT u.jamaah_id, u.jumlah - count(q.*) AS sisa, count(q.*) AS sudah
         FROM utang u LEFT JOIN qadha q ON q.utang_id = u.id GROUP BY u.id),
       p AS (SELECT jamaah_id, sum(sisa) AS sisa, sum(sudah) AS sudah FROM x GROUP BY jamaah_id)
       SELECT count(*)::int AS punya_catatan, count(*) FILTER (WHERE sisa > 0)::int AS masih,
         COALESCE(sum(sisa),0)::int AS total_sisa, COALESCE(sum(sudah),0)::int AS total_qadha,
         COALESCE(round(avg(sisa) FILTER (WHERE sisa > 0), 1), 0)::float AS rata_berutang,
-        COALESCE(max(sisa),0)::int AS terbanyak FROM p`;
-  const p = await sql`SELECT kunci, nilai FROM pengaturan`;
-  const prItem = await sql`SELECT no, nama FROM pr_item ORDER BY no`;
+        COALESCE(max(sisa),0)::int AS terbanyak FROM p`,
+    sql`SELECT kunci, nilai FROM pengaturan`,
+    sql`SELECT no, nama FROM pr_item ORDER BY no`,
+  ]);
   return { hari_ini: t, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
     utang: { ...ut, rata_semua: pg.total ? Math.round(ut.total_sisa / pg.total * 10) / 10 : 0 },
     pengaturan: Object.fromEntries(p.map(x => [x.kunci, x.nilai])), pr_item: prItem };
