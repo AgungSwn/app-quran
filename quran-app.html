@@ -130,6 +130,26 @@ main{max-width:1040px;margin:auto;padding:16px}
 .rh{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr))}
 .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
 .dg .box{margin:0}
+.dh{padding:6px 2px 4px}
+.dh p{margin:0;color:var(--mut)}
+.dh h1{margin:2px 0 8px;font-size:clamp(26px,6vw,36px);line-height:1.15;overflow-wrap:anywhere}
+.dm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);font-size:14px}
+.chip{display:inline-block;background:var(--pri2);color:var(--pri);font-weight:600;border-radius:999px;padding:4px 12px}
+.ds{font-size:15px;font-weight:700;color:var(--mut);margin:22px 2px 8px;letter-spacing:.01em}
+.dl{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.dr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 14px;gap:12px;align-items:center;padding:14px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.dr:last-child{border-bottom:0}
+.dr:hover{background:var(--soft)}
+.di{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--pri2);color:var(--pri)}
+.dr.ok .di{background:light-dark(#e3f5ea,#173a26);color:#0b8a4a}
+.dt{display:grid;gap:2px}.dt b{font-size:16px}.dt>span{font-size:14px;color:var(--mut);line-height:1.4}
+.dt .bar{margin:6px 0 0;height:6px}
+.dv{font-size:26px;font-weight:700;color:var(--pri);white-space:nowrap;text-align:right;line-height:1}
+.dr.ok .dv{color:#0b8a4a}
+.dv small{font-size:14px;font-weight:600;color:light-dark(#8a5a1c,#e7c48f);margin-left:3px}
+.dk{color:var(--mut);font-size:20px}
+.dw{margin:0}.dw2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.dw2 b{display:block;font-size:28px;color:var(--pri);line-height:1}.dw2 small{color:var(--mut);font-size:13px}
 .k4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px}
 .k4 .box{margin:0;background:var(--soft);border:0}
 .k4 small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
@@ -588,46 +608,66 @@ async function renderSodaqoh(){const rid=routeSeq;
 // ---------- Dashboard ----------
 async function renderDasbor(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
-  const d=await ib('dashboard');if(rid!==routeSeq)return;const hari=pd(d.hari_ini),mulai=pd(d.pengaturan.ramadhan_mulai);
-  const seri=Array.from({length:30},(_,i)=>{const x=addD(hari,i-29);return {t:x,n:d.pr[ymd(x)]||0}});
-  const isi=seri.filter(x=>x.n>0).length,rata=seri.reduce((a,x)=>a+x.n,0)/30,hariIniPR=seri[29].n;
-  let beruntun=0;for(let i=29;i>=0&&seri[i].n>=13;i--)beruntun++;
-  const U=d.utang,sisa=U.total-U.sudah,S=d.sukses,B=d.baca,pctK=Math.min(100,Math.round((B.khatam*6236+B.idx)/(S.target_khatam*6236)*100));
-  const keRamadhan=Math.round((mulai-hari)/864e5),td=d.tanda;
-  const hb=(nama,v,dari,teks)=>`<div class="hb"><span>${nama}</span><div class="bar"><i style="width:${Math.min(100,Math.round(v/dari*100))}%"></i></div><b>${teks}</b></div>`;
-  const R=52,C=2*Math.PI*R,f=U.total?U.sudah/U.total:0;
-  app.innerHTML=`<section class="hero" style="margin-bottom:16px"><h1 style="font-size:clamp(26px,5vw,40px);overflow-wrap:anywhere">${esc(namaku)}</h1><p style="margin:0;font-size:17px;opacity:.95">Selamat Datang di Aplikasi<br><b style="font-size:20px">Kegiatan Rutin Jama'ah</b></p></section>
-  <div class="k4">
-    <div class="box"><div class="big">${hariIniPR}<span class="u">/ 13 PR</span></div><small>dikerjakan hari ini</small></div>
-    ${(()=>{const L=d.baca_log||{},mulaiDari=i=>posLabel(i>=6236?1:i+1);
-      if(L.hari_ini>0)return `<div class="box"><div class="big">${L.hari_ini}<span class="u">ayat</span></div><small>dibaca hari ini</small><small style="color:var(--ink)">dari ${esc(mulaiDari(L.dari))}<br>sampai ${esc(posLabel(L.sampai))}</small><small>${L.h7} ayat dalam 7 hari</small></div>`;
-      if(L.akhir_ayat)return `<div class="box"><div class="big">0<span class="u">ayat</span></div><small>dibaca hari ini</small><small style="color:var(--ink)">Terakhir ${fmtS(pd(L.akhir_tgl))}: ${L.akhir_ayat} ayat, dari ${esc(mulaiDari(L.akhir_dari))} sampai ${esc(posLabel(L.akhir_sampai))}</small><small>${L.h7} ayat dalam 7 hari</small></div>`;
-      return `<div class="box"><div class="big">0<span class="u">ayat</span></div><small>dibaca hari ini</small><small>Tandai akhir baca setelah membaca, nanti jumlah ayatnya terhitung di sini.</small></div>`})()}
-    <div class="box"><div class="big">${sisa}<span class="u">hari</span></div><small>utang puasa belum dibayar</small></div>
-    <div class="box"><div class="big">${keRamadhan>0?keRamadhan+'<span class="u">hari</span>':'—'}</div><small>${keRamadhan>0?'lagi menuju Ramadhan '+THH(d.tahun):'Ramadhan '+THH(d.tahun)+' sedang/sudah berjalan'}</small></div>
+  const d=await ib('dashboard');if(rid!==routeSeq)return;
+  const hari=pd(d.hari_ini),mulai=pd(d.pengaturan.ramadhan_mulai),keR=Math.round((mulai-hari)/864e5),hariKe=-keR+1;
+  const diRamadhan=hariKe>=1&&hariKe<=30;
+  const U=d.utang,sisa=U.total-U.sudah,S=d.sukses,B=d.baca,L=d.baca_log||{},td=d.tanda;
+  const pr=d.pr[d.hari_ini]||0;
+  const seri=Array.from({length:7},(_,i)=>{const x=addD(hari,i-6);return {t:x,n:d.pr[ymd(x)]||0}});
+  const dariL=i=>posLabel(i>=6236?1:i+1);
+  const ic={
+    quran:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 7h7M8 11h5"/>',
+    pr:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+    utang:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
+    bintang:'<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/>'};
+  // satu baris = satu hal: ikon, judul, keterangan singkat, angka di kanan
+  const baris=(href,ikon,judul,ket,nilai,satuan,selesai,bar)=>`<a class="dr${selesai?' ok':''}" href="${href}">
+    <span class="di"><svg class="ic" viewBox="0 0 24 24">${ic[ikon]}</svg></span>
+    <span class="dt"><b>${judul}</b><span>${ket}</span>${bar!=null?`<span class="bar"><i style="width:${bar}%"></i></span>`:''}</span>
+    <span class="dv">${nilai}<small>${satuan}</small></span><span class="dk">›</span></a>`;
+
+  // Baca Qur'an hari ini
+  const bacaKet=L.hari_ini>0?`${esc(dariL(L.dari))} → ${esc(posLabel(L.sampai))}`
+    :td?`Belum membaca. Lanjut dari QS ${esc(namaSurat(td.surat))}: ${td.ayat}`:'Belum ada tanda baca';
+  const bacaHref=td?`#${td.surat}-${td.ayat}`:'#';
+  // PR hari ini
+  const prKet=pr===13?'Lengkap, alhamdulillah':pr?`${13-pr} lagi belum dikerjakan`:'Belum ada yang dicentang';
+
+  app.innerHTML=`<section class="dh">
+    <p>Assalamu'alaikum,</p><h1>${esc(namaku)}</h1>
+    <div class="dm"><span>${fmt(hari)}</span>${diRamadhan?`<span class="chip">Ramadhan hari ke-${hariKe}</span>`:keR>0?`<span class="chip">${keR} hari lagi Ramadhan ${THH(d.tahun)}</span>`:''}</div>
+  </section>
+
+  <h2 class="ds">Hari ini</h2>
+  <div class="dl">
+    ${baris(bacaHref,'quran',"Baca Al-Qur'an",bacaKet,L.hari_ini||0,'ayat',L.hari_ini>0,null)}
+    ${baris('#pr','pr','PR Harian',prKet,pr,'/13',pr===13,Math.round(pr/13*100))}
   </div>
-  <div class="dg">
-    <div class="box" style="grid-column:1/-1"><h2>PR harian, 30 hari terakhir</h2>
-      <div class="ch30">${seri.map(x=>`<i class="${x.n?'':'z'}" style="height:${Math.max(2,x.n/13*100)}%" title="${fmtS(x.t)}: ${x.n}/13"></i>`).join('')}</div>
-      <div class="ax"><span>${fmtS(seri[0].t)}</span><span>${fmtS(seri[15].t)}</span><span>Hari ini</span></div>
-      <p class="note">${isi} dari 30 hari terisi · ${beruntun?beruntun+' hari berturut-turut lengkap 13/13':'belum ada hari lengkap berturut-turut sampai hari ini'}.</p></div>
-    <div class="box"><h2>5 Sukses Ramadhan ${THH(d.tahun)}</h2>
-      ${hb('Puasa',S.puasa,30,S.puasa+'/30')}
-      ${hb('Tarawih',S.tarawih,30,S.tarawih+'/30')}
-      ${hb("Baca Qur'an",pctK,100,B.khatam+'/'+S.target_khatam+' khatam')}
-      ${hb("I'tikaf",S.itikaf,10,S.itikaf+'/10')}
-      ${hb('Zakat fitrah',S.zakat?1:0,1,S.zakat?'Sudah ✓':'Belum')}
-      <a class="gbtn" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="#sukses">Buka 5 Sukses ›</a></div>
-    <div class="box"><h2>Utang puasa</h2>
-      <div class="ring"><svg viewBox="0 0 130 130" role="img" aria-label="${U.sudah} dari ${U.total} hari sudah di-qadha"><circle cx="65" cy="65" r="${R}" fill="none" stroke="var(--pri2)" stroke-width="14"/>
-        <circle cx="65" cy="65" r="${R}" fill="none" stroke="var(--pri)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 65 65)"/>
-        <text x="65" y="62" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)">${U.total?Math.round(f*100):0}%</text><text x="65" y="84" text-anchor="middle" font-size="12" fill="var(--mut)">lunas</text></svg>
-        <div><div><b style="font-size:22px">${U.sudah}</b> / ${U.total} hari sudah di-qadha</div><div class="note" style="margin:6px 0 10px">${U.total?(sisa?'Sisa '+sisa+' hari sebelum '+fmt(addD(mulai,-1)):'Semua utang sudah lunas'):'Belum ada catatan utang'}</div>
-        <a class="gbtn" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="#utang">Buka Utang Puasa ›</a></div></div></div>
-    <div class="box"><h2>Batas baca Al-Qur'an</h2>
-      ${td?`<div class="big" style="font-size:30px">Juz ${juzDari(td.surat,td.ayat)}</div><p style="margin:6px 0 10px">QS ${esc(namaSurat(td.surat))} ayat ${td.ayat}</p>
-      <div class="bar"><i style="width:${Math.round(gIdx(td.surat,td.ayat)/6236*100)}%"></i></div><p class="note">${Math.round(gIdx(td.surat,td.ayat)/6236*100)}% dari seluruh Al-Qur'an</p>
-      <a class="pbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="#${td.surat}-${td.ayat}">Lanjut baca</a>`:'<p class="note">Belum ada tanda. Buka surah, ketuk ⋮ pada ayat, lalu pilih "Tandai terakhir baca".</p>'}</div>
+
+  <h2 class="ds">Utang puasa</h2>
+  <div class="dl">
+    ${U.total?baris('#utang','utang',sisa?'Masih ada utang':'Utang sudah lunas',
+      sisa?`Sudah qadha ${U.sudah} dari ${U.total} hari · batas ${fmtS(addD(mulai,-1))} ${addD(mulai,-1).getFullYear()}`:`${U.total} hari sudah di-qadha semua`,
+      sisa,'hari',!sisa,Math.round(U.sudah/U.total*100))
+    :baris('#utang','utang','Tidak ada catatan utang','Ketuk untuk mencatat bila ada','0','hari',true,null)}
+  </div>
+
+  <h2 class="ds">7 hari terakhir</h2>
+  <div class="box dw">
+    <div class="dw2"><div><b>${L.h7||0}</b><small>ayat dibaca</small></div><div><b>${seri.filter(x=>x.n===13).length}</b><small>hari PR lengkap</small></div></div>
+    <div class="wk">${seri.map((x,i)=>`<div class="${i===6?'sel':''}"><i style="height:${Math.max(3,x.n/13*70)}px"></i><span>${x.n}</span><span>${i===6?'Ini':HARI[x.t.getDay()].slice(0,3)}</span></div>`).join('')}</div>
+    <p class="note" style="margin:6px 0 0">Batang = jumlah PR yang dicentang per hari.</p>
+  </div>
+
+  <h2 class="ds">5 Sukses Ramadhan ${THH(d.tahun)}</h2>
+  <div class="dl">
+    ${diRamadhan||keR<0?`
+      ${baris('#sukses','bintang','Puasa',`${S.puasa} dari 30 hari`,S.puasa,'/30',S.puasa>=30,Math.round(S.puasa/30*100))}
+      ${baris('#sukses','bintang','Tarawih',`${S.tarawih} dari 30 malam`,S.tarawih,'/30',S.tarawih>=30,Math.round(S.tarawih/30*100))}
+      ${baris('#sukses','bintang',"Khatam Al-Qur'an",`target ${S.target_khatam}× khatam`,B.khatam,'/'+S.target_khatam,B.khatam>=S.target_khatam,Math.min(100,Math.round((B.khatam*6236+B.idx)/(S.target_khatam*6236)*100)))}
+      ${baris('#sukses','bintang',"I'tikaf",'malam ke-21 sampai 30',S.itikaf,'/10',S.itikaf>=10,S.itikaf*10)}
+      ${baris('#sukses','bintang','Zakat fitrah',S.zakat?'Sudah ditunaikan':'Belum ditunaikan',S.zakat?'✓':'—','',S.zakat,null)}`
+    :baris('#sukses','bintang','Mulai '+fmt(mulai),'Puasa, Tarawih, Khatam, I\'tikaf, Zakat fitrah',keR,'hari lagi',false,null)}
   </div>`;
 }
 
