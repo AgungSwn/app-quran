@@ -230,6 +230,7 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
 .opt .sub{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .opt .sub .in{width:auto;min-height:40px}
 .done{text-align:center}.done .big{font-size:44px}
+.fab:empty{display:none}
 .fab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;border:0;border-radius:999px;background:var(--pri);color:#fff;font-weight:700;min-height:48px;padding:0 22px;box-shadow:0 8px 24px rgba(214,0,128,.35);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.35);display:grid;place-items:end center}
 .sheet>div{background:var(--bg);width:min(480px,100%);border-radius:20px 20px 0 0;padding:20px;max-height:90vh;overflow:auto}
@@ -335,7 +336,7 @@ function fabUpdate(){
   // hanya di tab Al-Qur'an (daftar surah & halaman surah) dan saat sudah masuk
   const diQuran=/^#(quran|\d.*)$/.test(location.hash);
   if(!l||fabOff||store.get('tgt',null)||!diQuran||!tok){f.hidden=true;return}
-  f.hidden=false;f.textContent='Lanjut Baca — '+l.nama+' : '+l.ayat;
+  f.textContent='Lanjut Baca — '+(l.nama||namaSurat(l.no))+' : '+l.ayat;f.hidden=!f.textContent.trim();
   f.onclick=()=>{fabOff=true;f.hidden=true;bukaTarget(l)};
 }
 
@@ -574,7 +575,7 @@ async function renderSodaqoh(){const rid=routeSeq;
   if(g.sodaqoh_aktif==='0'){app.innerHTML='<div class="msg">Menu Sodaqoh sedang tidak ditampilkan.</div>';return}
   app.innerHTML=`<div class="ph"><div><h1>Sodaqoh</h1><p>${rek?`Transfer ke rekening ${esc(bank)} atau pindai QRIS`:'Pindai QRIS'}, nominal bebas.</p></div></div>
   <div class="sdq">
-    <p class="ket">${esc(g.sodaqoh_ket||'Mohon maaf, apabila berkenan sodaqoh untuk biaya perawatan aplikasi.')}</p>
+    <p class="ket">${esc(g.sodaqoh_ket||'Apabila aplikasi ini bermanfaat, amal sholih sodaqoh panjenengan sangat berarti untuk pemeliharaan aplikasi ini.')}</p>
     <div class="rek"${rek?'':' hidden'}>
       <div class="bank"><img id="bankLogo" alt="${esc(bank)}" hidden style="height:68px;width:auto;max-width:100%;display:block"><span id="bankTx">${esc(bank)}</span></div>
       <div class="lbl">Nomor rekening</div>
@@ -828,7 +829,7 @@ async function route(){
   syncTanda();
   getInfo().then(i=>{const a=document.querySelector('#tabs a[data-t="sodaqoh"]');if(a)a.hidden=i.pengaturan.sodaqoh_aktif==='0'}).catch(()=>{});
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
-  $('#fab').hidden=tab!=='quran'||!store.get('last',null)||fabOff||!!store.get('tgt',null);tgChip();
+  fabUpdate();tgChip();
   try{
     if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
       await ({dasbor:renderDasbor,utang:renderUtang,sukses:renderSukses,pr:renderPR,sodaqoh:renderSodaqoh})[tab]();}
