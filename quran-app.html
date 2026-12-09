@@ -552,7 +552,7 @@ async function renderSodaqoh(){
   <div class="sdq">
     <p class="ket">${esc(g.sodaqoh_ket||'Mohon maaf, apabila berkenan sodaqoh untuk biaya perawatan aplikasi.')}</p>
     <div class="rek"${rek?'':' hidden'}>
-      <div class="bank">${esc(bank)}</div>
+      <div class="bank"><img id="bankLogo" alt="${esc(bank)}" hidden style="height:34px;width:auto;display:block"><span id="bankTx">${esc(bank)}</span></div>
       <div class="lbl">Nomor rekening</div>
       <div class="no" id="rekNo">${esc(rek)}</div>
       <div class="lbl">Atas nama</div>
@@ -568,6 +568,8 @@ async function renderSodaqoh(){
       <p>Semoga Alloh paring rejeki yang banyak, halal, barokah.</p>
     </div>
   </div>`;
+  // logo bank resmi: tampil kalau file logo-bank.png sudah diunggah ke repo
+  const lg=$('#bankLogo');if(lg){lg.onload=()=>{lg.hidden=false;$('#bankTx').hidden=true};lg.src='logo-bank.png?v='+Date.now()}
   // QRIS hanya tampil kalau qris.png sudah diunggah ke repo
   const im=$('#qrImg');im.onload=()=>{$('#qrBox').hidden=false;$('#qrNote').hidden=false};im.src='qris.png?v='+Date.now();
   $('#rekCp').onclick=async()=>{
