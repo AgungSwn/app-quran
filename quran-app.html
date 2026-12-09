@@ -336,7 +336,8 @@ function fabUpdate(){
   // hanya di tab Al-Qur'an (daftar surah & halaman surah) dan saat sudah masuk
   const diQuran=/^#(quran|\d.*)$/.test(location.hash);
   if(!l||fabOff||store.get('tgt',null)||!diQuran||!tok){f.hidden=true;return}
-  f.textContent='Lanjut Baca — '+(l.nama||namaSurat(l.no))+' : '+l.ayat;f.hidden=!f.textContent.trim();
+  const [ns,na]=berikut(l.no,l.ayat);
+  f.textContent='Lanjut dari '+namaSurat(ns)+' ayat '+na;f.hidden=!f.textContent.trim();
   f.onclick=()=>{fabOff=true;f.hidden=true;bukaTarget(l)};
 }
 
@@ -449,6 +450,7 @@ const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,
 let cum=null;function gIdx(s,a){if(!list.length)return 0;if(!cum){cum=[0];list.forEach(x=>cum.push(cum[cum.length-1]+x.jumlahAyat))}return cum[s-1]+a}
 function juzDari(s,a){let j=1;for(let i=0;i<30;i++){const [js,ja]=JUZ[i];if(s>js||(s===js&&a>=ja))j=i+1}return j}
 function posDari(i){if(!list.length||!i)return null;let s=1;while(s<114&&gIdx(s+1,1)<=i)s++;return [s,i-gIdx(s,0)]}
+function berikut(s,a){const j=(list.find(x=>x.nomor===s)||{}).jumlahAyat;if(j&&a>=j)return s>=114?[1,1]:[s+1,1];return [s,a+1]}
 const namaSurat=n=>(list.find(x=>x.nomor===n)||{}).namaLatin||('Surah '+n);
 let sinkron=false;
 async function syncTanda(){if(sinkron||!tok)return;sinkron=true;try{const j=await ib('profil');if(j.tanda){store.set('last',{no:j.tanda.surat,nama:namaSurat(j.tanda.surat),ayat:j.tanda.ayat});fabUpdate()}}catch(e){}}
@@ -508,13 +510,13 @@ const renderMasuk=()=>renderAuth();
 function posLabel(i){const p=posDari(i);return p?`QS ${namaSurat(p[0])}: ${p[1]}`:''}
 function bukaTarget(l){
   const mulai=gIdx(l.no,l.ayat);
-  $('#tgFrom').textContent='Mulai setelah QS '+l.nama+' ayat '+l.ayat+'.';
+  {const [s,a]=berikut(l.no,l.ayat);$('#tgFrom').textContent='Mulai dari QS '+namaSurat(s)+' ayat '+a+'.'}
   if(!$('#tgSur').options.length)$('#tgSur').innerHTML=list.map(s=>`<option value="${s.nomor}">${s.nomor}. ${esc(s.namaLatin)}</option>`).join('');
   $('#tgSur').value=l.no;$('#tgAy').max=(list.find(s=>s.nomor===l.no)||{}).jumlahAyat||286;$('#tgAy').value=Math.min(+$('#tgAy').max,l.ayat+10);
   $('#tgErr').textContent='';$('#tgS').hidden=false;
   $('#tgSur').onchange=()=>{const j=(list.find(s=>s.nomor===+$('#tgSur').value)||{}).jumlahAyat||286;$('#tgAy').max=j;if(+$('#tgAy').value>j)$('#tgAy').value=j};
   ['tgN','tgSur','tgAy'].forEach(id=>$('#'+id).onfocus=()=>{const r=$('#'+id).closest('.opt').querySelector('input[type=radio]');r.checked=true});
-  $('#tgX').onclick=()=>{$('#tgS').hidden=true;location.hash=l.no+'-'+l.ayat};
+  $('#tgX').onclick=()=>{$('#tgS').hidden=true;const [s,a]=berikut(l.no,l.ayat);location.hash=s+'-'+a};
   $('#tgGo').onclick=()=>{
     const m=document.querySelector('input[name=tg]:checked').value;let akhir=0;
     if(m==='n'){const n=parseInt($('#tgN').value,10);if(!(n>=1)){$('#tgErr').textContent='Isi jumlah ayat';return}akhir=Math.min(6236,mulai+n)}
@@ -630,8 +632,8 @@ async function renderDasbor(){const rid=routeSeq;
 
   // Baca Qur'an hari ini
   const bacaKet=L.hari_ini>0?`${esc(dariL(L.dari))} → ${esc(posLabel(L.sampai))}`
-    :td?`Belum membaca. Lanjut dari QS ${esc(namaSurat(td.surat))}: ${td.ayat}`:'Belum ada tanda baca';
-  const bacaHref=td?`#${td.surat}-${td.ayat}`:'#quran';
+    :td?`Belum membaca. Lanjut dari QS ${esc(namaSurat(berikut(td.surat,td.ayat)[0]))} ayat ${berikut(td.surat,td.ayat)[1]}`:'Belum ada tanda baca';
+  const bacaHref=td?`#${berikut(td.surat,td.ayat).join('-')}`:'#quran';
   // PR hari ini
   const prKet=pr===13?'Lengkap, alhamdulillah':pr?`${13-pr} lagi belum dikerjakan`:'Belum ada yang dicentang';
 
@@ -756,7 +758,7 @@ async function renderSukses(){const rid=routeSeq;
     <div class="box"><b>3. Baca Qur'an</b><div class="big" style="font-size:34px;margin-top:6px">${B.khatam}<span style="font-size:.5em;color:var(--mut)"> / ${T.target_khatam} khatam</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div><small>${pct}% dari target · ${posDari(B.idx)?'batas Ramadhan: Juz '+juzDari(...posDari(B.idx)):'belum mulai dihitung'}</small>
       <small>Terakhir baca: ${posisi}</small>
-      ${td?`<a class="gbtn" style="display:inline-flex;align-items:center;margin-top:8px;text-decoration:none;color:var(--ink)" href="#${td.surat}-${td.ayat}">Lanjut baca ›</a>`:''}</div>
+      ${td?`<a class="gbtn" style="display:inline-flex;align-items:center;margin-top:8px;text-decoration:none;color:var(--ink)" href="#${berikut(td.surat,td.ayat).join('-')}">Lanjut baca ›</a>`:''}</div>
     ${card('4. Lailatul Qodar',malam,10,"malam i'tikaf di 10 malam terakhir")}
     <div class="box"><b>5. Zakat Fitrah</b><label style="display:flex;gap:10px;align-items:center;margin:12px 0 8px;font-weight:600"><input type="checkbox" id="zk" style="width:24px;height:24px;accent-color:var(--pri)"${T.zakat?' checked':''}> Sudah bayar</label>
       <input class="in" type="date" id="zt" value="${T.zakat_tgl||''}" aria-label="Tanggal bayar zakat"><small>${T.zakat?'Alhamdulillah, sudah ditunaikan':'Tunaikan sebelum sholat Idul Fitri'}</small></div>
