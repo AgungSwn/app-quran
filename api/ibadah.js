@@ -160,6 +160,14 @@ const aksi = {
     if (!x || a > x.jumlah_ayat) throw new Salah('Ayat tidak valid');
     const idx = x.sebelum + a;
     await sql`INSERT INTO aktivitas (jamaah_id, jenis) VALUES (${u.id}, 'tandai')`;
+    // laporan baca: berapa ayat sejak tanda sebelumnya (maju), termasuk sambung dari akhir An-Nas ke awal
+    const [lama] = await sql`SELECT (SELECT COALESCE(sum(jumlah_ayat),0) FROM surat WHERE nomor < t.surat)::int + t.ayat AS idx
+      FROM tanda t WHERE t.jamaah_id = ${u.id}`;
+    if (lama) {
+      const o = lama.idx;
+      const n = idx > o ? idx - o : (o >= JUZ30 && idx <= JUZ1_AKHIR ? TOTAL_AYAT - o + idx : 0);
+      if (n > 0) await sql`INSERT INTO baca_log (jamaah_id, dari, sampai, ayat) VALUES (${u.id}, ${o}, ${idx}, ${n})`;
+    }
     await sql`INSERT INTO tanda (jamaah_id, surat, ayat) VALUES (${u.id}, ${s}, ${a})
       ON CONFLICT (jamaah_id) DO UPDATE SET surat = EXCLUDED.surat, ayat = EXCLUDED.ayat, diubah = now()`;
     const p = await pengaturan();
@@ -202,7 +210,17 @@ const aksi = {
     const [tg] = await sql`SELECT target_khatam, zakat FROM sukses_target WHERE jamaah_id = ${u.id} AND tahun = ${th}`;
     const [bc] = await sql`SELECT khatam, idx FROM baca WHERE jamaah_id = ${u.id} AND tahun = ${th}`;
     const [td] = await sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`;
-    return { hari_ini: sampai, dari, pengaturan: p, tahun: th,
+    const d7 = new Date(sampai + 'T00:00:00Z'); d7.setUTCDate(d7.getUTCDate() - 6);
+    const [bl] = await sql`SELECT
+        COALESCE(sum(ayat) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date = ${sampai}), 0)::int AS hari_ini,
+        COALESCE(sum(ayat) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7.toISOString().slice(0, 10)}), 0)::int AS h7,
+        (array_agg(dari ORDER BY waktu) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date = ${sampai}))[1] AS dari,
+        (array_agg(sampai ORDER BY waktu DESC) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date = ${sampai}))[1] AS sampai,
+        (array_agg(dari ORDER BY waktu DESC))[1] AS akhir_dari, (array_agg(sampai ORDER BY waktu DESC))[1] AS akhir_sampai,
+        (array_agg(ayat ORDER BY waktu DESC))[1] AS akhir_ayat,
+        to_char((max(waktu) AT TIME ZONE 'Asia/Jakarta')::date, 'YYYY-MM-DD') AS akhir_tgl
+      FROM baca_log WHERE jamaah_id = ${u.id}`;
+    return { hari_ini: sampai, dari, pengaturan: p, tahun: th, baca_log: bl,
       pr: Object.fromEntries(pr.map(r => [r.tanggal, r.n])),
       utang: ut, sukses: { ...sk, target_khatam: tg ? tg.target_khatam : 1, zakat: tg ? tg.zakat : false },
       baca: bc || { khatam: 0, idx: 0 }, tanda: td || null };
