@@ -133,6 +133,7 @@ main{max-width:1040px;margin:auto;padding:16px}
 .k4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px}
 .k4 .box{margin:0;background:var(--soft);border:0}
 .k4 small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.k4 .u{font-size:18px;font-weight:600;color:light-dark(#8a5a1c,#e7c48f);margin-left:6px;letter-spacing:0}
 .ch30{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;align-items:end;height:140px;border-bottom:1px solid var(--line);padding-top:8px}
 .ch30 i{display:block;background:var(--pri);border-radius:3px 3px 0 0;min-height:2px}
 .ch30 i.z{background:var(--line)}
@@ -597,13 +598,13 @@ async function renderDasbor(){const rid=routeSeq;
   const R=52,C=2*Math.PI*R,f=U.total?U.sudah/U.total:0;
   app.innerHTML=`<section class="hero" style="margin-bottom:16px"><h1 style="font-size:clamp(26px,5vw,40px);overflow-wrap:anywhere">${esc(namaku)}</h1><p style="margin:0;font-size:17px;opacity:.95">Selamat Datang di Aplikasi<br><b style="font-size:20px">Kegiatan Rutin Jama'ah</b></p></section>
   <div class="k4">
-    <div class="box"><div class="big">${hariIniPR}<span style="font-size:.5em;color:var(--mut)"> / 13</span></div><small>PR hari ini</small></div>
+    <div class="box"><div class="big">${hariIniPR}<span class="u">/ 13 PR</span></div><small>dikerjakan hari ini</small></div>
     ${(()=>{const L=d.baca_log||{},mulaiDari=i=>posLabel(i>=6236?1:i+1);
-      if(L.hari_ini>0)return `<div class="box"><div class="big">${L.hari_ini}</div><small>ayat dibaca hari ini</small><small style="color:var(--ink)">dari ${esc(mulaiDari(L.dari))}<br>sampai ${esc(posLabel(L.sampai))}</small><small>${L.h7} ayat dalam 7 hari</small></div>`;
-      if(L.akhir_ayat)return `<div class="box"><div class="big">0</div><small>ayat dibaca hari ini</small><small style="color:var(--ink)">Terakhir ${fmtS(pd(L.akhir_tgl))}: ${L.akhir_ayat} ayat, dari ${esc(mulaiDari(L.akhir_dari))} sampai ${esc(posLabel(L.akhir_sampai))}</small><small>${L.h7} ayat dalam 7 hari</small></div>`;
-      return `<div class="box"><div class="big">0</div><small>ayat dibaca hari ini</small><small>Tandai akhir baca setelah membaca, nanti jumlah ayatnya terhitung di sini.</small></div>`})()}
-    <div class="box"><div class="big">${sisa}</div><small>hari utang puasa belum dibayar</small></div>
-    <div class="box"><div class="big">${keRamadhan>0?keRamadhan:'—'}</div><small>${keRamadhan>0?'hari lagi menuju Ramadhan '+THH(d.tahun):'Ramadhan '+THH(d.tahun)+' sedang/sudah berjalan'}</small></div>
+      if(L.hari_ini>0)return `<div class="box"><div class="big">${L.hari_ini}<span class="u">ayat</span></div><small>dibaca hari ini</small><small style="color:var(--ink)">dari ${esc(mulaiDari(L.dari))}<br>sampai ${esc(posLabel(L.sampai))}</small><small>${L.h7} ayat dalam 7 hari</small></div>`;
+      if(L.akhir_ayat)return `<div class="box"><div class="big">0<span class="u">ayat</span></div><small>dibaca hari ini</small><small style="color:var(--ink)">Terakhir ${fmtS(pd(L.akhir_tgl))}: ${L.akhir_ayat} ayat, dari ${esc(mulaiDari(L.akhir_dari))} sampai ${esc(posLabel(L.akhir_sampai))}</small><small>${L.h7} ayat dalam 7 hari</small></div>`;
+      return `<div class="box"><div class="big">0<span class="u">ayat</span></div><small>dibaca hari ini</small><small>Tandai akhir baca setelah membaca, nanti jumlah ayatnya terhitung di sini.</small></div>`})()}
+    <div class="box"><div class="big">${sisa}<span class="u">hari</span></div><small>utang puasa belum dibayar</small></div>
+    <div class="box"><div class="big">${keRamadhan>0?keRamadhan+'<span class="u">hari</span>':'—'}</div><small>${keRamadhan>0?'lagi menuju Ramadhan '+THH(d.tahun):'Ramadhan '+THH(d.tahun)+' sedang/sudah berjalan'}</small></div>
   </div>
   <div class="dg">
     <div class="box" style="grid-column:1/-1"><h2>PR harian, 30 hari terakhir</h2>
