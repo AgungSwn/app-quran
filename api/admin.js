@@ -49,9 +49,11 @@ async function statistik() {
       FROM pr_ceklis`,
     sql`SELECT count(*)::int AS lengkap FROM (SELECT jamaah_id FROM pr_ceklis WHERE tanggal = ${t}
       GROUP BY jamaah_id HAVING count(*) = 13) x`,
-    sql`SELECT count(DISTINCT jamaah_id)::int AS orang, count(*)::int AS klik,
-      count(*) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS klik7
-      FROM aktivitas WHERE jenis = 'salin_rek'`,
+    sql`SELECT count(DISTINCT jamaah_id)::int AS orang, count(*)::int AS kali,
+      count(DISTINCT jamaah_id) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date = ${t})::int AS orang_hari_ini,
+      count(DISTINCT jamaah_id) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS orang7,
+      count(*) FILTER (WHERE (waktu AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS kali7
+      FROM aktivitas WHERE jenis = 'buka_sodaqoh'`,
     sql`WITH x AS (SELECT u.jamaah_id, u.jumlah - count(q.*) AS sisa, count(q.*) AS sudah
         FROM utang u LEFT JOIN qadha q ON q.utang_id = u.id GROUP BY u.id),
       p AS (SELECT jamaah_id, sum(sisa) AS sisa, sum(sudah) AS sudah FROM x GROUP BY jamaah_id)

@@ -205,7 +205,7 @@ const aksi = {
 
   // ---------- Catatan klik (untuk statistik pengurus) ----------
   async catat(b, req, u) {
-    if (!['salin_rek'].includes(b.jenis)) throw new Salah('Jenis tidak dikenal');
+    if (!['salin_rek', 'buka_sodaqoh'].includes(b.jenis)) throw new Salah('Jenis tidak dikenal');
     await sql`INSERT INTO aktivitas (jamaah_id, jenis) VALUES (${u.id}, ${b.jenis})`;
     return {};
   },
