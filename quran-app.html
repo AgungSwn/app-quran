@@ -146,6 +146,10 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
 .dh{padding:6px 2px 4px}
 .dh p{margin:0;color:var(--mut)}
 .dh h1{margin:2px 0 8px;font-size:clamp(26px,6vw,36px);line-height:1.15;overflow-wrap:anywhere}
+.qt{position:relative;margin:14px 0 4px;padding:16px 18px 16px 54px;border-radius:16px;background:linear-gradient(135deg,var(--pri),light-dark(#8e0057,#5c0039));color:#fff;box-shadow:0 8px 24px rgba(214,0,128,.18)}
+.qt::before{content:"\201C";position:absolute;left:14px;top:2px;font:700 54px/1 Georgia,serif;color:rgba(255,224,160,.9)}
+.qt small{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,224,160,.95);margin-bottom:4px}
+.dh .qt p,.qt p{margin:0;font-size:16px;line-height:1.55;color:#fff;font-weight:500}
 .dm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);font-size:14px}
 .chip{display:inline-block;background:var(--pri2);color:var(--pri);font-weight:600;border-radius:999px;padding:4px 12px}
 .ds{font-size:15px;font-weight:700;color:var(--mut);margin:22px 2px 8px;letter-spacing:.01em}
@@ -683,6 +687,104 @@ async function renderSodaqoh(){const rid=routeSeq;
   };
 }
 
+// ================= Nasehat harian (sesuai usia & gender) =================
+// kelompok: anak <13, remaja 13–17, muda 18–25, dewasa 26–40, matang 41–60, sepuh >60
+const NASEHAT={
+  semua:[
+    "Mulailah hari dengan basmalah, insyaAllah langkah terasa lebih ringan dan barokah.",
+    "Amal kecil yang rutin lebih baik daripada amal besar yang hanya sesekali.",
+    "Sebelum tidur, maafkan semua orang. Hati yang lapang membuat tidur lebih tenang.",
+    "Syukur itu bukan hanya ucapan, tapi memakai nikmat untuk taat kepada Alloh.",
+    "Jaga lisan hari ini: sedikit bicara, banyak berdzikir.",
+    "Satu halaman Al-Qur'an setiap hari lebih baik daripada tidak sama sekali.",
+    "Orang yang paling beruntung adalah yang hari ini lebih baik dari kemarin.",
+    "Jangan menunda taubat, karena kita tidak tahu sampai kapan umur kita.",
+    "Senyum kepada saudara adalah sodaqoh yang paling mudah.",
+    "Sholat tepat waktu adalah kunci tertatanya seluruh urusan hari ini.",
+    "Rezeki sudah diatur, tugas kita berikhtiar dengan cara yang halal.",
+    "Pengajian adalah taman surga di dunia, usahakan selalu hadir.",
+    "Doakan saudaramu diam-diam, malaikat pun mendoakan kebaikan yang sama untukmu.",
+    "Sabar bukan diam tanpa usaha, tapi tetap taat ketika keadaan tidak sesuai harapan.",
+    "Muhasabah sebelum tidur: apa yang sudah kubaca, kuamalkan, dan kusodaqohkan hari ini?",
+  ],
+  anak:[
+    "Anak sholeh rajin sholat lima waktu dan berbakti kepada ayah ibu.",
+    "Belajar mengaji hari ini, nanti Al-Qur'an jadi teman setiamu.",
+    "Ucapkan salam saat masuk rumah, Alloh senang dengan anak yang sopan.",
+    "Kalau berbuat salah, segera minta maaf dan jangan diulangi lagi.",
+    "Hafalkan satu doa pendek hari ini, lalu amalkan setiap hari.",
+    "Bantu ayah dan ibu di rumah, itu termasuk ibadah.",
+  ],
+  remaja:[
+    "Masa muda adalah modal terbesar. Isi dengan ngaji dan ilmu yang bermanfaat.",
+    "Pilih teman yang mengajak ke pengajian, bukan yang menjauhkan dari Alloh.",
+    "Jaga pandangan dan gawaimu. Apa yang dilihat akan dimintai pertanggungjawaban.",
+    "Jangan malu jadi remaja yang rajin sholat berjamaah.",
+    "Waktu yang terbuang di media sosial bisa diganti dengan satu halaman Al-Qur'an.",
+    "Hormati orang tua dan guru ngajimu, di situlah pintu barokahnya ilmu.",
+  ],
+  muda:[
+    "Usia muda adalah saat terbaik membangun kebiasaan ibadah yang kuat.",
+    "Kejar cita-cita dunia, tapi jangan sampai meninggalkan ngaji dan sholat.",
+    "Tetapkan target khatam Al-Qur'an, lalu cicil sedikit demi sedikit setiap hari.",
+    "Bekerja dan belajar dengan jujur, karena rezeki yang halal menenangkan hati.",
+    "Siapkan diri berumah tangga dengan ilmu agama, bukan hanya dengan harta.",
+    "Pemuda yang hatinya terpaut dengan masjid punya kedudukan mulia di sisi Alloh.",
+  ],
+  dewasa:[
+    "Kesibukan kerja jangan sampai menggeser waktu sholat dan pengajian.",
+    "Rumah yang hidup dengan bacaan Al-Qur'an terasa lebih tenteram.",
+    "Ajak keluarga ikut pengajian, karena keluarga adalah amanah terbesar.",
+    "Sisihkan sebagian penghasilan untuk sodaqoh, insyaAllah harta tidak berkurang.",
+    "Jadilah teladan di rumah: anak meniru apa yang dilihat, bukan hanya yang didengar.",
+    "Di tengah sibuknya hari, sempatkan istighfar seratus kali.",
+  ],
+  matang:[
+    "Usia semakin matang, saatnya memperbanyak bekal untuk akhirat.",
+    "Wariskan ilmu dan kebiasaan baik kepada anak cucu, itu amal yang terus mengalir.",
+    "Perbanyak sholat malam, waktu ketika doa paling diijabahi.",
+    "Jaga kesehatan agar tetap kuat beribadah dan hadir di pengajian.",
+    "Bimbing yang muda dengan sabar dan kasih sayang.",
+    "Lunasi utang puasa dan kewajiban lain selagi masih diberi kesempatan.",
+  ],
+  sepuh:[
+    "Setiap hari yang Alloh berikan adalah kesempatan menambah amal sholih.",
+    "Basahi lisan dengan dzikir di setiap waktu luang.",
+    "Doa orang tua untuk anak cucunya sangat berharga, perbanyaklah.",
+    "Beribadah sesuai kemampuan, Alloh Maha Mengetahui kesungguhan hamba-Nya.",
+    "Nasehat dari yang sepuh adalah cahaya bagi yang muda.",
+    "Syukuri sisa umur dengan memperbanyak istighfar dan sholawat.",
+  ],
+  L:{
+    remaja:["Latih dirimu sholat berjamaah di masjid, kelak engkau jadi imam keluarga."],
+    muda:["Jadilah pemuda yang siap menjadi imam: kuat ilmunya, lurus akhlaknya."],
+    dewasa:["Seorang ayah adalah imam di rumahnya. Pimpin keluarga dengan ilmu dan kasih sayang.",
+            "Nafkah yang halal untuk keluarga adalah ibadah yang besar pahalanya."],
+    matang:["Kepala keluarga yang bijak menjadi tempat bertanya dan bersandar bagi anak cucu."],
+    sepuh:["Teladan seorang kakek yang rajin ke masjid akan dikenang anak cucunya."],
+  },
+  P:{
+    remaja:["Muslimah remaja yang menjaga diri dan auratnya adalah perhiasan terbaik keluarga."],
+    muda:["Muslimah yang berilmu kelak menjadi madrasah pertama bagi anak-anaknya."],
+    dewasa:["Ibu adalah madrasah pertama. Doa dan teladan ibu membentuk anak yang sholeh.",
+            "Pekerjaan rumah yang diniatkan karena Alloh bernilai ibadah."],
+    matang:["Nasehat lembut seorang ibu lebih mudah masuk ke hati anak-anaknya."],
+    sepuh:["Doa seorang nenek untuk anak cucunya adalah warisan yang tak ternilai."],
+  },
+};
+function kelompokUsia(lahir){if(!lahir)return null;const b=pd(lahir),n=new Date();let u=n.getFullYear()-b.getFullYear();
+  if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))u--;
+  return u<13?'anak':u<18?'remaja':u<26?'muda':u<41?'dewasa':u<61?'matang':'sepuh'}
+function nasehatHariIni(){
+  const k=kelompokUsia(store.get('lahir','')),g=store.get('gender','');
+  // nasehat khusus kelompok usia & gender lebih sering muncul (dua kali dalam kumpulan)
+  const khusus=[...(k?NASEHAT[k]:[]),...((g&&k&&NASEHAT[g][k])||[])];
+  const kumpulan=[...NASEHAT.semua,...khusus,...khusus];
+  // sama sepanjang hari, berganti setiap hari, berbeda antar pengguna
+  const kunci=ymd(new Date())+'|'+namaku;let x=0;for(const c of kunci)x=(x*31+c.charCodeAt(0))>>>0;
+  return kumpulan[x%kumpulan.length];
+}
+
 // ---------- Dashboard ----------
 async function renderDasbor(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
@@ -714,6 +816,7 @@ async function renderDasbor(){const rid=routeSeq;
 
   app.innerHTML=`<section class="dh">
     <p>Assalamu'alaikum,</p><h1>${esc(namaku)}</h1>
+    <div class="qt"><small>Nasehat hari ini</small><p>${esc(nasehatHariIni())}</p></div>
     <div class="dm"><span>${fmt(hari)}</span>${diRamadhan?`<span class="chip">Ramadhan hari ke-${hariKe}</span>`:keR>0?`<span class="chip">${keR} hari lagi Ramadhan ${THH(d.tahun)}</span>`:''}</div>
   </section>
 
