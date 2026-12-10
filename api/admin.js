@@ -27,7 +27,7 @@ async function simpan(b) {
 
 async function statistik() {
   const t = hariIniWIB(), d7 = mundur(t, 6), d30 = mundur(t, 29), d14 = mundur(t, 13);
-  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem, [tj]] = await Promise.all([
+  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem, [tj], [dm]] = await Promise.all([
     sql`SELECT count(*)::int AS total,
       count(*) FILTER (WHERE (dibuat AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS baru7 FROM jamaah`,
     sql`SELECT
@@ -65,8 +65,16 @@ async function statistik() {
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t} AND doa)::int AS doa_hari_ini,
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7} AND sholat)::int AS sholat7,
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7} AND doa)::int AS doa7 FROM tahajud`,
+    sql`WITH x AS (SELECT gender, CASE WHEN tgl_lahir IS NULL THEN NULL ELSE date_part('year', age(${t}::date, tgl_lahir))::int END AS usia FROM jamaah)
+      SELECT count(*) FILTER (WHERE gender = 'L')::int AS laki, count(*) FILTER (WHERE gender = 'P')::int AS perempuan,
+        count(*) FILTER (WHERE gender IS NULL)::int AS gender_kosong,
+        count(*) FILTER (WHERE usia < 13)::int AS u_anak, count(*) FILTER (WHERE usia BETWEEN 13 AND 17)::int AS u_remaja,
+        count(*) FILTER (WHERE usia BETWEEN 18 AND 25)::int AS u_18_25, count(*) FILTER (WHERE usia BETWEEN 26 AND 40)::int AS u_26_40,
+        count(*) FILTER (WHERE usia BETWEEN 41 AND 60)::int AS u_41_60, count(*) FILTER (WHERE usia > 60)::int AS u_60,
+        count(*) FILTER (WHERE usia IS NULL)::int AS usia_kosong,
+        COALESCE(round(avg(usia), 1), 0)::float AS rata_usia, min(usia) AS termuda, max(usia) AS tertua FROM x`,
   ]);
-  return { hari_ini: t, tahajud: tj, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
+  return { hari_ini: t, tahajud: tj, demografi: dm, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
     utang: { ...ut, rata_semua: pg.total ? Math.round(ut.total_sisa / pg.total * 10) / 10 : 0 },
     pengaturan: Object.fromEntries(p.map(x => [x.kunci, x.nilai])), pr_item: prItem };
 }

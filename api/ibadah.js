@@ -12,6 +12,9 @@ const cocokPin = (pin, simpan) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 const kunciNama = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+// tanggal lahir wajar: 1920 sampai hari ini
+const tglLahir = v => { const t = /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : null;
+  return t && t >= '1920-01-01' && t <= new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) ? t : null; };
 const tgl = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : null;
 const bulat = (v, min, max) => { const n = parseInt(v, 10); return n >= min && n <= max ? n : null; };
 const hariIniWIB = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
@@ -32,7 +35,7 @@ class Salah extends Error { constructor(m, s = 400) { super(m); this.status = s;
 async function siapa(req) {
   const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!t) throw new Salah('Silakan masuk dulu', 401);
-  const [r] = await sql`SELECT j.id, j.nama FROM sesi s JOIN jamaah j ON j.id = s.jamaah_id WHERE s.token = ${t}`;
+  const [r] = await sql`SELECT j.id, j.nama, j.gender, to_char(j.tgl_lahir,'YYYY-MM-DD') AS tgl_lahir FROM sesi s JOIN jamaah j ON j.id = s.jamaah_id WHERE s.token = ${t}`;
   if (!r) throw new Salah('Sesi habis, silakan masuk lagi', 401);
   return r;
 }
@@ -53,7 +56,11 @@ const aksi = {
     let [j] = await sql`SELECT * FROM jamaah WHERE nama_kunci = ${k}`;
     if (!j) {
       if (!b.daftar) throw new Salah('Nama belum terdaftar. Pilih "Daftar baru" kalau ini pertama kali.', 404);
-      [j] = await sql`INSERT INTO jamaah (nama, nama_kunci, pin_hash) VALUES (${nama}, ${k}, ${hashPin(pin)}) RETURNING *`;
+      const g = ['L', 'P'].includes(b.gender) ? b.gender : null;
+      if (!g) throw new Salah('Pilih jenis kelamin: laki-laki atau perempuan');
+      const lahir = tglLahir(b.tgl_lahir);
+      if (!lahir) throw new Salah('Isi tanggal lahir dengan benar');
+      [j] = await sql`INSERT INTO jamaah (nama, nama_kunci, pin_hash, gender, tgl_lahir) VALUES (${nama}, ${k}, ${hashPin(pin)}, ${g}, ${lahir}) RETURNING *`;
     } else {
       if (b.daftar) throw new Salah('Nama ini sudah dipakai. Pilih "Masuk", atau tambahkan keterangan, mis. "Budi RT 2".', 409);
       if (j.kunci_sampai && new Date(j.kunci_sampai) > new Date())
@@ -69,7 +76,8 @@ const aksi = {
     const token = randomBytes(24).toString('hex');
     await sql`INSERT INTO sesi (token, jamaah_id) VALUES (${token}, ${j.id})`;
     await sql`INSERT INTO harian (jamaah_id, tanggal) VALUES (${j.id}, ${hariIniWIB()}) ON CONFLICT DO NOTHING`;
-    return { token, nama: j.nama };
+    const [jj] = await sql`SELECT gender, to_char(tgl_lahir,'YYYY-MM-DD') AS tgl_lahir FROM jamaah WHERE id = ${j.id}`;
+    return { token, nama: j.nama, gender: jj.gender, tgl_lahir: jj.tgl_lahir };
   },
 
   async keluar(b, req) {
@@ -151,7 +159,13 @@ const aksi = {
   // ---------- Batas baca Al-Qur'an ----------
   async profil(b, req, u) {
     const [td] = await sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`;
-    return { nama: u.nama, tanda: td || null };
+    return { nama: u.nama, gender: u.gender, tgl_lahir: u.tgl_lahir, tanda: td || null };
+  },
+  async set_profil(b, req, u) {
+    if (!['L', 'P'].includes(b.gender)) throw new Salah('Pilih jenis kelamin');
+    const lahir = tglLahir(b.tgl_lahir); if (!lahir) throw new Salah('Isi tanggal lahir dengan benar');
+    await sql`UPDATE jamaah SET gender = ${b.gender}, tgl_lahir = ${lahir} WHERE id = ${u.id}`;
+    return { gender: b.gender, tgl_lahir: lahir };
   },
   async tandai(b, req, u) {
     const s = bulat(b.surat, 1, 114), a = bulat(b.ayat, 1, 286);
