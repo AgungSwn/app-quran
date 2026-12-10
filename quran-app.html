@@ -44,7 +44,7 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
   </div>
  </div>
  <nav class="tabs" id="tabs" aria-label="Menu utama">
-  <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#quran" data-t="quran">Al-Qur'an</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#pr" data-t="pr">PR Harian</a><a href="#sodaqoh" data-t="sodaqoh">Sodaqoh</a>
+  <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#quran" data-t="quran">Al-Qur'an</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#pr" data-t="pr">PR Harian</a><a href="#tahajud" data-t="tahajud">Tahajud</a><a href="#sodaqoh" data-t="sodaqoh">Sodaqoh</a>
  </nav>
  <div class="nav" id="nav" hidden>
   <a class="lnk" href="#quran"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Daftar Surah</a>
@@ -128,6 +128,18 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
 .doa .ar{font-family:var(--af);direction:rtl;font-size:clamp(30px,8vw,40px);line-height:1.9;color:var(--pri)}
 .doa .lt{font-weight:700;font-size:18px;margin:4px 0}
 .doa p{margin:6px 0 0;font-size:16px}
+.tj{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.tj:last-child{border-bottom:0}
+.tj .di{flex:none}
+.tj b{display:block;font-size:17px}.tj small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.tj input{margin-left:auto;flex:none;width:30px;height:30px;accent-color:var(--pri)}
+.tj.ok .di{background:light-dark(#e3f5ea,#173a26);color:#0b8a4a}
+.wk2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--mut)}
+.wk2 .d{display:grid;gap:4px;justify-items:center}
+.wk2 .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid var(--line);color:var(--mut)}
+.wk2 .dot.s{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+.wk2 .dot.d2{background:var(--pri);border-color:var(--pri);color:#fff}
+.wk2 .sel{color:var(--pri);font-weight:700}
 .rh{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr))}
 .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
 .dg .box{margin:0}
@@ -570,6 +582,37 @@ const fsKeluar=()=>{if(!fsOn()&&document.body.classList.contains('fokus')&&(docu
 document.addEventListener('fullscreenchange',fsKeluar);document.addEventListener('webkitfullscreenchange',fsKeluar);
 
 
+
+// ---------- Tahajud ----------
+async function renderTahajud(){const rid=routeSeq;
+  app.innerHTML='<div class="msg">Memuat…</div>';
+  const tg=store.get('tjtg','')||ymd(new Date()),t=pd(tg),isToday=tg===ymd(new Date());
+  const d=await ib('tahajud_get',{dari:ymd(addD(t,-6)),sampai:tg});if(rid!==routeSeq)return;
+  const H=d.hari,x=H[tg]||{sholat:false,doa:false};
+  const seri=Array.from({length:7},(_,i)=>{const y=addD(t,i-6),v=H[ymd(y)]||{};return {t:y,s:!!v.sholat,d:!!v.doa}});
+  const ic='<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',ic2='<path d="M12 3v3M12 18v3M4.2 6.2l2 2M17.8 15.8l2 2M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3"/>';
+  app.innerHTML=`<div class="ph"><div><h1>Tahajud</h1><p>Sholat Tahajud dan do'a di sepertiga malam terakhir.</p></div></div>
+  <div class="dnav"><button class="gbtn" id="jPrev">‹ Kemarin</button><b>${isToday?'Hari ini, ':''}${fmt(t)}</b><button class="gbtn" id="jNext"${isToday?' disabled':''}>Besok ›</button></div>
+  <div class="dl">
+    <label class="tj${x.sholat?' ok':''}"><span class="di"><svg class="ic" viewBox="0 0 24 24">${ic}</svg></span>
+      <span><b>Sholat Tahajud</b><small>Dikerjakan malam hari, setelah bangun tidur</small></span><input type="checkbox" data-k="sholat"${x.sholat?' checked':''} aria-label="Sholat Tahajud"></label>
+    <label class="tj${x.doa?' ok':''}"><span class="di"><svg class="ic" viewBox="0 0 24 24">${ic2}</svg></span>
+      <span><b>Do'a 1/3 malam terakhir</b><small>Berdo'a di sepertiga malam terakhir, sebelum Subuh</small></span><input type="checkbox" data-k="doa"${x.doa?' checked':''} aria-label="Do'a sepertiga malam terakhir"></label>
+  </div>
+  <h2 class="ds">7 hari terakhir</h2>
+  <div class="box">
+    <div class="dw2" style="margin-bottom:14px"><div><b>${seri.filter(y=>y.s).length}</b><small>malam sholat Tahajud</small></div><div><b>${seri.filter(y=>y.d).length}</b><small>malam berdo'a 1/3 malam</small></div></div>
+    <div class="wk2">${seri.map((y,i)=>`<div class="d"><span class="dot${y.s&&y.d?' d2':y.s||y.d?' s':''}">${(y.s?1:0)+(y.d?1:0)}</span><span class="${i===6?'sel':''}">${i===6&&isToday?'Ini':HARI[y.t.getDay()].slice(0,3)}</span></div>`).join('')}</div>
+    <p class="note" style="margin:10px 0 0">Lingkaran penuh = keduanya dikerjakan · warna muda = salah satu · kosong = belum.</p>
+  </div>`;
+  $('#jPrev').onclick=()=>{store.set('tjtg',ymd(addD(t,-1)));renderTahajud()};
+  $('#jNext').onclick=()=>{const y=ymd(addD(t,1));store.set('tjtg',y>=ymd(new Date())?'':y);renderTahajud()};
+  app.querySelectorAll('.tj input').forEach(c=>c.onchange=async()=>{
+    c.closest('.tj').classList.toggle('ok',c.checked);
+    const v={sholat:app.querySelector('[data-k=sholat]').checked,doa:app.querySelector('[data-k=doa]').checked};
+    try{await ib('tahajud_set',{tanggal:tg,...v});toast('Tersimpan');renderTahajud()}catch(e){c.checked=!c.checked;c.closest('.tj').classList.toggle('ok',c.checked);toast(e.message)}});
+}
+
 // ---------- Sodaqoh ----------
 async function renderSodaqoh(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
@@ -623,7 +666,8 @@ async function renderDasbor(){const rid=routeSeq;
     quran:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 7h7M8 11h5"/>',
     pr:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
     utang:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
-    bintang:'<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/>'};
+    bintang:'<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/>',
+    bulan:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'};
   // satu baris = satu hal: ikon, judul, keterangan singkat, angka di kanan
   const baris=(href,ikon,judul,ket,nilai,satuan,selesai,bar)=>`<a class="dr${selesai?' ok':''}" href="${href}">
     <span class="di"><svg class="ic" viewBox="0 0 24 24">${ic[ikon]}</svg></span>
@@ -646,6 +690,8 @@ async function renderDasbor(){const rid=routeSeq;
   <div class="dl">
     ${baris(bacaHref,'quran',"Baca Al-Qur'an",bacaKet,L.hari_ini||0,'ayat',L.hari_ini>0,null)}
     ${baris('#pr','pr','PR Harian',prKet,pr,'/13',pr===13,Math.round(pr/13*100))}
+    ${(()=>{const T=d.tahajud||{},n=(T.sholat?1:0)+(T.doa?1:0);
+      return baris('#tahajud','bulan','Tahajud',n===2?"Sholat & do'a 1/3 malam sudah":T.sholat?"Sholat sudah · do'a 1/3 malam belum":T.doa?"Do'a sudah · sholat Tahajud belum":`Belum · ${T.sholat7||0} malam dalam 7 hari`,n,'/2',n===2,n*50)})()}
   </div>
 
   <h2 class="ds">Utang puasa</h2>
@@ -824,7 +870,7 @@ async function route(){
   closePop();aud.pause();playing=null;
   const hs=location.hash.slice(1),m=hs.match(/^(\d{1,3})(?:-(\d{1,3}))?$/);
   // halaman pertama = Dashboard; daftar surah di #quran, surah/ayat di #56 atau #56-92
-  const tab=hs===''||hs==='masuk'||hs==='daftar'?'dasbor':['dasbor','utang','sukses','pr','sodaqoh'].includes(hs)?hs:'quran';
+  const tab=hs===''||hs==='masuk'||hs==='daftar'?'dasbor':['dasbor','utang','sukses','pr','tahajud','sodaqoh'].includes(hs)?hs:'quran';
   if(!m&&document.body.classList.contains('fokus'))fokus(false);
   const masuk=!!tok;$('#tabs').hidden=!masuk;$('#uBox').hidden=!masuk;$('#uNama').textContent=namaku;
   if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Kegiatan Rutin Jama'ah";scrollTo(0,0);return renderAuth()}
@@ -833,8 +879,8 @@ async function route(){
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   fabUpdate();tgChip();
   try{
-    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
-      await ({dasbor:renderDasbor,utang:renderUtang,sukses:renderSukses,pr:renderPR,sodaqoh:renderSodaqoh})[tab]();}
+    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',tahajud:'Tahajud',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
+      await ({dasbor:renderDasbor,utang:renderUtang,sukses:renderSukses,pr:renderPR,tahajud:renderTahajud,sodaqoh:renderSodaqoh})[tab]();}
     else if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]?+m[2]:0);
     else{if(!list.length){app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet lalu muat ulang.</div>';return}renderHome()}
   }catch(e){app.innerHTML='<div class="msg">'+esc(e.message&&!/^\d+$/.test(e.message)?e.message:'Gagal memuat data. Periksa koneksi internet lalu muat ulang.')+'</div>'}

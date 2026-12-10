@@ -75,6 +75,7 @@ details summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;di
    <div class="box"><h2>Pengguna</h2><div id="tPg"></div></div>
    <div class="box"><h2>Baca Al-Qur'an (klik "Tandai akhir baca")</h2><div id="tBc"></div></div>
    <div class="box"><h2>PR Harian</h2><div id="tPr"></div></div>
+   <div class="box"><h2>Tahajud</h2><div id="tTj"></div></div>
    <div class="box"><h2>Sodaqoh (klik "Salin nomor rekening")</h2><div id="tSd"></div><p class="note">Angka ini menghitung klik salin, bukan transfer yang benar-benar masuk.</p></div>
    <div class="box" style="grid-column:1/-1"><h2>Utang puasa</h2><div id="tUt"></div></div>
   </div>
@@ -129,6 +130,8 @@ function tampil(j){
   rows('tPg',[['Total terdaftar',T+' orang'],['Pendaftar baru 7 hari',P.baru7],['Aktif hari ini',A.hari_ini+' ('+pct(A.hari_ini,T)+')'],['Aktif 7 hari',A.h7+' ('+pct(A.h7,T)+')'],['Aktif 30 hari',A.h30+' ('+pct(A.h30,T)+')']]);
   rows('tBc',[['Pernah menandai akhir baca',B.pernah+' orang ('+pct(B.pernah,T)+')'],['Menandai dalam 7 hari',B.h7+' orang'],['Jumlah klik 7 hari',B.klik7],['Jumlah klik seluruhnya',B.klik]]);
   rows('tPr',[['Pernah mengisi PR',R.pernah+' orang ('+pct(R.pernah,T)+')'],['Mengisi hari ini',R.hari_ini+' orang'],['Lengkap 13/13 hari ini',R.lengkap+' orang'],['Mengisi dalam 7 hari',R.h7+' orang'],['Rata-rata PR per orang per hari (7 hari)',R.rata7+' / 13']]);
+  const J=j.tahajud||{};
+  rows('tTj',[['Sholat Tahajud hari ini',(J.sholat_hari_ini||0)+' orang'],["Do'a 1/3 malam hari ini",(J.doa_hari_ini||0)+' orang'],['Sholat Tahajud dalam 7 hari',(J.sholat7||0)+' orang ('+pct(J.sholat7||0,T)+')'],["Do'a 1/3 malam dalam 7 hari",(J.doa7||0)+' orang ('+pct(J.doa7||0,T)+')']]);
   rows('tSd',[['Pengguna yang menyalin rekening',S.orang+' orang ('+pct(S.orang,T)+')'],['Jumlah klik seluruhnya',S.klik],['Jumlah klik 7 hari',S.klik7]]);
   rows('tUt',[['Punya catatan utang',U.punya_catatan+' orang'],['Masih punya utang',U.masih+' orang ('+pct(U.masih,T)+' dari pengguna)'],['Total sisa utang',U.total_sisa+' hari'],['Rata-rata sisa per orang yang berutang',U.rata_berutang+' hari'],['Rata-rata sisa per seluruh pengguna',U.rata_semua+' hari'],['Sisa terbanyak satu orang',U.terbanyak+' hari'],['Total hari sudah di-qadha',U.total_qadha+' hari']]);
   const g=j.pengaturan;
