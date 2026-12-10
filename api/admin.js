@@ -27,7 +27,7 @@ async function simpan(b) {
 
 async function statistik() {
   const t = hariIniWIB(), d7 = mundur(t, 6), d30 = mundur(t, 29), d14 = mundur(t, 13);
-  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem] = await Promise.all([
+  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem, [tj]] = await Promise.all([
     sql`SELECT count(*)::int AS total,
       count(*) FILTER (WHERE (dibuat AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS baru7 FROM jamaah`,
     sql`SELECT
@@ -61,8 +61,12 @@ async function statistik() {
         COALESCE(max(sisa),0)::int AS terbanyak FROM p`,
     sql`SELECT kunci, nilai FROM pengaturan`,
     sql`SELECT no, nama FROM pr_item ORDER BY no`,
+    sql`SELECT count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t} AND sholat)::int AS sholat_hari_ini,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t} AND doa)::int AS doa_hari_ini,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7} AND sholat)::int AS sholat7,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7} AND doa)::int AS doa7 FROM tahajud`,
   ]);
-  return { hari_ini: t, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
+  return { hari_ini: t, tahajud: tj, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
     utang: { ...ut, rata_semua: pg.total ? Math.round(ut.total_sisa / pg.total * 10) / 10 : 0 },
     pengaturan: Object.fromEntries(p.map(x => [x.kunci, x.nilai])), pr_item: prItem };
 }
