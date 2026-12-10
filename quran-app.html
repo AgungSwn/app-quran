@@ -308,6 +308,15 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
 </div></div>
 <div class="tgc" id="tgC" hidden><span id="tgCTx"></span><div class="bar"><i id="tgCBar" style="width:0"></i></div><button id="tgCX">Batal</button></div>
 <button class="xfok" id="xFok" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Keluar layar penuh</button>
+<div class="sheet" id="gS" hidden style="place-items:center"><div style="border-radius:20px;max-width:400px;margin:16px">
+ <h2 style="margin:0 0 6px" id="gH">Lengkapi data diri</h2>
+ <p class="note" style="margin:0 0 14px;font-size:14px" id="gP">Jenis kelamin dan tanggal lahir wajib diisi untuk melanjutkan.</p>
+ <div style="font-size:14px;font-weight:600;margin-bottom:6px">Jenis kelamin</div>
+ <div class="seg" style="margin:0 0 12px"><button type="button" data-wg="L" aria-pressed="false">Laki-laki</button><button type="button" data-wg="P" aria-pressed="false">Perempuan</button></div>
+ <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Tanggal lahir<input class="in" id="gLahir" type="date" min="1920-01-01"></label>
+ <p class="err" id="gErr"></p>
+ <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="gX" hidden>Batal</button><button class="pbtn" id="gSave">Simpan</button></div>
+</div></div>
 <audio id="aud"></audio>
 
 <script>
@@ -465,7 +474,12 @@ function posDari(i){if(!list.length||!i)return null;let s=1;while(s<114&&gIdx(s+
 function berikut(s,a){const j=(list.find(x=>x.nomor===s)||{}).jumlahAyat;if(j&&a>=j)return s>=114?[1,1]:[s+1,1];return [s,a+1]}
 const namaSurat=n=>(list.find(x=>x.nomor===n)||{}).namaLatin||('Surah '+n);
 let sinkron=false;
-async function syncTanda(){if(sinkron||!tok)return;sinkron=true;try{const j=await ib('profil');if(j.tanda){store.set('last',{no:j.tanda.surat,nama:namaSurat(j.tanda.surat),ayat:j.tanda.ayat});fabUpdate()}}catch(e){}}
+let gPilih='';
+function bukaDataDiri(wajib){gPilih=store.get('gender','');$('#gLahir').value=store.get('lahir','');$('#gLahir').max=ymd(new Date());$('#gErr').textContent='';
+  document.querySelectorAll('[data-wg]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.wg===gPilih));
+  $('#gH').textContent=wajib?'Lengkapi data diri':'Ubah data diri';$('#gP').hidden=!wajib;$('#gX').hidden=wajib;$('#gS').hidden=false}
+function wajibGender(){if(tok&&(!store.get('gender','')||!store.get('lahir','')))bukaDataDiri(true)}
+async function syncTanda(){if(sinkron||!tok)return;sinkron=true;try{const j=await ib('profil');store.set('gender',j.gender||'');store.set('lahir',j.tgl_lahir||'');wajibGender();if(j.tanda){store.set('last',{no:j.tanda.surat,nama:namaSurat(j.tanda.surat),ayat:j.tanda.ayat});fabUpdate()}}catch(e){}}
 const PR13=[{"no":1,"arab":"لاَ إِلٰهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيْكَ لَهُ لَهُ اْلمُلْكُ وَ لَهُ اْلحَمْدُ وَ هُوَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ","rw":"رواه البخارى كتاب الدعوات","lat":"Laailaaha illallahu wahdahu laa syariikalahu lahulmulku walahulhamdu wahuwa ‘ala kulli syai-in qodiir","arti":"Tiada Tuhan selain Alloh yang maha esa, tiada sekutu baginya, baginya/miliknya kerajaan, dan baginya/miliknya segala puji, dan Dia maha kuasa atas segala sesuatu","ket":"Dibaca 100 x dalam sehari, keutamannya : A. Mendapat pahala seperti memerdekakan 10 budak, b. Ditulis 100 kebaikan, c. Dihapus 100 kejelekan, d. Dijaga dari gangguan Syetan, e. Tiada yang membandinginya kecuali orang yang membaca lebih banyak dari100 x","judul":"Tahlil: Laa ilaaha illallahu wahdahu","kali":"100× sehari"},{"no":2,"arab":"سُبْحَانَ اللهِ وَ بِحَمْدِهِ","rw":"رواه البخارى كتاب الدعوات","lat":"Subhanallah wabihamdihi","arti":"Maha suci Alloh dan dengan pujiannya","ket":"Dibaca 100 x dalam sehari, keutamannya : Diampuni dosanya meskipun sebanyak buih samudera","judul":"Subhanallah wabihamdihi","kali":"100× sehari"},{"no":3,"arab":"سُبْحَانَ اللهِ وَ بِحَمْدِهِ سُبْحَانَ اللهِ اْلعَظِيْمِ","rw":"رواه البخارى كتاب الدعوات ٦/١٠٧","lat":"Subhanallah wabihamdihi, subhanallahil’adzhim","arti":"Maha suci Alloh dan dengan pujiannya, maha suci Alloh lagi maha agung","ket":"Dua kalimat yang dapat memperberat timbangan amal dihari Qiyamah","judul":"Subhanallah wabihamdihi, subhanallahil 'adzim","kali":""},{"no":4,"arab":"لاَ إِلٰهَ إِلاَّ اللهُ وَ اللهُ أَكْبَرُ وَ لاَ حَوْلَ وَ لاَ قُوَّةَ إِلاَّ بِاللهِ","rw":"رواه الترمذى","lat":"Laa ilaaha illallaahu wallaahu akbar walaa haula walaa quwwata illa billah","arti":"Tiada Tuhan selain Alloh, dan Alloh maha besar, dan tiada daya serta upaya melainkan dengan seizin Alloh","ket":"Diampuni dosanya meskipun sebanyak buih samudera","judul":"Laa ilaaha illallah wallahu akbar","kali":""},{"no":5,"arab":"أَسْتَغْفِرُ اللهَ الَّذِى لاَ إِلٰهَ إِلاَّ هُوَ اْلحَيَّ اْلقَيُّوْمَ وَ اَتُوْبُ اِلَيْهِ","rw":"رواه ابو داود","lat":"Astaghfirullahalladzi laa ilaaha illa huwalhayyalqayyuma wa atuubu ilaihi","arti":"Aku minta ampun kepada Alloh yang tiada Tuhan selainnya, Dia maha hidup lagi maha meramut, dan aku bertaubat kepadanya","ket":"Diampuni dosa meskipun telah lari dari perang","judul":"Istighfar: Astaghfirullahalladzi","kali":""},{"no":6,"arab":"رَضِيْتُ بِاللهِ رَبًّا وَ بِاْلإِسْلاَمِ دِيْنًا وَ بِمُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَ سَلَّمَ رَسُلاً","rw":"رواه ابو داود","lat":"Radhiitu billaahi rabba, wabil islaami diina, wabimuhammadin shallallaahu ‘alaihi wasallam rasuula","arti":"Aku senang kepada Alloh sebagai Tuhan, dan dengan Islam sebagai agama, dan dengan Nabi Muhammad Shollalloohu ‘alaihi wasallam sebagai utusan","ket":"Wajib masuk surga bagi yang membacanya","judul":"Radhiitu billahi rabba","kali":""},{"no":7,"arab":"سُبْحَانَكَ اللّٰهُمَّ وَ بِحَمْدِكَ أَشْهَدُ أَنْ لاَ إِلٰهَ إِلاَّ أَنْتَ أَسْتَغْفِرُكَ وَ أَتُوْبُ إِلَيْكَ","rw":"رواه الترمذى","lat":"Subhanakallaahumma wabihamdika, asyhadu alla ilaaha illa annta, astaghfiruka wa atuubu ilaika","arti":"Maha suci Engkau ya Alloh, dan dengan pujianmu aku bersaksi bahwa tiada Tuhan selain Engkau, aku minta ampun kepadamu, dan aku bertaubat kepadamu dibaca saat akan berdiri dari duduk (bila dalam duduknya tidak ingat kepada Alloh)","ket":"Diampuni lahan dan dosanya selama duduk","judul":"Subhanakallahumma wabihamdika","kali":"saat berdiri dari duduk"},{"no":8,"arab":"رَبِّ اغْفِرْلِى وَ تُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيْمُ","rw":"رواه ابو داود","lat":"Rabbighfirlii watubb ‘alayya, innaka anntattawwaaburrahiim","arti":"Ya Tuhan, ampunilan saya…………… ya Tuhan, ampunilan saya, dan terimalah taubat atasku, sesungguhnya Engkau maha penerima taubat lagi maha penyayang","ket":"Amalan yang biasa dibaca oleh Nabi Muhammad Saw sebanyak 100 x setiap duduk","judul":"Rabbighfirli watub 'alayya","kali":"100× setiap duduk"},{"no":9,"arab":"بِسْمِ اللهِ الَّذِى لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِى اْلأَرْضِ وَ لاَ فِى السَّمَاءِ وَ هُوَ السَّمِيْعُ اْلعَلِيْمُ","rw":"رواه الترمذى","lat":"Bismillaahilladzi laa yadhurru ma’as mihi syaiun fil ardhi wa laa fissamaai wahuwassamii’ul ‘aliim","arti":"Dengan nama Alloh, yang tidak memudlorotkan beserta namanya, sesuatu di langit dan di bumi, dan Dia maha mendengar lagi maha mengetahui","ket":"Dibaca 3 x pagi dan 3 x sore, dijaga dari segala bahaya/kemudlorotan","judul":"Bismillahilladzi laa yadhurru","kali":"3× pagi, 3× sore"},{"no":10,"arab":"اَللّٰهُمَّ أَنْتَ رَبِّى لاَ إِلٰهَ إِلاَّ أَنْتَ خَلَقْتَنِى وَ أَنَا عَبْدُكَ وَ أَنَا عَلَى عَهْدِكَ وَ وَعْدِكَ مَا اسْتَطَعْتُ أَعُوْذُبِكَ مِنْ شَرِّمَا صَنَعْتُ وَ أَبُوْءُ إِلَيْكَ بِنِعْمَتِكَ عَلَيَّ وَ أَعْتَرِفُ بِذُنُوْبِى فَاغْفِرْلِى ذُنُوْبِى إِنَّهُ لاَ يَغْفِرُ الذُّنُوْبَ إِلاَّ أَنْتَ","rw":"رواه الترمذى ج ١٢ ابواب الدعاء","lat":"Allahumma anta rabbi laa ilaaha illa anta, khalaqtani, wa ana ‘abduka, wa ana ‘ala ‘ahdika wawa’ dika mastatha’tu, a’udzubika min syarrima shana’tu, wa abuu-u ilaika, bini’matika ‘alayya, wa a’tarifu bidzunuubii, faghfirlii dzunuubii, innahu laayaghfirudzunuuba illa anta.","arti":"Ya Alloh Engkau Tuhanku, tiada Tuhan selain Engkau, Engkau telah menciptakanku, dan aku hambamu, dan aku atas petunjukmu dan janjimu semampuku, aku berlindung kepadamu dari jeleknya apa-apa yang telah kuperbuat, dan aku kembali kepadamu berkat nikmatmu (yang diberikan) kepadaku, dan aku mengetahui pada dosa-dosaku, maka ampunilah aku, sesungguhnya tiada yang bisa mengampuni dosa-dosa selain Engkau","ket":"Raja istighfar ini dibaca pagi dan sore, keutamaannya : Dibaca waktu pagi dan bila meninggal sebelum sore, maka wajib masuk surga. Dibaca waktu sore dan bila meninggal sebelum pagi, maka wajib masuk surga","judul":"Sayyidul istighfar: Allahumma anta rabbi","kali":"pagi & sore"},{"no":11,"arab":"لاَ إِلٰهَ إِلاَّ اللهُ اْلعَلِيُّ اْلحَلِيْمُ لاَ إِلٰهَ إِلاَّ اللهُ رَبُّ اْلعَرْشِ اْلعَظِيْمِ لاَ إِلٰهَ إِلاَّ اللهُ رَبُّ السَّمٰوَاتِ وَ اْلاَرْضِ وَ رَبُّ اْلعَرْشِ اْلكَرِيْمِ","rw":"رواه الترمذى","lat":"Laa ilaaha illallahul’aliyyul haliim, laa ilaaha illallahu rabbil arysyil ‘adziim, laa ilaaha illallahu rabbissamawaati wal ardhi wa rabbil arysil kariim","arti":"Tiada Tuhan selain Alloh yang maha luhur lagi maha aris, tiada Tuhan selain Alloh, Tuhannya singgasana yang agung, tiada Tuhan selain Alloh, Tuhannya beberapa langit dan bumi, dan Tuhannya singgasana yang mulya","ket":"Dibaca ketika tertimpa kesusahan","judul":"Doa ketika tertimpa kesusahan","kali":"saat susah"},{"no":12,"arab":"سُبْحَانَ اللهِ · اَلْحَمْدُ ِللهِ · اَللهُ أَكْبَرُ · لاَ إِلٰهَ إِلاَّ اللهُ","rw":"رواه الترمذى","lat":"Subhanallah 100x, Alhamdulillah 100x, Allahu Akbar 100x, Laa ilaaha illallah 100x","arti":"Maha suci Alloh 100 x, segala puji bagi Alloh 100 x, tiada Tuhan selain Alloh 100 x, Alloh maha besar 100 x","ket":"Dzikir pagi dan sore, a. Tasbih = mendapat pahala seperti menunaikan ibadah haji 100 x, b. Tahmid = mendapat pahala seperti menyerahkan 100 ekor kuda untuk Sabilillah atau seperti ikut berperang dalam Sabilillah 100 x, c.  Tahlil = mendapat pahala seperti memerdekakan 100 budak Bani isma’il, d. Takbir = tiada yang membandingi orang yang membacanya kecuali orang lain yang membaca sama banyak atau lebih banyak","judul":"Tasbih, tahmid, takbir, tahlil","kali":"masing-masing 100×, pagi & sore"},{"no":13,"arab":"اَلْحَمْدُ ِللهِ الَّذِى عَافَانِى مِمَّا ابْتَلاَكَ بِهِ وَ فَضَّلَنِى عَلَى كَثِيْرٍ مِمَّن خَلَقَ تَفْضِيْلاً","rw":"رواه الترمذى","lat":"Alhamdulillaahilladzii ‘aafaanii mimmabtalaaka bihi, wa fadhodhlanii ‘ala katsiirin mimman khalaqa tafdhiilan","arti":"Segala puji bagi Alloh, yang telah menyelamatkan saya dari apa-apa yang kau coba dengan apa-apa, dan yang telah memberi kefadlolan kepadaku daripada orang-orang yang Alloh ciptakan dengan sungguh-sungguh memberi kefadlolan","ket":"Do’a ketika melihat orang yang tertimpa cobaan, keutamaannya : Cobaan yang dilihat tersebut tidak akan menimpa orang yang membacanya","judul":"Doa melihat orang tertimpa cobaan","kali":"saat melihat"}];
 let tok=store.get('tok',''),namaku=store.get('nama',''),info=null;
 async function ib(aksi,data={}){
@@ -479,13 +493,14 @@ async function ib(aksi,data={}){
 let routeSeq=0;
 async function getInfo(){if(!info)info=await ib('info');return info}
 const whoLine=()=>'';function bindOut(){}
-async function keluar(){try{await ib('keluar')}catch(e){}tok='';namaku='';store.set('tok','');store.set('nama','');
+async function keluar(){try{await ib('keluar')}catch(e){}tok='';namaku='';store.set('tok','');store.set('nama','');store.set('gender','');store.set('lahir','');$('#gS').hidden=true;
   // kalau dibuka lewat halaman pembungkus, kembali ke layar perkenalan
   try{if(window.parent!==window){window.parent.postMessage({candi:'keluar'},'*');return}}catch(e){}
   route()}
 $('#bUser').onclick=e=>{e.stopPropagation();const box=$('#uBox'),o=box.querySelector('.pop');closePop();if(o)return;
   const p=document.createElement('div');p.className='pop';p.style.left='auto';p.style.right='0';
-  p.innerHTML='<div style="padding:8px 10px;font-size:14px;color:var(--mut)">Masuk sebagai<br><b style="color:var(--ink)"></b></div><button data-x>Keluar</button>';
+  p.innerHTML='<div style="padding:8px 10px;font-size:14px;color:var(--mut)">Masuk sebagai<br><b style="color:var(--ink)"></b></div><button data-dd>Ubah data diri</button><button data-x>Keluar</button>';
+  p.querySelector('[data-dd]').onclick=()=>bukaDataDiri(false);
   p.querySelector('b').textContent=namaku;p.querySelector('[data-x]').onclick=keluar;box.append(p)};
 
 function renderAuth(){
@@ -498,6 +513,9 @@ function renderAuth(){
       <h2>${daftar?'Buat akun jamaah':'Masuk ke akun'}</h2>
       <div class="f" style="grid-template-columns:1fr">
         <label>Nama${daftar?' lengkap':''}<input class="in" id="mNama" autocomplete="username" maxlength="60" placeholder="mis. Agung Swn" required></label>
+        ${daftar?`<div><div style="font-size:14px;font-weight:600;margin-bottom:6px">Jenis kelamin</div>
+          <div class="seg" style="margin:0" role="radiogroup" aria-label="Jenis kelamin"><button type="button" data-g="L" aria-pressed="false">Laki-laki</button><button type="button" data-g="P" aria-pressed="false">Perempuan</button></div></div>`:''}
+        ${daftar?`<label>Tanggal lahir<input class="in" id="mLahir" type="date" min="1920-01-01" max="${ymd(new Date())}" required></label>`:''}
         <label>PIN (4–6 angka)<input class="in" id="mPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="${daftar?'new-password':'current-password'}" required></label>
         ${daftar?'<label>Ulangi PIN<input class="in" id="mPin2" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password" required></label>':''}
       </div>
@@ -505,11 +523,14 @@ function renderAuth(){
       <button class="pbtn" id="mGo" style="width:100%">${daftar?'Daftar':'Masuk'}</button>
       <p class="note">${daftar?'Kalau ada nama yang sama, tambahkan keterangan, mis. "Budi RT 2". ':''}Ingat nama dan PIN Anda; PIN tidak bisa dilihat siapa pun, termasuk pengurus.</p>
     </form></div>`;
-  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{daftar=b.dataset.m==='1';draw()});
+  app.querySelectorAll('.seg button[data-m]').forEach(b=>b.onclick=()=>{daftar=b.dataset.m==='1';draw()});
+  let gender='';app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gender=b.dataset.g;app.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('#fm').onsubmit=async e=>{e.preventDefault();const er=$('#mErr');er.textContent='';
+    if(daftar&&!gender){er.textContent='Pilih jenis kelamin dulu';return}
+    if(daftar&&!$('#mLahir').value){er.textContent='Isi tanggal lahir dulu';return}
     if(daftar&&$('#mPin').value!==$('#mPin2').value){er.textContent='Ulangi PIN tidak sama';return}
     $('#mGo').disabled=true;
-    try{const j=await ib('masuk',{nama:$('#mNama').value,pin:$('#mPin').value,daftar});tok=j.token;namaku=j.nama;sinkron=false;store.set('tok',tok);store.set('nama',namaku);store.set('pernah',1);toast(daftar?'Pendaftaran berhasil':'Selamat datang, '+namaku);if(['','#','#masuk','#daftar'].includes(location.hash))location.hash='dasbor';else route()}
+    try{const j=await ib('masuk',{nama:$('#mNama').value,pin:$('#mPin').value,daftar,gender,tgl_lahir:daftar?$('#mLahir').value:undefined});tok=j.token;namaku=j.nama;store.set('gender',j.gender||'');store.set('lahir',j.tgl_lahir||'');wajibGender();sinkron=false;store.set('tok',tok);store.set('nama',namaku);store.set('pernah',1);toast(daftar?'Pendaftaran berhasil':'Selamat datang, '+namaku);if(['','#','#masuk','#daftar'].includes(location.hash))location.hash='dasbor';else route()}
     catch(x){er.textContent=x.message;const b=$('#mGo');if(b)b.disabled=false}};
   };
   draw();
@@ -583,6 +604,14 @@ document.addEventListener('fullscreenchange',fsKeluar);document.addEventListener
 
 
 
+document.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>{gPilih=b.dataset.wg;document.querySelectorAll('[data-wg]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#gX').onclick=()=>$('#gS').hidden=true;
+$('#gSave').onclick=async()=>{const er=$('#gErr');er.textContent='';
+  if(!gPilih){er.textContent='Pilih jenis kelamin';return}
+  if(!$('#gLahir').value){er.textContent='Isi tanggal lahir';return}
+  $('#gSave').disabled=true;
+  try{const j=await ib('set_profil',{gender:gPilih,tgl_lahir:$('#gLahir').value});store.set('gender',j.gender);store.set('lahir',j.tgl_lahir);$('#gS').hidden=true;toast('Tersimpan');route()}
+  catch(e){er.textContent=e.message}finally{$('#gSave').disabled=false}};
 // ---------- Tahajud ----------
 async function renderTahajud(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
@@ -633,8 +662,10 @@ async function renderSodaqoh(){const rid=routeSeq;
     <div class="qr" id="qrBox" hidden style="margin-top:${rek?16:0}px"><img id="qrImg" alt="QRIS untuk sodaqoh"></div>
     <p class="note" id="qrNote" hidden style="margin-top:12px">${rek?'Atau pindai QRIS di atas.':'Pindai dengan aplikasi bank atau e-wallet berlogo QRIS. Jumlah sodaqoh diisi sendiri, tidak ditentukan.'}<br>Di HP: tekan lama gambar untuk menyimpannya, lalu buka dari galeri di aplikasi pembayaran.</p>
     <div class="doa">
-      <div class="ar">اَلْحَمْدُ لِلّٰهِ، جَزَاكُمُ اللّٰهُ خَيْرًا</div>
-      <div class="lt">Alhamdulillah, Jazakumullohu Khoiro</div>
+      ${(()=>{const g=store.get('gender','');
+        const ar=g==='L'?'جَزَاكَ اللّٰهُ خَيْرًا':g==='P'?'جَزَاكِ اللّٰهُ خَيْرًا':'جَزَاكُمُ اللّٰهُ خَيْرًا';
+        const lt=g==='L'?'Jazakallohu Khoiro':g==='P'?'Jazakillahu Khoiro':'Jazakumullohu Khoiro';
+        return `<div class="ar">اَلْحَمْدُ لِلّٰهِ، ${ar}</div><div class="lt">Alhamdulillah, ${lt}</div>`})()}
       <p>Semoga Alloh paring rejeki yang banyak, halal, barokah.</p>
     </div>
   </div>`;

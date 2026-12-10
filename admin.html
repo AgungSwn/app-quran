@@ -73,6 +73,7 @@ details summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;di
 
   <div class="two">
    <div class="box"><h2>Pengguna</h2><div id="tPg"></div></div>
+   <div class="box"><h2>Gender & usia</h2><div id="gBar" style="margin-bottom:10px"></div><div id="tDm"></div></div>
    <div class="box"><h2>Baca Al-Qur'an (klik "Tandai akhir baca")</h2><div id="tBc"></div></div>
    <div class="box"><h2>PR Harian</h2><div id="tPr"></div></div>
    <div class="box"><h2>Tahajud</h2><div id="tTj"></div></div>
@@ -130,6 +131,12 @@ function tampil(j){
   rows('tPg',[['Total terdaftar',T+' orang'],['Pendaftar baru 7 hari',P.baru7],['Aktif hari ini',A.hari_ini+' ('+pct(A.hari_ini,T)+')'],['Aktif 7 hari',A.h7+' ('+pct(A.h7,T)+')'],['Aktif 30 hari',A.h30+' ('+pct(A.h30,T)+')']]);
   rows('tBc',[['Pernah menandai akhir baca',B.pernah+' orang ('+pct(B.pernah,T)+')'],['Menandai dalam 7 hari',B.h7+' orang'],['Jumlah klik 7 hari',B.klik7],['Jumlah klik seluruhnya',B.klik]]);
   rows('tPr',[['Pernah mengisi PR',R.pernah+' orang ('+pct(R.pernah,T)+')'],['Mengisi hari ini',R.hari_ini+' orang'],['Lengkap 13/13 hari ini',R.lengkap+' orang'],['Mengisi dalam 7 hari',R.h7+' orang'],['Rata-rata PR per orang per hari (7 hari)',R.rata7+' / 13']]);
+  const D=j.demografi||{},isiG=D.laki+D.perempuan;
+  $('gBar').innerHTML=isiG?`<div style="display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line)"><i style="width:${D.laki/T*100}%;background:#2f6fd6"></i><i style="width:${D.perempuan/T*100}%;background:var(--pri)"></i></div>
+    <div style="display:flex;gap:14px;font-size:13px;margin-top:6px;flex-wrap:wrap"><span><b style="color:#2f6fd6">■</b> Laki-laki ${D.laki}</span><span><b style="color:var(--pri)">■</b> Perempuan ${D.perempuan}</span><span style="color:var(--mut)">Belum diisi ${D.gender_kosong}</span></div>`:'';
+  rows('tDm',[['Laki-laki',D.laki+' orang ('+pct(D.laki,T)+')'],['Perempuan',D.perempuan+' orang ('+pct(D.perempuan,T)+')'],['Belum mengisi gender',D.gender_kosong+' orang'],
+    ['Rata-rata usia',D.rata_usia?D.rata_usia+' tahun':'—'],['Termuda / tertua',D.termuda!=null?D.termuda+' / '+D.tertua+' tahun':'—'],
+    ['Anak (di bawah 13)',D.u_anak],['Remaja (13–17)',D.u_remaja],['18–25 tahun',D.u_18_25],['26–40 tahun',D.u_26_40],['41–60 tahun',D.u_41_60],['Di atas 60 tahun',D.u_60],['Belum mengisi tanggal lahir',D.usia_kosong+' orang']]);
   const J=j.tahajud||{};
   rows('tTj',[['Sholat Tahajud hari ini',(J.sholat_hari_ini||0)+' orang'],["Do'a 1/3 malam hari ini",(J.doa_hari_ini||0)+' orang'],['Sholat Tahajud dalam 7 hari',(J.sholat7||0)+' orang ('+pct(J.sholat7||0,T)+')'],["Do'a 1/3 malam dalam 7 hari",(J.doa7||0)+' orang ('+pct(J.doa7||0,T)+')']]);
   rows('tSd',[['Pengguna yang menyalin rekening',S.orang+' orang ('+pct(S.orang,T)+')'],['Jumlah klik seluruhnya',S.klik],['Jumlah klik 7 hari',S.klik7]]);
