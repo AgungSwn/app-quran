@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'LPMQ Isep Misbah';src:local('LPMQ Isep Misbah'),url('LPMQ%20IsepMisbah.ttf') format('truetype'),url('LPMQIsepMisbah.ttf') format('truetype');font-display:swap}
-:root{color-scheme:light dark;--edge:light-dark(#efe7ec,#0c080a);--head:light-dark(#ffffff,#1d141a);--body:light-dark(#f9f4f7,#140e12);--bg:light-dark(#ffffff,#1b1318);--soft:light-dark(#fbf5f8,#21171d);--ink:light-dark(#1d2423,#e8eeec);--mut:light-dark(#6b7573,#9aa7a4);--line:light-dark(#efe4ea,#33252d);--pri:#d60080;--pri2:light-dark(#fce4f1,#3a1229);--gold:#b8874a}
+:root{color-scheme:light dark;--kt:light-dark(#fffdfe,#231a20);--kt2:light-dark(#fbf3f8,#2a1f27);--bk:light-dark(#e3a6c6,#b4708f);--bk2:light-dark(#f2d6e5,#4a3340);--tinta:light-dark(#1d1220,#f6eaf0);--lat2:light-dark(#c23a86,#f2a3cc);--tr2:light-dark(#5b4a55,#d6c4cd);--kep:light-dark(#f8d3e6,#4a2a3c);--kepTx:light-dark(#8a1d5e,#fbd9ea);--garis:light-dark(#efcadd,#4a3340);--edge:light-dark(#efe7ec,#0c080a);--head:light-dark(#ffffff,#1d141a);--body:light-dark(#f9f4f7,#140e12);--bg:light-dark(#ffffff,#1b1318);--soft:light-dark(#fbf5f8,#21171d);--ink:light-dark(#1d2423,#e8eeec);--mut:light-dark(#6b7573,#9aa7a4);--line:light-dark(#efe4ea,#33252d);--pri:#d60080;--pri2:light-dark(#fce4f1,#3a1229);--gold:#b8874a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -203,11 +203,22 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
 <main id="app"><div class="msg">Memuat…</div></main>
 
 <style>
-.shead{text-align:center;padding:20px 0 8px;border-bottom:1px solid var(--line)}
-.shead h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05}
-.shead p{margin:6px 0;color:var(--mut)}
-.bism{font-family:var(--af);font-size:32px;margin:18px 0 4px;color:var(--ink)}
-.ay{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:22px 0;border-bottom:1px solid var(--line);scroll-margin-top:130px}
+.kertas{position:relative;background:radial-gradient(120% 70% at 50% 0%,var(--kt),var(--kt2));border:2px solid var(--bk);border-radius:20px;padding:30px clamp(14px,3vw,34px) 22px;margin:14px 2px 0;box-shadow:0 12px 32px rgba(180,60,120,.10)}
+.kertas::before{content:"";position:absolute;inset:8px;border:1px solid var(--bk2);border-radius:14px;pointer-events:none}
+.sd{position:absolute;width:30px;height:30px;padding:2px;border-radius:50%;background:var(--kt);color:var(--bk);z-index:1}
+.sd svg{width:100%;height:100%;display:block}
+.sd.a{top:-15px;left:-15px}.sd.b{top:-15px;right:-15px}.sd.c{bottom:-15px;left:-15px}.sd.d{bottom:-15px;right:-15px}
+.shead{text-align:center;padding:0 0 4px}
+.kep{position:relative;margin:0 auto 6px;max-width:560px;padding:14px 26px;background:var(--kep);color:var(--kepTx);clip-path:polygon(20px 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,20px 100%,0 50%)}
+.kep::after{content:"";position:absolute;inset:5px 12px;border:1px solid var(--lat2);opacity:.45;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);pointer-events:none}
+.kep .an{direction:rtl;unicode-bidi:isolate;font-family:var(--af);font-size:clamp(28px,6vw,38px);line-height:1.5;color:var(--lat2)}
+.kep h1{margin:0;font-size:clamp(20px,4vw,26px);line-height:1.2;color:var(--kepTx)}
+.kep p{margin:4px 0 0;font-size:13px;color:var(--kepTx);opacity:.85}
+.bism{font-family:var(--af);font-size:clamp(26px,5vw,32px);margin:16px 0 4px;color:var(--tinta);display:flex;align-items:center;justify-content:center;gap:12px}
+.bism::before,.bism::after{content:"";flex:1;max-width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--bk))}
+.bism::after{transform:scaleX(-1)}
+.ay{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:22px 0;background:linear-gradient(90deg,transparent,var(--garis),transparent) bottom/100% 1px no-repeat;scroll-margin-top:130px}
+.ay:last-child{background-image:none}
 .ay.hl{background:linear-gradient(90deg,transparent,var(--pri2),transparent)}
 .menu{position:relative}
 .dots{width:44px;height:44px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--mut)}
@@ -215,11 +226,11 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
 .pop{position:absolute;top:44px;left:0;z-index:4;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
 .pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left}
 .pop button:hover{background:var(--soft)}
-.arab{font-family:var(--af);direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill}
-.mark{display:inline-block;width:1.3em;height:1.3em;margin:0 .15em;vertical-align:middle;-webkit-text-stroke:0}
-.mark text{font:500 36px Tahoma,'Segoe UI','Noto Sans Arabic',Arial,sans-serif;fill:#6b4320;-webkit-text-stroke:0}
-.lat{color:var(--pri);font-style:italic;margin:10px 0 4px}
-.tr{margin:0;color:var(--ink)}
+.arab{font-family:var(--af);direction:rtl;text-align:right;font-size:var(--fs,40px);line-height:2.3;color:var(--tinta);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill}
+.mark{color:var(--bk);display:inline-block;width:1.3em;height:1.3em;margin:0 .15em;vertical-align:middle;-webkit-text-stroke:0}
+.mark text{font:500 36px Tahoma,'Segoe UI','Noto Sans Arabic',Arial,sans-serif;fill:var(--lat2);-webkit-text-stroke:0}
+.lat{color:var(--lat2);font-style:italic;margin:10px 0 4px}
+.tr{margin:0;color:var(--tr2)}
 .tr sup{color:var(--mut)}
 .nact{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
 .bfok{padding:0 12px}
@@ -233,7 +244,7 @@ body.fokus header,body.fokus #fab{display:none!important}
 body.fokus main{padding-top:calc(max(10px,env(safe-area-inset-top)) + 52px)}
 body.fokus .shead .sbar,body.fokus .pager{display:none}
 .xfok{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:600;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:light-dark(#000,#fff);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:18px 4px;border-bottom:1px solid var(--line);scroll-margin-top:130px}
+.mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:var(--tinta);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:10px 0 4px;scroll-margin-top:130px}
 .ma{border-radius:10px;transition:background .3s;scroll-margin-top:140px}
 .ma.hl{background:var(--pri2)}
 .mk{border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit;line-height:1;vertical-align:middle;border-radius:50%}
@@ -296,7 +307,7 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
  <div id="tfB" style="overflow:auto;white-space:pre-line;line-height:1.7"></div>
  <div style="text-align:right;margin-top:14px"><button class="btn" id="tfC">Tutup</button></div>
 </div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fffaf2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#b5844a" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="#e7c48f" stroke-width="2" stroke-dasharray="3 4"/><circle cx="50" cy="50" r="36" fill="none" stroke="#b5844a" stroke-width="1.5"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" style="fill:var(--kt)"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" style="stroke:var(--kt)" stroke-width="2" stroke-dasharray="3 4"/><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol></svg>
 <div class="sheet" id="tgS" hidden><div>
  <h2>Target baca</h2>
  <p class="note" id="tgFrom" style="margin:0 0 6px"></p>
@@ -392,7 +403,8 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   const bism=no!=1&&no!=9?'<div class="bism">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>':'';
   const mk=n=>`<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(n)}</text></svg>`;
   const mus=set.mode==='mushaf';
-  app.innerHTML=`<div class="shead"><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p>
+  const sudut=['a','b','c','d'].map(c=>`<i class="sd ${c}" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="12.0,2.0 14.4,6.3 19.1,4.9 17.7,9.6 22.0,12.0 17.7,14.4 19.1,19.1 14.4,17.7 12.0,22.0 9.6,17.7 4.9,19.1 6.3,14.4 2.0,12.0 6.3,9.6 4.9,4.9 9.6,6.3" fill="currentColor"/><circle cx="12" cy="12" r="2.6" style="fill:var(--kt)"/></svg></i>`).join('');
+  app.innerHTML=`<div class="kertas">${sudut}<div class="shead"><div class="kep"><div class="an" lang="ar" dir="rtl">${esc(s.nama)}</div><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p></div>
   ${bism}</div>
   ${mus?`<div class="mushaf">${s.ayat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${esc(a.teksArab)} <button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button></span>`).join(' ')}</div>
   <p class="note" style="text-align:center">Ketuk nomor ayat untuk menandai akhir baca.</p>`:
@@ -401,6 +413,7 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
     <div><div class="arab">${esc(a.teksArab)} <svg class="mark" viewBox="0 0 100 100" role="img" aria-label="ayat ${a.nomorAyat}"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(a.nomorAyat)}</text></svg></div>
     <p class="lat">${esc(a.teksLatin)}</p>
     <p class="tr"><sup>${a.nomorAyat}</sup> ${esc(a.teksIndonesia)}</p></div></article>`).join('')}
+  </div>
   <div class="pager">${pv?`<a class="btn" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:'<span></span>'}${nx?`<a class="btn" href="#${nx.nomor}">${esc(nx.namaLatin)} ›</a>`:''}</div>`;
   applySet();
   document.querySelectorAll('#nav [data-mode]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mode===(mus?'mushaf':'ayat'));b.onclick=()=>{if(b.dataset.mode===set.mode)return;set.mode=b.dataset.mode;applySet();
