@@ -27,7 +27,7 @@ async function simpan(b) {
 
 async function statistik() {
   const t = hariIniWIB(), d7 = mundur(t, 6), d30 = mundur(t, 29), d14 = mundur(t, 13);
-  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem, [tj], [dm]] = await Promise.all([
+  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem, [tj], [dm], daftar] = await Promise.all([
     sql`SELECT count(*)::int AS total,
       count(*) FILTER (WHERE (dibuat AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS baru7 FROM jamaah`,
     sql`SELECT
@@ -75,8 +75,16 @@ async function statistik() {
         count(*) FILTER (WHERE usia BETWEEN 41 AND 60)::int AS u_41_60, count(*) FILTER (WHERE usia > 60)::int AS u_60,
         count(*) FILTER (WHERE usia IS NULL)::int AS usia_kosong,
         COALESCE(round(avg(usia), 1), 0)::float AS rata_usia, min(usia) AS termuda, max(usia) AS tertua FROM x`,
+    // daftar pengguna: tanpa PIN dan tanpa tanggal lahir lengkap (hanya usia)
+    sql`SELECT j.id, j.nama, j.gender,
+        CASE WHEN j.tgl_lahir IS NULL THEN NULL ELSE date_part('year', age(${t}::date, j.tgl_lahir))::int END AS usia,
+        to_char((j.dibuat AT TIME ZONE 'Asia/Jakarta')::date, 'YYYY-MM-DD') AS daftar,
+        to_char(max(h.tanggal), 'YYYY-MM-DD') AS terakhir,
+        count(h.tanggal) FILTER (WHERE h.tanggal >= ${d7})::int AS aktif7
+      FROM jamaah j LEFT JOIN harian h ON h.jamaah_id = j.id
+      GROUP BY j.id ORDER BY max(h.tanggal) DESC NULLS LAST, j.nama`,
   ]);
-  return { hari_ini: t, tahajud: tj, demografi: dm, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
+  return { hari_ini: t, tahajud: tj, demografi: dm, daftar, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
     utang: { ...ut, rata_semua: pg.total ? Math.round(ut.total_sisa / pg.total * 10) / 10 : 0 },
     pengaturan: Object.fromEntries(p.map(x => [x.kunci, x.nilai])), pr_item: prItem };
 }
