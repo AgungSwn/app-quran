@@ -203,8 +203,14 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
 <main id="app"><div class="msg">Memuat…</div></main>
 
 <style>
-.kertas{position:relative;background:radial-gradient(120% 70% at 50% 0%,var(--kt),var(--kt2));border:2px solid var(--bk);border-radius:20px;padding:30px clamp(14px,3vw,34px) 22px;margin:14px 2px 0;box-shadow:0 12px 32px rgba(180,60,120,.10)}
-.kertas::before{content:"";position:absolute;inset:8px;border:1px solid var(--bk2);border-radius:14px;pointer-events:none}
+.kertas{position:relative;background:var(--kt);border-radius:16px;padding:26px clamp(18px,3.4vw,38px) 22px;margin:10px 0 0}
+body.baca main{background:var(--kt2)}
+#bingkai{position:fixed;z-index:4;pointer-events:none;top:calc(var(--hdr,120px) + 6px);bottom:6px;left:max(6px,calc((100vw - 1040px)/2 + 6px));right:max(6px,calc((100vw - 1040px)/2 + 6px));border:2px solid var(--bk);border-radius:20px;box-shadow:0 0 0 6px var(--kt2),0 0 0 100vmax var(--edge)}
+@media(max-width:1060px){#bingkai{box-shadow:0 0 0 100vmax var(--kt2)}}
+#bingkai::before{content:"";position:absolute;inset:6px;border:1px solid var(--bk2);border-radius:14px;box-shadow:0 0 0 6px var(--kt)}
+body.fokus #bingkai{top:calc(env(safe-area-inset-top) + 6px)}
+#bingkai .sd.a{top:-13px;left:-13px}#bingkai .sd.b{top:-13px;right:-13px}#bingkai .sd.c{bottom:-13px;left:-13px}#bingkai .sd.d{bottom:-13px;right:-13px}
+#bingkai .sd{width:26px;height:26px}
 .sd{position:absolute;width:30px;height:30px;padding:2px;border-radius:50%;background:var(--kt);color:var(--bk);z-index:1}
 .sd svg{width:100%;height:100%;display:block}
 .sd.a{top:-15px;left:-15px}.sd.b{top:-15px;right:-15px}.sd.c{bottom:-15px;left:-15px}.sd.d{bottom:-15px;right:-15px}
@@ -336,6 +342,7 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
  <p class="err" id="gErr"></p>
  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="gX" hidden>Batal</button><button class="pbtn" id="gSave">Simpan</button></div>
 </div></div>
+<div id="bingkai" hidden aria-hidden="true"><i class="sd a"><svg viewBox="0 0 24 24"><polygon points="12.0,2.0 14.4,6.3 19.1,4.9 17.7,9.6 22.0,12.0 17.7,14.4 19.1,19.1 14.4,17.7 12.0,22.0 9.6,17.7 4.9,19.1 6.3,14.4 2.0,12.0 6.3,9.6 4.9,4.9 9.6,6.3" fill="currentColor"/><circle cx="12" cy="12" r="2.6" style="fill:var(--kt)"/></svg></i><i class="sd b"><svg viewBox="0 0 24 24"><polygon points="12.0,2.0 14.4,6.3 19.1,4.9 17.7,9.6 22.0,12.0 17.7,14.4 19.1,19.1 14.4,17.7 12.0,22.0 9.6,17.7 4.9,19.1 6.3,14.4 2.0,12.0 6.3,9.6 4.9,4.9 9.6,6.3" fill="currentColor"/><circle cx="12" cy="12" r="2.6" style="fill:var(--kt)"/></svg></i><i class="sd c"><svg viewBox="0 0 24 24"><polygon points="12.0,2.0 14.4,6.3 19.1,4.9 17.7,9.6 22.0,12.0 17.7,14.4 19.1,19.1 14.4,17.7 12.0,22.0 9.6,17.7 4.9,19.1 6.3,14.4 2.0,12.0 6.3,9.6 4.9,4.9 9.6,6.3" fill="currentColor"/><circle cx="12" cy="12" r="2.6" style="fill:var(--kt)"/></svg></i><i class="sd d"><svg viewBox="0 0 24 24"><polygon points="12.0,2.0 14.4,6.3 19.1,4.9 17.7,9.6 22.0,12.0 17.7,14.4 19.1,19.1 14.4,17.7 12.0,22.0 9.6,17.7 4.9,19.1 6.3,14.4 2.0,12.0 6.3,9.6 4.9,4.9 9.6,6.3" fill="currentColor"/><circle cx="12" cy="12" r="2.6" style="fill:var(--kt)"/></svg></i></div>
 <audio id="aud"></audio>
 
 <script>
@@ -403,8 +410,7 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   const bism=no!=1&&no!=9?'<div class="bism">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>':'';
   const mk=n=>`<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(n)}</text></svg>`;
   const mus=set.mode==='mushaf';
-  const sudut=['a','b','c','d'].map(c=>`<i class="sd ${c}" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="12.0,2.0 14.4,6.3 19.1,4.9 17.7,9.6 22.0,12.0 17.7,14.4 19.1,19.1 14.4,17.7 12.0,22.0 9.6,17.7 4.9,19.1 6.3,14.4 2.0,12.0 6.3,9.6 4.9,4.9 9.6,6.3" fill="currentColor"/><circle cx="12" cy="12" r="2.6" style="fill:var(--kt)"/></svg></i>`).join('');
-  app.innerHTML=`<div class="kertas">${sudut}<div class="shead"><div class="kep"><div class="an" lang="ar" dir="rtl">${esc(s.nama)}</div><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p></div>
+  app.innerHTML=`<div class="kertas"><div class="shead"><div class="kep"><div class="an" lang="ar" dir="rtl">${esc(s.nama)}</div><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p></div>
   ${bism}</div>
   ${mus?`<div class="mushaf">${s.ayat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${esc(a.teksArab)} <button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button></span>`).join(' ')}</div>
   <p class="note" style="text-align:center">Ketuk nomor ayat untuk menandai akhir baca.</p>`:
@@ -560,6 +566,9 @@ const renderMasuk=()=>renderAuth();
 
 
 
+// ================= Bingkai mushaf yang menempel =================
+{const hd=document.querySelector('header'),upd=()=>document.documentElement.style.setProperty('--hdr',hd.offsetHeight+'px');
+ upd();new ResizeObserver(upd).observe(hd);}
 // ================= Target baca =================
 function posLabel(i){const p=posDari(i);return p?`QS ${namaSurat(p[0])}: ${p[1]}`:''}
 function bukaTarget(l){
@@ -1024,6 +1033,7 @@ async function route(){
   // halaman pertama = Dashboard; daftar surah di #quran, surah/ayat di #56 atau #56-92
   const tab=hs===''||hs==='masuk'||hs==='daftar'?'dasbor':['dasbor','utang','sukses','pr','tahajud','sodaqoh'].includes(hs)?hs:'quran';
   if(!m&&document.body.classList.contains('fokus'))fokus(false);
+  const diSurah=!!(m&&+m[1]>=1&&+m[1]<=114&&tok);$('#bingkai').hidden=!diSurah;document.body.classList.toggle('baca',diSurah);
   const masuk=!!tok;$('#tabs').hidden=!masuk;$('#uBox').hidden=!masuk;$('#uNama').textContent=namaku;
   if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Kegiatan Rutin Jama'ah";scrollTo(0,0);return renderAuth()}
   syncTanda();
