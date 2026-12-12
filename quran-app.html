@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="icon" type="image/png" href="/favicon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Evaluasi Harian — Kegiatan Rutin Jama'ah</title>
@@ -55,7 +53,8 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
   <select id="sSurah" aria-label="Pilih surah"></select>
   <select id="sAyat" aria-label="Pilih ayat"></select>
   <button class="lnk" id="bNext"><span id="tNext"></span><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-  <button type="button" class="bfok" id="bFok" title="Layar penuh"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Layar penuh</span></button>
+  <div class="nact"><div class="seg nseg" role="group" aria-label="Tampilan baca"><button type="button" data-mode="ayat" aria-pressed="true">Per ayat</button><button type="button" data-mode="mushaf" aria-pressed="false">Mushaf</button></div>
+  <button type="button" class="bfok" id="bFok" title="Layar penuh" aria-label="Layar penuh"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
  </div>
 </header>
 
@@ -222,7 +221,10 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
 .lat{color:var(--pri);font-style:italic;margin:10px 0 4px}
 .tr{margin:0;color:var(--ink)}
 .tr sup{color:var(--mut)}
-.mseg{max-width:320px;margin:14px auto 0}
+.nact{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+.bfok{padding:0 12px}
+.nseg{flex:none;display:inline-grid;grid-template-columns:auto auto;gap:2px;padding:3px;margin:0;border-radius:12px}
+.nseg button{min-height:38px;padding:0 12px;font-size:14px;white-space:nowrap}
 .sbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:14px}
 .sbar .mseg{margin:0;flex:1 1 220px}
 .bfok{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-weight:600;font-size:14px}
@@ -391,7 +393,7 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   const mk=n=>`<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(n)}</text></svg>`;
   const mus=set.mode==='mushaf';
   app.innerHTML=`<div class="shead"><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p>
-  <div class="sbar"><div class="seg mseg" role="group" aria-label="Tampilan baca"><button type="button" data-mode="ayat" aria-pressed="${!mus}">Per ayat</button><button type="button" data-mode="mushaf" aria-pressed="${mus}">Mushaf</button></div></div>${bism}</div>
+  ${bism}</div>
   ${mus?`<div class="mushaf">${s.ayat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${esc(a.teksArab)} <button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button></span>`).join(' ')}</div>
   <p class="note" style="text-align:center">Ketuk nomor ayat untuk menandai akhir baca.</p>`:
   s.ayat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
@@ -401,10 +403,10 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
     <p class="tr"><sup>${a.nomorAyat}</sup> ${esc(a.teksIndonesia)}</p></div></article>`).join('')}
   <div class="pager">${pv?`<a class="btn" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:'<span></span>'}${nx?`<a class="btn" href="#${nx.nomor}">${esc(nx.namaLatin)} ›</a>`:''}</div>`;
   applySet();
-  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{set.mode=b.dataset.mode;applySet();
+  document.querySelectorAll('#nav [data-mode]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mode===(mus?'mushaf':'ayat'));b.onclick=()=>{if(b.dataset.mode===set.mode)return;set.mode=b.dataset.mode;applySet();
     // pertahankan posisi: ayat pertama yang terlihat
     let vis=0;for(const a of s.ayat){const el=$('#a'+a.nomorAyat);if(el&&el.getBoundingClientRect().bottom>150){vis=a.nomorAyat;break}}
-    renderSurah(no,scrollY>200?vis:0,true)});
+    renderSurah(no,scrollY>200?vis:0,true)}});
   tgAmati();
   if(ayat){const el=$('#a'+ayat);if(el){el.scrollIntoView();if(!tenang)el.classList.add('hl');$('#sAyat').value=ayat;setTimeout(()=>el.classList.remove('hl'),2500)}}
   else scrollTo(0,0);
