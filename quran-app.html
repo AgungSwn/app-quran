@@ -274,6 +274,16 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
 .sheet h2{margin:0 0 12px;font-size:20px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
 .row input[type=range]{width:160px;accent-color:var(--pri)}
+.fsz{padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.fszh{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+#fsV{min-width:64px;text-align:center;font-weight:700;font-size:18px;color:var(--pri);background:var(--pri2);border-radius:999px;padding:4px 12px}
+#fsV small{font-size:12px;font-weight:600;opacity:.75;margin-left:2px}
+.fszc{display:flex;align-items:center;gap:10px}
+.fszc input{flex:1;min-width:0;accent-color:var(--pri);height:28px}
+.fsb{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--pri);background:var(--bg);color:var(--pri);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fsb:active{background:var(--pri);color:#fff}
+.fsb:disabled{opacity:.35;cursor:default}
+.fszl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:2px 58px 0}
 .row input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
 .tbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 4px;border-bottom:1px solid var(--line)}
 .tbs button{display:grid;gap:2px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;color:var(--ink)}
@@ -289,7 +299,11 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
 <button class="fab" id="fab" hidden></button>
 <div class="sheet" id="sheet" hidden><div>
  <h2>Pengaturan baca</h2>
- <label class="row">Ukuran huruf Arab <input type="range" id="fs" min="18" max="64" step="2"> <output id="fsV" style="min-width:3.5em;text-align:right;font-size:14px;color:var(--mut)"></output></label>
+ <div class="fsz"><div class="fszh"><span>Ukuran huruf Arab</span><output id="fsV"></output></div>
+  <div class="fszc"><button type="button" class="fsb" id="fsMin" aria-label="Perkecil huruf"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <input type="range" id="fs" min="18" max="64" step="2" aria-label="Ukuran huruf Arab">
+  <button type="button" class="fsb" id="fsPlus" aria-label="Perbesar huruf"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div class="fszl"><span>18 · kecil</span><span>besar · 64</span></div></div>
  <div style="padding-top:10px">Jenis huruf Arab</div>
  <div class="fts" id="fts">
   <button data-f="amiri"><b style="font-family:'Amiri Quran',Amiri,serif">بِسْمِ اللّٰهِ</b><small>Amiri</small></button>
@@ -468,12 +482,15 @@ $('#bPrev').onclick=()=>cur.suratSebelumnya&&(location.hash=cur.suratSebelumnya.
 $('#bNext').onclick=()=>cur.suratSelanjutnya&&(location.hash=cur.suratSelanjutnya.nomor);
 
 const sh=$('#sheet');
-$('#bSet').onclick=()=>{$('#fs').value=set.fs;$('#fsV').textContent=set.fs+' px';$('#cLat').checked=set.lat;$('#cTr').checked=set.tr;$('#sTheme').value=set.theme;sh.hidden=false};
+$('#bSet').onclick=()=>{fsTampil();$('#cLat').checked=set.lat;$('#cTr').checked=set.tr;$('#sTheme').value=set.theme;sh.hidden=false};
 $('#tfC').onclick=()=>$('#tf').hidden=true;$('#tf').onclick=e=>{if(e.target.id==='tf')$('#tf').hidden=true};
 $('#bClose').onclick=()=>sh.hidden=true;sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
 $('#fts').onclick=e=>{const b=e.target.closest('button');if(b){set.f=b.dataset.f;applySet()}};
 $('#tbs').onclick=e=>{const b=e.target.closest('button');if(b){set.w=+b.dataset.w;applySet()}};
-$('#fs').oninput=e=>{set.fs=+e.target.value;$('#fsV').textContent=set.fs+' px';applySet()};
+function fsTampil(){$('#fs').value=set.fs;$('#fsV').innerHTML=set.fs+'<small>px</small>';$('#fsMin').disabled=set.fs<=18;$('#fsPlus').disabled=set.fs>=64}
+function fsUbah(v){set.fs=Math.max(18,Math.min(64,v));fsTampil();applySet()}
+$('#fs').oninput=e=>fsUbah(+e.target.value);
+$('#fsMin').onclick=()=>fsUbah(set.fs-2);$('#fsPlus').onclick=()=>fsUbah(set.fs+2);
 $('#cLat').onchange=e=>{set.lat=e.target.checked;applySet()};
 $('#cTr').onchange=e=>{set.tr=e.target.checked;applySet()};
 $('#sTheme').onchange=e=>{set.theme=e.target.value;applySet()};
