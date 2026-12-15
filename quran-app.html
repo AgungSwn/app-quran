@@ -712,7 +712,7 @@ const WIRID=[
   {k:'waqiah',nama:"Al-Waqi'ah",ar:'الواقعة',ket:"Surah ke-56 · 96 ayat · malam Jum'at",no:56,h:'#56',mj:1},
   {k:'baqarah',nama:'2 ayat terakhir Al-Baqarah',ar:'اٰمَنَ الرَّسُوْلُ',ket:'Al-Baqarah ayat 285–286',no:2,h:'#2-285'},
   {k:'kursi',nama:'Ayat Kursi',ar:'اٰيَةُ الْكُرْسِيِّ',ket:'Al-Baqarah ayat 255',no:2,h:'#2-255'},
-  {k:'kahfi',nama:'Al-Kahfi',ar:'الكهف',ket:"Surah ke-18 · 110 ayat · khusus hari Jum'at",no:18,h:'#18',jumat:1},
+  {k:'kahfi',nama:'Al-Kahfi',ar:'الكهف',ket:"Surah ke-18 · 110 ayat · malam/hari Jum'at",no:18,h:'#18',mj:1},
   {k:'ikhlas',nama:'Al-Ikhlas',ar:'الإخلاص',ket:'Surah ke-112 · 4 ayat',no:112,h:'#112'},
   {k:'falaq',nama:'Al-Falaq',ar:'الفلق',ket:'Surah ke-113 · 5 ayat',no:113,h:'#113'},
   {k:'nas',nama:'An-Nas',ar:'الناس',ket:'Surah ke-114 · 6 ayat',no:114,h:'#114'}];
@@ -726,12 +726,12 @@ function terbenam(d){const r=Math.PI/180,sin=x=>Math.sin(x*r),cos=x=>Math.cos(x*
   return new Date((Jt+w/360-2440587.5)*864e5)}
 // Malam Jum'at: Kamis setelah matahari terbenam sampai Jum'at sebelum matahari terbenam
 const malamJumat=(now=new Date())=>{const h=now.getDay();return h===4&&now>=terbenam(now)||h===5&&now<terbenam(now)};
-// Al-Waqi'ah dicatat pada tanggal Jum'at-nya (Kamis malam ikut hari Jum'at)
+// Al-Waqi'ah & Al-Kahfi dicatat pada tanggal Jum'at-nya (Kamis malam ikut hari Jum'at)
 const tgMJ=t=>t.getDay()===4?addD(t,1):t;
 // daftar bacaan untuk rekap per tanggal: Al-Kahfi & Al-Waqi'ah masuk hari Jum'at
-const wirHari=t=>WIRID.filter(w=>!(w.jumat||w.mj)||t.getDay()===5);
-// daftar yang tampil sekarang: Al-Waqi'ah hanya saat malam Jum'at
-const wirKini=(now=new Date())=>WIRID.filter(w=>w.mj?malamJumat(now):!w.jumat||now.getDay()===5);
+const wirHari=t=>WIRID.filter(w=>!w.mj||t.getDay()===5);
+// daftar yang tampil sekarang: Al-Waqi'ah & Al-Kahfi hanya saat malam/hari Jum'at
+const wirKini=(now=new Date())=>WIRID.filter(w=>!w.mj||malamJumat(now));
 function wFabUpdate(m){const f=$('#wFab'),wb=store.get('wbaca',null);
   const w=wb&&WIRID.find(x=>x.k===wb.k);
   if(!w||!tok||!m||+m[1]!==w.no){if(wb&&location.hash!=='#bacaan'&&!(m&&w&&+m[1]===w.no))store.set('wbaca',null);f.hidden=true;return}
@@ -745,18 +745,17 @@ async function renderBacaan(){const rid=routeSeq;
   const mjT=ymd(tgMJ(t)),wqTampil=isToday?malamJumat():t.getDay()===5,malamJ=isToday&&t.getDay()===4&&wqTampil;
   const d=await ib('wirid_get',{dari:ymd(addD(t,-27)),sampai:mjT>tg?mjT:tg});if(rid!==routeSeq)return;
   const H=d.hari,jum=t.getDay()===5,tgW=w=>w.mj?mjT:tg,sudah=w=>(H[tgW(w)]||[]).includes(w.k);
-  const tampil=WIRID.filter(w=>!w.mj||wqTampil),list=tampil.filter(w=>!w.jumat||jum),n=list.filter(sudah).length;
-  const keJum=(5-t.getDay()+7)%7;
+  const tampil=WIRID.filter(w=>!w.mj||wqTampil),list=tampil,n=list.filter(sudah).length;
   const seri=Array.from({length:7},(_,i)=>{const y=addD(t,i-6),s=new Set(H[ymd(y)]||[]),L=wirHari(y);return {t:y,n:L.filter(w=>s.has(w.k)).length,tot:L.length}});
   const jumL=[];for(let y=addD(t,-((t.getDay()-5+7)%7));jumL.length<4;y=addD(y,-7))jumL.unshift(y);
   app.innerHTML=`<div class="ph"><div><h1>Bacaan Harian</h1><p>Surat-surat pilihan yang dibaca setiap hari. Ketuk nama surat untuk langsung membacanya.</p></div></div>
   <div class="dnav"><button class="gbtn" id="wPrev">‹ Kemarin</button><b>${isToday?'Hari ini, ':''}${fmt(t)}</b><button class="gbtn" id="wNext"${isToday?' disabled':''}>Besok ›</button></div>
   <div class="box" style="background:var(--soft);border:0"><div style="display:flex;align-items:baseline;gap:8px"><span class="big" id="wN">${n}</span><span style="color:var(--mut)">dari ${list.length} bacaan${jum?" · hari Jum'at":malamJ?" · malam Jum'at":''}</span></div>
     <div class="bar"><i id="wBar" style="width:${Math.round(n/list.length*100)}%"></i></div></div>
-  <div class="dl">${tampil.map((w,i)=>{const aktif=!w.jumat||jum,ok=sudah(w);
-    return `<div class="wl${ok?' ok':''}${w.jumat&&jum||w.mj?' jum':''}" data-k="${w.k}" data-i="${i}">
-      <a href="${w.h}" data-k="${w.k}"><span class="wn">${ok?'✓':i+1}</span><span class="wt"><b>${esc(w.nama)}</b><span class="war" lang="ar" dir="rtl">${w.ar}</span><small>${w.jumat&&!jum?`Khusus hari Jum'at · ${keJum===1?'besok':keJum+' hari lagi'}`:w.ket}</small></span><span class="wgo">Baca ›</span></a>
-      ${aktif?`<input type="checkbox" data-k="${w.k}"${ok?' checked':''} aria-label="Sudah membaca ${esc(w.nama)}">`:'<span class="wjm" title="Khusus Jum\'at">—</span>'}</div>`}).join('')}</div>
+  <div class="dl">${tampil.map((w,i)=>{const ok=sudah(w);
+    return `<div class="wl${ok?' ok':''}${w.mj?' jum':''}" data-k="${w.k}" data-i="${i}">
+      <a href="${w.h}" data-k="${w.k}"><span class="wn">${ok?'✓':i+1}</span><span class="wt"><b>${esc(w.nama)}</b><span class="war" lang="ar" dir="rtl">${w.ar}</span><small>${w.ket}</small></span><span class="wgo">Baca ›</span></a>
+      <input type="checkbox" data-k="${w.k}"${ok?' checked':''} aria-label="Sudah membaca ${esc(w.nama)}"></div>`}).join('')}</div>
   <h2 class="ds">7 hari terakhir</h2>
   <div class="box">
     <div class="wk2">${seri.map((y,i)=>`<div class="d"><span class="dot${y.n===y.tot?' d2':y.n?' s':''}">${y.n}</span><span class="${i===6?'sel':''}">${i===6&&isToday?'Ini':HARI[y.t.getDay()].slice(0,3)}</span></div>`).join('')}</div>
@@ -920,10 +919,10 @@ function nasehatHariIni(){
 async function renderDasbor(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
   const d=await ib('dashboard');if(rid!==routeSeq)return;
-  // Kamis malam: Al-Waqi'ah dicatat di tanggal Jum'at besok, ambil status centangnya
+  // Kamis malam: Al-Waqi'ah & Al-Kahfi dicatat di tanggal Jum'at besok, ambil status centangnya
   if(new Date().getDay()===4&&malamJumat()){const J=ymd(addD(pd(d.hari_ini),1));
     const w=await ib('wirid_get',{dari:J,sampai:J}).catch(()=>null);if(rid!==routeSeq)return;
-    if((w?.hari?.[J]||[]).includes('waqiah'))d.wirid=[...(d.wirid||[]),'waqiah']}
+    d.wirid=[...(d.wirid||[]),...(w?.hari?.[J]||[]).filter(k=>WIRID.some(z=>z.mj&&z.k===k))]}
   const hari=pd(d.hari_ini),mulai=pd(d.pengaturan.ramadhan_mulai),keR=Math.round((mulai-hari)/864e5),hariKe=-keR+1;
   const diRamadhan=hariKe>=1&&hariKe<=30;
   const U=d.utang,sisa=U.total-U.sudah,S=d.sukses,B=d.baca,L=d.baca_log||{},td=d.tanda;
@@ -960,7 +959,7 @@ async function renderDasbor(){const rid=routeSeq;
   <div class="dl">
     ${baris(bacaHref,'quran',"Baca Al-Qur'an",bacaKet,L.hari_ini||0,'ayat',L.hari_ini>0,null)}
     ${(()=>{const t0=new Date(),L=wirKini(t0),s=new Set(d.wirid||[]),k=L.filter(w=>s.has(w.k)).length,bl=L.filter(w=>!s.has(w.k));
-      const ket=k===L.length?'Semua sudah dibaca, alhamdulillah':t0.getDay()===5&&!s.has('kahfi')?"Hari Jum'at · jangan lupa Al-Kahfi":'Belum: '+bl.slice(0,3).map(w=>w.nama.replace('2 ayat terakhir ','')).join(', ')+(bl.length>3?' …':'');
+      const ket=k===L.length?'Semua sudah dibaca, alhamdulillah':malamJumat(t0)&&!s.has('kahfi')?"Malam/hari Jum'at · jangan lupa Al-Kahfi":'Belum: '+bl.slice(0,3).map(w=>w.nama.replace('2 ayat terakhir ','')).join(', ')+(bl.length>3?' …':'');
       return baris('#bacaan','wirid','Bacaan Harian',ket,k,'/'+L.length,k===L.length,Math.round(k/L.length*100))})()}
     ${baris('#pr','pr','PR Harian',prKet,pr,'/13',pr===13,Math.round(pr/13*100))}
     ${(()=>{const T=d.tahajud||{},n=(T.sholat?1:0)+(T.doa?1:0);
