@@ -44,7 +44,7 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
   </div>
  </div>
  <nav class="tabs" id="tabs" aria-label="Menu utama">
-  <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#quran" data-t="quran">Al-Qur'an</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#pr" data-t="pr">PR Harian</a><a href="#tahajud" data-t="tahajud">Tahajud</a><a href="#sodaqoh" data-t="sodaqoh">Sodaqoh</a>
+  <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#quran" data-t="quran">Al-Qur'an</a><a href="#bacaan" data-t="bacaan">Bacaan Harian</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#pr" data-t="pr">PR Harian</a><a href="#tahajud" data-t="tahajud">Tahajud</a><a href="#sodaqoh" data-t="sodaqoh">Sodaqoh</a>
  </nav>
  <div class="nav" id="nav" hidden>
   <a class="lnk" href="#quran"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Daftar Surah</a>
@@ -135,6 +135,22 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
 .tj b{display:block;font-size:17px}.tj small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 .tj input{margin-left:auto;flex:none;width:30px;height:30px;accent-color:var(--pri)}
 .tj.ok .di{background:light-dark(#e3f5ea,#173a26);color:#0b8a4a}
+.wl{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px 10px 12px;border-bottom:1px solid var(--line)}
+.wl:last-child{border-bottom:0}
+.wl a{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;padding:4px 0}
+.wl .wn{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;background:var(--pri2);color:var(--pri)}
+.wl .wt{flex:1;min-width:0}.wl b{display:block;font-size:17px}.wl small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.wl .war{display:block;font:22px/1.5 var(--af);color:var(--ink);margin-top:-2px}
+.wl .wgo{flex:none;font-size:13px;font-weight:700;color:var(--pri);border:1px solid var(--pri);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.wl input{flex:none;width:30px;height:30px;accent-color:var(--pri)}
+.wl.ok .wn{background:light-dark(#e3f5ea,#173a26);color:#0b8a4a}
+.wl.ok b{color:var(--mut)}
+.wl .wjm{flex:none;width:30px;text-align:center;font-size:18px;color:var(--mut)}
+.wl.jum{background:light-dark(#fff7e6,#2e2614)}
+.wl.jum .wn{background:light-dark(#ffe7b3,#4a3a14);color:light-dark(#8a5a00,#ffd77a)}
+.jmt{display:flex;gap:8px;flex-wrap:wrap}.jmt span{flex:1;min-width:64px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 4px;font-size:12px;color:var(--mut)}
+.jmt span b{display:block;font-size:20px}.jmt span.y{border-color:#0b8a4a;color:#0b8a4a;background:light-dark(#e3f5ea,#173a26)}
+#wFab{background:#0b8a4a;box-shadow:0 8px 24px rgba(11,138,74,.35)}
 .wk2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--mut)}
 .wk2 .d{display:grid;gap:4px;justify-items:center}
 .wk2 .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid var(--line);color:var(--mut)}
@@ -296,7 +312,7 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
 .tbs small,.fts small{font-size:13px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:10;font-size:14px}
 </style>
-<button class="fab" id="fab" hidden></button>
+<button class="fab" id="fab" hidden></button><button class="fab" id="wFab" hidden></button>
 <div class="sheet" id="sheet" hidden><div>
  <h2>Pengaturan baca</h2>
  <div class="fsz"><div class="fszh"><span>Ukuran huruf Arab</span><output id="fsV"></output></div>
@@ -394,6 +410,7 @@ async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.stat
 let fabOff=false;
 function fabUpdate(){
   const l=store.get('last',null),f=$('#fab');
+  if(!$('#wFab').hidden){f.hidden=true;return}
   // hanya di tab Al-Qur'an (daftar surah & halaman surah) dan saat sudah masuk
   const diQuran=/^#(quran|\d.*)$/.test(location.hash);
   if(!l||fabOff||store.get('tgt',null)||!diQuran||!tok){f.hidden=true;return}
@@ -689,6 +706,59 @@ async function renderTahajud(){const rid=routeSeq;
     try{await ib('tahajud_set',{tanggal:tg,...v});toast('Tersimpan');renderTahajud()}catch(e){c.checked=!c.checked;c.closest('.tj').classList.toggle('ok',c.checked);toast(e.message)}});
 }
 
+// ---------- Bacaan surat harian ----------
+const WIRID=[
+  {k:'mulk',nama:'Al-Mulk',ar:'الملك',ket:'Surah ke-67 · 30 ayat',no:67,h:'#67'},
+  {k:'waqiah',nama:"Al-Waqi'ah",ar:'الواقعة',ket:'Surah ke-56 · 96 ayat',no:56,h:'#56'},
+  {k:'baqarah',nama:'2 ayat terakhir Al-Baqarah',ar:'اٰمَنَ الرَّسُوْلُ',ket:'Al-Baqarah ayat 285–286',no:2,h:'#2-285'},
+  {k:'kursi',nama:'Ayat Kursi',ar:'اٰيَةُ الْكُرْسِيِّ',ket:'Al-Baqarah ayat 255',no:2,h:'#2-255'},
+  {k:'kahfi',nama:'Al-Kahfi',ar:'الكهف',ket:"Surah ke-18 · 110 ayat · khusus hari Jum'at",no:18,h:'#18',jumat:1},
+  {k:'ikhlas',nama:'Al-Ikhlas',ar:'الإخلاص',ket:'Surah ke-112 · 4 ayat',no:112,h:'#112'},
+  {k:'falaq',nama:'Al-Falaq',ar:'الفلق',ket:'Surah ke-113 · 5 ayat',no:113,h:'#113'},
+  {k:'nas',nama:'An-Nas',ar:'الناس',ket:'Surah ke-114 · 6 ayat',no:114,h:'#114'}];
+const wirHari=t=>WIRID.filter(w=>!w.jumat||t.getDay()===5);
+function wFabUpdate(m){const f=$('#wFab'),wb=store.get('wbaca',null);
+  const w=wb&&WIRID.find(x=>x.k===wb.k);
+  if(!w||!tok||!m||+m[1]!==w.no){if(wb&&location.hash!=='#bacaan'&&!(m&&w&&+m[1]===w.no))store.set('wbaca',null);f.hidden=true;return}
+  f.textContent='✓ Selesai baca '+w.nama;f.hidden=false;
+  f.onclick=async()=>{f.disabled=true;
+    try{await ib('wirid_set',{tanggal:wb.tg,item:w.k,sudah:true});store.set('wbaca',null);toast('Alhamdulillah, '+w.nama+' tercatat');location.hash='#bacaan'}
+    catch(e){toast(e.message)}finally{f.disabled=false}}}
+async function renderBacaan(){const rid=routeSeq;
+  app.innerHTML='<div class="msg">Memuat…</div>';
+  const tg=store.get('wrtg','')||ymd(new Date()),t=pd(tg),isToday=tg===ymd(new Date());
+  const d=await ib('wirid_get',{dari:ymd(addD(t,-27)),sampai:tg});if(rid!==routeSeq)return;
+  const H=d.hari,x=new Set(H[tg]||[]),jum=t.getDay()===5,list=wirHari(t),n=list.filter(w=>x.has(w.k)).length;
+  const keJum=(5-t.getDay()+7)%7;
+  const seri=Array.from({length:7},(_,i)=>{const y=addD(t,i-6),s=new Set(H[ymd(y)]||[]),L=wirHari(y);return {t:y,n:L.filter(w=>s.has(w.k)).length,tot:L.length}});
+  const jumL=[];for(let y=addD(t,-((t.getDay()-5+7)%7));jumL.length<4;y=addD(y,-7))jumL.unshift(y);
+  app.innerHTML=`<div class="ph"><div><h1>Bacaan Harian</h1><p>Surat-surat pilihan yang dibaca setiap hari. Ketuk nama surat untuk langsung membacanya.</p></div></div>
+  <div class="dnav"><button class="gbtn" id="wPrev">‹ Kemarin</button><b>${isToday?'Hari ini, ':''}${fmt(t)}</b><button class="gbtn" id="wNext"${isToday?' disabled':''}>Besok ›</button></div>
+  <div class="box" style="background:var(--soft);border:0"><div style="display:flex;align-items:baseline;gap:8px"><span class="big" id="wN">${n}</span><span style="color:var(--mut)">dari ${list.length} bacaan${jum?" · hari Jum'at":''}</span></div>
+    <div class="bar"><i id="wBar" style="width:${Math.round(n/list.length*100)}%"></i></div></div>
+  <div class="dl">${WIRID.map((w,i)=>{const aktif=!w.jumat||jum,ok=x.has(w.k);
+    return `<div class="wl${ok?' ok':''}${w.jumat&&jum?' jum':''}" data-k="${w.k}">
+      <a href="${w.h}" data-k="${w.k}"><span class="wn">${ok?'✓':i+1}</span><span class="wt"><b>${esc(w.nama)}</b><span class="war" lang="ar" dir="rtl">${w.ar}</span><small>${w.jumat&&!jum?`Khusus hari Jum'at · ${keJum===1?'besok':keJum+' hari lagi'}`:w.ket}</small></span><span class="wgo">Baca ›</span></a>
+      ${aktif?`<input type="checkbox" data-k="${w.k}"${ok?' checked':''} aria-label="Sudah membaca ${esc(w.nama)}">`:'<span class="wjm" title="Khusus Jum\'at">—</span>'}</div>`}).join('')}</div>
+  <h2 class="ds">7 hari terakhir</h2>
+  <div class="box">
+    <div class="wk2">${seri.map((y,i)=>`<div class="d"><span class="dot${y.n===y.tot?' d2':y.n?' s':''}">${y.n}</span><span class="${i===6?'sel':''}">${i===6&&isToday?'Ini':HARI[y.t.getDay()].slice(0,3)}</span></div>`).join('')}</div>
+    <p class="note" style="margin:10px 0 0">Angka = jumlah bacaan hari itu (7 bacaan, hari Jum'at 8). Lingkaran penuh = lengkap.</p>
+  </div>
+  <h2 class="ds">Al-Kahfi · 4 Jum'at terakhir</h2>
+  <div class="box"><div class="jmt">${jumL.map(y=>{const s=(H[ymd(y)]||[]).includes('kahfi');return `<span class="${s?'y':''}"><b>${s?'✓':'–'}</b>${fmtS(y)}</span>`}).join('')}</div></div>`;
+  $('#wPrev').onclick=()=>{store.set('wrtg',ymd(addD(t,-1)));renderBacaan()};
+  $('#wNext').onclick=()=>{const y=ymd(addD(t,1));store.set('wrtg',y>=ymd(new Date())?'':y);renderBacaan()};
+  app.querySelectorAll('.wl a').forEach(a=>a.onclick=()=>store.set('wbaca',{k:a.dataset.k,tg}));
+  app.querySelectorAll('.wl input').forEach(c=>c.onchange=async()=>{
+    const row=c.closest('.wl'),w=WIRID.find(z=>z.k===c.dataset.k),i=WIRID.indexOf(w);
+    const ubah=v=>{row.classList.toggle('ok',v);row.querySelector('.wn').textContent=v?'✓':i+1;
+      const k=app.querySelectorAll('.wl input:checked').length;$('#wN').textContent=k;$('#wBar').style.width=Math.round(k/list.length*100)+'%'};
+    ubah(c.checked);
+    try{await ib('wirid_set',{tanggal:tg,item:w.k,sudah:c.checked});toast(c.checked?'Tersimpan':'Dibatalkan')}
+    catch(e){c.checked=!c.checked;ubah(c.checked);toast(e.message)}});
+}
+
 // ---------- Sodaqoh ----------
 async function renderSodaqoh(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
@@ -844,7 +914,8 @@ async function renderDasbor(){const rid=routeSeq;
     pr:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
     utang:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
     bintang:'<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/>',
-    bulan:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'};
+    bulan:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    wirid:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/>'};
   // satu baris = satu hal: ikon, judul, keterangan singkat, angka di kanan
   const baris=(href,ikon,judul,ket,nilai,satuan,selesai,bar)=>`<a class="dr${selesai?' ok':''}" href="${href}">
     <span class="di"><svg class="ic" viewBox="0 0 24 24">${ic[ikon]}</svg></span>
@@ -867,6 +938,9 @@ async function renderDasbor(){const rid=routeSeq;
   <h2 class="ds">Hari ini</h2>
   <div class="dl">
     ${baris(bacaHref,'quran',"Baca Al-Qur'an",bacaKet,L.hari_ini||0,'ayat',L.hari_ini>0,null)}
+    ${(()=>{const t0=new Date(),L=wirHari(t0),s=new Set(d.wirid||[]),k=L.filter(w=>s.has(w.k)).length,bl=L.filter(w=>!s.has(w.k));
+      const ket=k===L.length?'Semua sudah dibaca, alhamdulillah':t0.getDay()===5&&!s.has('kahfi')?"Hari Jum'at · jangan lupa Al-Kahfi":'Belum: '+bl.slice(0,3).map(w=>w.nama.replace('2 ayat terakhir ','')).join(', ')+(bl.length>3?' …':'');
+      return baris('#bacaan','wirid','Bacaan Harian',ket,k,'/'+L.length,k===L.length,Math.round(k/L.length*100))})()}
     ${baris('#pr','pr','PR Harian',prKet,pr,'/13',pr===13,Math.round(pr/13*100))}
     ${(()=>{const T=d.tahajud||{},n=(T.sholat?1:0)+(T.doa?1:0);
       return baris('#tahajud','bulan','Tahajud',n===2?"Sholat & do'a 1/3 malam sudah":T.sholat?"Sholat sudah · do'a 1/3 malam belum":T.doa?"Do'a sudah · sholat Tahajud belum":`Belum · ${T.sholat7||0} malam dalam 7 hari`,n,'/2',n===2,n*50)})()}
@@ -1048,7 +1122,7 @@ async function route(){
   closePop();aud.pause();playing=null;
   const hs=location.hash.slice(1),m=hs.match(/^(\d{1,3})(?:-(\d{1,3}))?$/);
   // halaman pertama = Dashboard; daftar surah di #quran, surah/ayat di #56 atau #56-92
-  const tab=hs===''||hs==='masuk'||hs==='daftar'?'dasbor':['dasbor','utang','sukses','pr','tahajud','sodaqoh'].includes(hs)?hs:'quran';
+  const tab=hs===''||hs==='masuk'||hs==='daftar'?'dasbor':['dasbor','bacaan','utang','sukses','pr','tahajud','sodaqoh'].includes(hs)?hs:'quran';
   if(!m&&document.body.classList.contains('fokus'))fokus(false);
   const diSurah=!!(m&&+m[1]>=1&&+m[1]<=114&&tok);$('#bingkai').hidden=!diSurah;document.body.classList.toggle('baca',diSurah);
   const masuk=!!tok;$('#tabs').hidden=!masuk;$('#uBox').hidden=!masuk;$('#uNama').textContent=namaku;
@@ -1056,10 +1130,10 @@ async function route(){
   syncTanda();
   getInfo().then(i=>{const a=document.querySelector('#tabs a[data-t="sodaqoh"]');if(a)a.hidden=i.pengaturan.sodaqoh_aktif==='0'}).catch(()=>{});
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
-  fabUpdate();tgChip();
+  wFabUpdate(m);fabUpdate();tgChip();
   try{
-    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',tahajud:'Tahajud',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
-      await ({dasbor:renderDasbor,utang:renderUtang,sukses:renderSukses,pr:renderPR,tahajud:renderTahajud,sodaqoh:renderSodaqoh})[tab]();}
+    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',bacaan:'Bacaan Harian',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',tahajud:'Tahajud',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
+      await ({dasbor:renderDasbor,bacaan:renderBacaan,utang:renderUtang,sukses:renderSukses,pr:renderPR,tahajud:renderTahajud,sodaqoh:renderSodaqoh})[tab]();}
     else if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]?+m[2]:0);
     else{if(!list.length){app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet lalu muat ulang.</div>';return}renderHome()}
   }catch(e){app.innerHTML='<div class="msg">'+esc(e.message&&!/^\d+$/.test(e.message)?e.message:'Gagal memuat data. Periksa koneksi internet lalu muat ulang.')+'</div>'}
