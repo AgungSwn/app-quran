@@ -1,5 +1,6 @@
 import { sql } from './_db.js';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+const WIRID = ['mulk', 'waqiah', 'baqarah', 'kursi', 'kahfi', 'ikhlas', 'falaq', 'nas'];
 
 // Satu pintu untuk fitur jamaah: login nama + PIN, Utang Puasa, 5 Sukses, PR harian.
 // POST /api/ibadah  body JSON {aksi, ...}  header Authorization: Bearer <token>
@@ -217,7 +218,7 @@ const aksi = {
     const d7 = new Date(sampai + 'T00:00:00Z'); d7.setUTCDate(d7.getUTCDate() - 6); const s7 = d7.toISOString().slice(0, 10);
     const p = await pengaturan(), th = parseInt(p.ramadhan_tahun, 10) || 1448;
     // semua query berjalan bersamaan (sekali tunggu, bukan antre satu-satu)
-    const [pr, [ut], [sk], [tg], [bc], [td], [bl], [th7]] = await Promise.all([
+    const [pr, [ut], [sk], [tg], [bc], [td], [bl], [th7], wr] = await Promise.all([
       sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, count(*)::int AS n FROM pr_ceklis
         WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai} GROUP BY tanggal`,
       sql`SELECT COALESCE(sum(u.jumlah),0)::int AS total,
@@ -240,9 +241,11 @@ const aksi = {
       sql`SELECT bool_or(sholat) FILTER (WHERE tanggal = ${sampai}) AS sholat, bool_or(doa) FILTER (WHERE tanggal = ${sampai}) AS doa,
         count(*) FILTER (WHERE sholat AND tanggal >= ${s7})::int AS sholat7, count(*) FILTER (WHERE doa AND tanggal >= ${s7})::int AS doa7
         FROM tahajud WHERE jamaah_id = ${u.id}`,
+      sql`SELECT item FROM wirid WHERE jamaah_id = ${u.id} AND tanggal = ${sampai}`,
     ]);
     return { hari_ini: sampai, dari, pengaturan: p, tahun: th, baca_log: bl,
       tahajud: { sholat: !!th7.sholat, doa: !!th7.doa, sholat7: th7.sholat7, doa7: th7.doa7 },
+      wirid: wr.map(r => r.item),
       pr: Object.fromEntries(pr.map(r => [r.tanggal, r.n])),
       utang: ut, sukses: { ...sk, target_khatam: tg ? tg.target_khatam : 1, zakat: tg ? tg.zakat : false },
       baca: bc || { khatam: 0, idx: 0 }, tanda: td || null };
@@ -262,6 +265,23 @@ const aksi = {
     if (!sholat && !doa) await sql`DELETE FROM tahajud WHERE jamaah_id = ${u.id} AND tanggal = ${t}`;
     else await sql`INSERT INTO tahajud (jamaah_id, tanggal, sholat, doa) VALUES (${u.id}, ${t}, ${sholat}, ${doa})
       ON CONFLICT (jamaah_id, tanggal) DO UPDATE SET sholat = EXCLUDED.sholat, doa = EXCLUDED.doa`;
+    return { ok: true };
+  },
+
+  // ---------- Bacaan surat harian (Al-Mulk, Al-Waqi'ah, dst.; Al-Kahfi khusus Jum'at) ----------
+  async wirid_get(b, req, u) {
+    const dari = tgl(b.dari), sampai = tgl(b.sampai);
+    if (!dari || !sampai) throw new Salah('Rentang tanggal tidak valid');
+    const rows = await sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, array_agg(item) AS item FROM wirid
+      WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai} GROUP BY tanggal`;
+    return { hari: Object.fromEntries(rows.map(r => [r.tanggal, r.item])) };
+  },
+  async wirid_set(b, req, u) {
+    const t = tgl(b.tanggal); if (!t) throw new Salah('Tanggal tidak valid');
+    const item = String(b.item || '');
+    if (!WIRID.includes(item)) throw new Salah('Bacaan tidak dikenal');
+    if (b.sudah) await sql`INSERT INTO wirid (jamaah_id, tanggal, item) VALUES (${u.id}, ${t}, ${item}) ON CONFLICT DO NOTHING`;
+    else await sql`DELETE FROM wirid WHERE jamaah_id = ${u.id} AND tanggal = ${t} AND item = ${item}`;
     return { ok: true };
   },
 
