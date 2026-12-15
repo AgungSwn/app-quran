@@ -27,7 +27,7 @@ async function simpan(b) {
 
 async function statistik() {
   const t = hariIniWIB(), d7 = mundur(t, 6), d30 = mundur(t, 29), d14 = mundur(t, 13);
-  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem, [tj], [dm], daftar] = await Promise.all([
+  const [[pg], [ak], seri, [bc], [pr], [lk], [sd], [ut], p, prItem, [tj], [dm], daftar, [wr]] = await Promise.all([
     sql`SELECT count(*)::int AS total,
       count(*) FILTER (WHERE (dibuat AT TIME ZONE 'Asia/Jakarta')::date >= ${d7})::int AS baru7 FROM jamaah`,
     sql`SELECT
@@ -83,8 +83,13 @@ async function statistik() {
         count(h.tanggal) FILTER (WHERE h.tanggal >= ${d7})::int AS aktif7
       FROM jamaah j LEFT JOIN harian h ON h.jamaah_id = j.id
       GROUP BY j.id ORDER BY max(h.tanggal) DESC NULLS LAST, j.nama`,
+    sql`SELECT count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t})::int AS hari_ini,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7})::int AS h7,
+      count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7} AND item = 'kahfi')::int AS kahfi7,
+      COALESCE(round(count(*) FILTER (WHERE tanggal = ${t})::numeric / NULLIF(count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t}), 0), 1), 0)::float AS rata_hari_ini
+      FROM wirid WHERE tanggal >= ${d7}`,
   ]);
-  return { hari_ini: t, tahajud: tj, demografi: dm, daftar, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
+  return { hari_ini: t, tahajud: tj, wirid: wr, demografi: dm, daftar, pengguna: pg, aktif: { ...ak, seri }, baca: bc, pr: { ...pr, ...lk }, sodaqoh: sd,
     utang: { ...ut, rata_semua: pg.total ? Math.round(ut.total_sisa / pg.total * 10) / 10 : 0 },
     pengaturan: Object.fromEntries(p.map(x => [x.kunci, x.nilai])), pr_item: prItem };
 }
