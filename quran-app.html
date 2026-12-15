@@ -728,7 +728,7 @@ function terbenam(d){const r=Math.PI/180,sin=x=>Math.sin(x*r),cos=x=>Math.cos(x*
 const malamJumat=(now=new Date())=>{const h=now.getDay();return h===4&&now>=terbenam(now)||h===5&&now<terbenam(now)};
 // Al-Kahfi dicatat pada tanggal Jum'at-nya (Kamis malam ikut hari Jum'at)
 const tgMJ=t=>t.getDay()===4?addD(t,1):t;
-// daftar bacaan untuk rekap per tanggal: Al-Kahfi & Al-Waqi'ah masuk hari Jum'at
+// daftar bacaan untuk rekap per tanggal: Al-Kahfi masuk hari Jum'at
 const wirHari=t=>WIRID.filter(w=>!w.mj||t.getDay()===5);
 // daftar yang tampil sekarang: Al-Kahfi hanya saat malam/hari Jum'at
 const wirKini=(now=new Date())=>WIRID.filter(w=>!w.mj||malamJumat(now));
