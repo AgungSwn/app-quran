@@ -385,11 +385,13 @@ const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const store={get(k,d){try{const v=localStorage.getItem('qd_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qd_'+k,JSON.stringify(v))}catch(e){}}};
 const TB={1:'0',2:'.015em',3:'.03em'};
 const AF={amiri:"'Amiri Quran',Amiri,serif",sch:"'Scheherazade New',serif",lpmq:"'LPMQ Isep Misbah','Amiri Quran',serif"};
-const set=Object.assign({fs:40,lat:true,tr:true,theme:'',w:1,f:'lpmq',mode:'ayat'},store.get('set',{}));
+const set=Object.assign({fs:32,lat:true,tr:true,theme:'',w:2,f:'lpmq',mode:'ayat'},store.get('set',{}));
 // versi 5: kembali ke LPMQ, ketebalan normal
 if(!set.v5){set.f='lpmq';set.w=1;set.v5=1}
 // versi 2: huruf Arab lebih besar, latin & terjemahan dinyalakan lagi
 if(!set.v2){set.fs=40;set.lat=true;set.tr=true;set.v2=1}
+// versi 6: default huruf Qur'an = LPMQ Kemenag, tebal, 32px
+if(!set.v6){set.f='lpmq';set.w=2;set.fs=32;set.v6=1}
 let list=[],cache={},cur=null,playing=null;
 const app=$('#app'),nav=$('#nav'),aud=$('#aud');
 
@@ -1065,6 +1067,11 @@ async function renderSukses(){const rid=routeSeq;
   const sum=k=>d.hari.reduce((a,x)=>a+(k==='quran'?+x.quran:x[k]?1:0),0);
   const malam=d.hari.filter(x=>x.hari>=21&&x.malam).length,B=d.baca||{khatam:0,idx:0};
   const totalBaca=B.khatam*6236+B.idx,targetAyat=T.target_khatam*6236,pct=Math.min(100,Math.round(totalBaca/targetAyat*100));
+  const harianAyat=Math.ceil(targetAyat/30);
+  const hk=mulai?Math.round((pd(hariIni)-mulai)/864e5)+1:0,hariKe=hk>=1&&hk<=30?hk:0;
+  const seharusnya=Math.min(targetAyat,Math.round(targetAyat*hariKe/30)),selisih=totalBaca-seharusnya;
+  const sisaAyat=Math.max(0,targetAyat-totalBaca),sisaHari=hariKe?31-hariKe:30;
+  const sp=posDari(((seharusnya-1)%6236)+1),seharusnyaTx=sp?`Juz ${juzDari(...sp)} (QS ${esc(namaSurat(sp[0]))}: ${sp[1]})${T.target_khatam>1?` khatam ke-${Math.floor((seharusnya-1)/6236)+1}`:''}`:'-';
   const td=d.tanda,posisi=td?`QS ${esc(namaSurat(td.surat))}: ${td.ayat} · Juz ${juzDari(td.surat,td.ayat)}`:'Belum ada tanda baca';
   const card=(nama,nilai,dari,ket)=>`<div class="box"><b>${nama}</b><div class="big" style="font-size:34px;margin-top:6px">${nilai}<span style="font-size:.5em;color:var(--mut)"> / ${dari}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(parseFloat(nilai)/dari*100))}%"></i></div><small>${ket}</small></div>`;
   app.innerHTML=`<div class="ph"><div><h1>5 Sukses Ramadhan ${THH(th)}</h1><p>Puasa, Tarawih, Baca Qur'an, Lailatul Qodar, Zakat Fitrah.</p></div>${whoLine()}</div>
@@ -1076,6 +1083,11 @@ async function renderSukses(){const rid=routeSeq;
     <div class="box"><b>3. Baca Qur'an</b><div class="big" style="font-size:34px;margin-top:6px">${B.khatam}<span style="font-size:.5em;color:var(--mut)"> / ${T.target_khatam} khatam</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div><small>${pct}% dari target · ${posDari(B.idx)?'batas Ramadhan: Juz '+juzDari(...posDari(B.idx)):'belum mulai dihitung'}</small>
       <small>Terakhir baca: ${posisi}</small>
+      <div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pri2)"><b style="font-size:14px">Target harian</b>
+        <div style="font-weight:700;color:var(--pri);font-size:18px;margin-top:2px">${T.target_khatam} juz / hari</div>
+        <small>≈ ${Math.round(604*T.target_khatam/30)} halaman · ≈ ${harianAyat} ayat per hari, agar ${T.target_khatam}× khatam dalam 30 hari</small>
+        ${hariKe?`<small style="display:block;margin-top:6px">Hari ke-${hariKe}: seharusnya sudah sampai ${seharusnyaTx}. ${selisih>=0?`Alhamdulillah, sesuai target${selisih>0?` (lebih ${selisih} ayat)`:''}.`:`Masih kurang ${-selisih} ayat.`}${sisaAyat>0?` Agar tetap khatam: ≈ ${Math.ceil(sisaAyat/sisaHari)} ayat/hari sampai akhir Ramadhan.`:''}</small>`:''}
+      </div>
       ${td?`<a class="gbtn" style="display:inline-flex;align-items:center;margin-top:8px;text-decoration:none;color:var(--ink)" href="#${berikut(td.surat,td.ayat).join('-')}">Lanjut baca ›</a>`:''}</div>
     ${card('4. Lailatul Qodar',malam,10,"malam i'tikaf di 10 malam terakhir")}
     <div class="box"><b>5. Zakat Fitrah</b><label style="display:flex;gap:10px;align-items:center;margin:12px 0 8px;font-weight:600"><input type="checkbox" id="zk" style="width:24px;height:24px;accent-color:var(--pri)"${T.zakat?' checked':''}> Sudah bayar</label>
