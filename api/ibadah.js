@@ -218,7 +218,7 @@ const aksi = {
     const d7 = new Date(sampai + 'T00:00:00Z'); d7.setUTCDate(d7.getUTCDate() - 6); const s7 = d7.toISOString().slice(0, 10);
     const p = await pengaturan(), th = parseInt(p.ramadhan_tahun, 10) || 1448;
     // semua query berjalan bersamaan (sekali tunggu, bukan antre satu-satu)
-    const [pr, [ut], [sk], [tg], [bc], [td], [bl], [th7], wr] = await Promise.all([
+    const [pr, [ut], [sk], [tg], [bc], [td], [bl], [th7], wr, [dh], [kr]] = await Promise.all([
       sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, count(*)::int AS n FROM pr_ceklis
         WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai} GROUP BY tanggal`,
       sql`SELECT COALESCE(sum(u.jumlah),0)::int AS total,
@@ -242,10 +242,14 @@ const aksi = {
         count(*) FILTER (WHERE sholat AND tanggal >= ${s7})::int AS sholat7, count(*) FILTER (WHERE doa AND tanggal >= ${s7})::int AS doa7
         FROM tahajud WHERE jamaah_id = ${u.id}`,
       sql`SELECT item FROM wirid WHERE jamaah_id = ${u.id} AND tanggal = ${sampai}`,
+      sql`SELECT max(rakaat) FILTER (WHERE tanggal = ${sampai})::int AS rakaat, count(*) FILTER (WHERE tanggal >= ${s7})::int AS hari7
+        FROM dhuha WHERE jamaah_id = ${u.id}`,
+      sql`SELECT count(*) FILTER (WHERE tanggal = ${sampai})::int AS n FROM karakter WHERE jamaah_id = ${u.id} AND tanggal >= ${s7}`,
     ]);
     return { hari_ini: sampai, dari, pengaturan: p, tahun: th, baca_log: bl,
       tahajud: { sholat: !!th7.sholat, doa: !!th7.doa, sholat7: th7.sholat7, doa7: th7.doa7 },
       wirid: wr.map(r => r.item),
+      dhuha: { rakaat: dh.rakaat || 0, hari7: dh.hari7 }, karakter: kr.n,
       pr: Object.fromEntries(pr.map(r => [r.tanggal, r.n])),
       utang: ut, sukses: { ...sk, target_khatam: tg ? tg.target_khatam : 1, zakat: tg ? tg.zakat : false },
       baca: bc || { khatam: 0, idx: 0 }, tanda: td || null };
@@ -282,6 +286,40 @@ const aksi = {
     if (!WIRID.includes(item)) throw new Salah('Bacaan tidak dikenal');
     if (b.sudah) await sql`INSERT INTO wirid (jamaah_id, tanggal, item) VALUES (${u.id}, ${t}, ${item}) ON CONFLICT DO NOTHING`;
     else await sql`DELETE FROM wirid WHERE jamaah_id = ${u.id} AND tanggal = ${t} AND item = ${item}`;
+    return { ok: true };
+  },
+
+  // ---------- Sholat Dhuha (2, 4, 6, 8, 10 atau 12 rakaat) ----------
+  async dhuha_get(b, req, u) {
+    const dari = tgl(b.dari), sampai = tgl(b.sampai);
+    if (!dari || !sampai) throw new Salah('Rentang tanggal tidak valid');
+    const rows = await sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, rakaat FROM dhuha
+      WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai}`;
+    return { hari: Object.fromEntries(rows.map(r => [r.tanggal, r.rakaat])) };
+  },
+  async dhuha_set(b, req, u) {
+    const t = tgl(b.tanggal); if (!t) throw new Salah('Tanggal tidak valid');
+    const r = parseInt(b.rakaat, 10) || 0;
+    if (r && ![2, 4, 6, 8, 10, 12].includes(r)) throw new Salah('Rakaat harus 2, 4, 6, 8, 10 atau 12');
+    if (!r) await sql`DELETE FROM dhuha WHERE jamaah_id = ${u.id} AND tanggal = ${t}`;
+    else await sql`INSERT INTO dhuha (jamaah_id, tanggal, rakaat) VALUES (${u.id}, ${t}, ${r})
+      ON CONFLICT (jamaah_id, tanggal) DO UPDATE SET rakaat = EXCLUDED.rakaat`;
+    return { ok: true };
+  },
+
+  // ---------- 29 Karakter Luhur ----------
+  async karakter_get(b, req, u) {
+    const dari = tgl(b.dari), sampai = tgl(b.sampai);
+    if (!dari || !sampai) throw new Salah('Rentang tanggal tidak valid');
+    const rows = await sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, array_agg(no ORDER BY no) AS no
+      FROM karakter WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai} GROUP BY tanggal`;
+    return { ceklis: Object.fromEntries(rows.map(r => [r.tanggal, r.no])) };
+  },
+  async karakter_set(b, req, u) {
+    const t = tgl(b.tanggal), no = bulat(b.no, 1, 29);
+    if (!t || !no) throw new Salah('Data tidak valid');
+    if (b.val) await sql`INSERT INTO karakter (jamaah_id, tanggal, no) VALUES (${u.id}, ${t}, ${no}) ON CONFLICT DO NOTHING`;
+    else await sql`DELETE FROM karakter WHERE jamaah_id = ${u.id} AND tanggal = ${t} AND no = ${no}`;
     return { ok: true };
   },
 
