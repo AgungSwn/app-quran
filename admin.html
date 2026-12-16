@@ -126,7 +126,7 @@ const $=id=>document.getElementById(id);
 const fmtT=s=>{const [y,m,d]=s.split('-').map(Number);return d+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m-1]+' '+y};
 let kunci='';try{kunci=sessionStorage.getItem('adm_key')||''}catch(e){}
 async function api(body){
-  const r=await fetch((location.hostname.endsWith('vercel.app')?'':'https://app-quran.vercel.app')+'/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:kunci,...body})});
+  const r=await fetch((location.hostname.endsWith('github.io')?'https://app-quran.vercel.app':'')+'/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:kunci,...body})});
   let j={};try{j=await r.json()}catch(e){}
   if(!j.ok)throw new Error(j.message||'Gagal ('+r.status+')');return j;
 }

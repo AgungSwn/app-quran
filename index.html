@@ -52,6 +52,15 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;
 #bMasuk{border:2px solid rgba(255,255,255,.8);background:transparent;color:#fff}
 .kecil{font-size:13px;opacity:.8;text-align:center;margin:16px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* peringatan pindah alamat, hanya muncul di app-quran.vercel.app */
+#pindah{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(40,0,25,.72)}
+#pindah .kotak{max-width:420px;width:100%;background:#fff;border-radius:20px;padding:26px 22px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+#pindah img{width:64px;height:64px;border-radius:16px}
+#pindah h2{margin:12px 0 6px;font-size:21px;color:#d60080}
+#pindah p{margin:0 0 12px;font-size:15px;line-height:1.6}
+#pindah .alamat{display:block;font-weight:700;font-size:17px;color:#1d2423;background:#fde6f3;border-radius:12px;padding:10px;margin:4px 0 14px;word-break:break-all}
+#pindah a.tombol{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:#d60080;color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+#pindah button{margin-top:10px;border:0;background:none;color:#6b6f6e;font:500 14px Poppins,system-ui,sans-serif;cursor:pointer;padding:8px}
 </style>
 </head>
 <body>
@@ -84,6 +93,18 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;
  </div>
 </main>
 
+<div id="pindah" hidden role="dialog" aria-modal="true" aria-labelledby="pindahJudul">
+ <div class="kotak">
+  <img src="icon-192.png" alt="">
+  <h2 id="pindahJudul">Aplikasi pindah alamat</h2>
+  <p>Mulai sekarang, buka Evaluasi Harian di alamat baru:</p>
+  <span class="alamat">quran.aystalampa.my.id</span>
+  <p>Di alamat baru, masuk lagi dengan nama dan PIN yang sama. Semua catatan Anda tetap aman.</p>
+  <a class="tombol" id="bPindah" href="https://quran.aystalampa.my.id/">Buka alamat baru</a>
+  <button id="bTetap" type="button">Lanjut di sini dulu</button>
+ </div>
+</div>
+
 <iframe id="app" title="Evaluasi Harian" allow="clipboard-write; autoplay; fullscreen" allowfullscreen hidden></iframe>
 
 <script>
@@ -108,6 +129,14 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;
   addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.candi==='keluar')tampilIntro()});
   // sudah masuk -> langsung ke aplikasi; belum masuk -> layar perkenalan
   if(ada('qd_tok'))buka(location.hash);else tampilIntro();
+  // di alamat lama (app-quran.vercel.app) tampilkan ajakan pindah ke alamat baru
+  if(location.hostname==='app-quran.vercel.app'){
+    const pd=document.getElementById('pindah');
+    document.getElementById('bPindah').href='https://quran.aystalampa.my.id/'+(location.hash||'');
+    let tutup=false;try{tutup=sessionStorage.getItem('qd_tetap')==='1'}catch(e){}
+    if(!tutup)pd.hidden=false;
+    document.getElementById('bTetap').onclick=()=>{pd.hidden=true;try{sessionStorage.setItem('qd_tetap','1')}catch(e){}};
+  }
 }
 </script>
 </body>

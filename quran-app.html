@@ -378,7 +378,7 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
 <script>
 {
 // Di Vercel pakai API sendiri; dari GitHub Pages atau tempat lain ambil dari Vercel
-const API=location.hostname.endsWith('vercel.app')?'/api':'https://app-quran.vercel.app/api';
+const API=location.hostname.endsWith('github.io')?'https://app-quran.vercel.app/api':'/api';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
