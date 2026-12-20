@@ -49,7 +49,7 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
   <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#quran" data-t="quran">Al-Qur'an</a><a href="#harian" data-t="harian">Amalan Harian</a><a href="#karakter" data-t="karakter">29 Karakter</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#sodaqoh" data-t="sodaqoh">Sodaqoh</a>
  </nav>
  <div class="nav" id="nav" hidden>
-  <a class="lnk" href="#quran"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Daftar Surah</a><span class="juz" id="juz" title="Juz pada baris ayat paling atas"></span>
+  <a class="lnk" href="#quran"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Daftar Surah</a><span class="juz" id="juz" title="Juz pada baris ayat paling atas"></span><button type="button" class="tmr" id="tmr" title="Lama membaca · ketuk untuk jeda"></button><button type="button" class="tmr0" id="tmr0" hidden aria-label="Ulang timer dari nol">↺</button>
   <span style="flex:1"></span>
   <button class="lnk" id="bPrev"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span id="tPrev"></span></button>
   <select id="sSurah" aria-label="Pilih surah"></select>
@@ -285,13 +285,33 @@ body.fokus header,body.fokus #fab{display:none!important}
 @media(max-width:600px){.bfok span{display:none}.bfok{padding:0 12px}}
 body.fokus main{padding-top:calc(max(10px,env(safe-area-inset-top)) + 52px)}
 body.fokus .shead .sbar,body.fokus .pager{display:none}
+.tmr{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px/1 Poppins,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
+.tmr:empty{display:none}.tmr.jeda{color:var(--mut);border-style:dashed}
+.tmr0{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--pri);font-size:16px;cursor:pointer}
+.hud{position:fixed;z-index:9;top:max(8px,env(safe-area-inset-top));left:max(8px,calc((100vw - 1040px)/2 + 8px));right:max(8px,calc((100vw - 1040px)/2 + 8px));display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 6px;border-radius:14px;background:light-dark(rgba(255,255,255,.92),rgba(30,22,28,.92));box-shadow:0 2px 10px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hud .hc{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:999px;border:0;background:var(--pri2);color:var(--pri);font:700 14px/1 Poppins,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:none}
+.hud .hc:empty{display:none}
+.hud .tmr{background:light-dark(#f2eef1,#3a2e36);color:var(--ink)}.hud .tmr.jeda{color:var(--mut)}
+.hud .hjam{background:none;color:var(--mut);padding:0 4px}
+.hud .hnx{background:var(--pri);color:#fff;min-width:0;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+.hud .hx{width:38px;padding:0;justify-content:center;background:light-dark(#f2eef1,#3a2e36);color:var(--ink);cursor:pointer}
+@media(max-width:420px){.hud .hc{padding:0 8px;font-size:13px}.hud{gap:4px}}
+body.fokus #bingkai{top:calc(max(8px,env(safe-area-inset-top)) + 54px)!important}
+body.fokus main{padding-top:calc(max(8px,env(safe-area-inset-top)) + 64px)!important}
+.akhir{margin:26px 0 4px;padding:18px 14px;border-top:1px dashed var(--garis);text-align:center}
+.akhir p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.akhir .anx{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:420px;margin:0 auto;min-height:56px;padding:8px 18px;border-radius:16px;background:var(--pri);color:#fff;text-decoration:none;font-weight:700;font-size:17px}
+.akhir .anx small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.akhir .anx .ar{font:26px/1.4 var(--af)}
+.akhir .apv{display:inline-block;margin-top:12px;color:var(--pri);font-size:14px;text-decoration:none}
 .xfok{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:600;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:var(--tinta);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:10px 0 4px;scroll-margin-top:130px}
 .ma{border-radius:10px;transition:background .3s;scroll-margin-top:140px}
 .ma.hl{background:var(--pri2)}
 .mk{border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit;line-height:1;vertical-align:middle;border-radius:50%}
 .mk:focus-visible{outline:2px solid var(--pri)}
-.pager{display:flex;justify-content:space-between;gap:10px;padding:24px 0 90px}
+.pager{display:none}
+body.baca main{padding-bottom:90px}
 </style>
 
 <style>
@@ -382,7 +402,14 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
  <div style="display:grid;gap:10px"><button class="pbtn" id="tgDMark">Tandai akhir baca di sini</button><button class="btn" id="tgDX" style="justify-content:center">Tutup</button></div>
 </div></div>
 <div class="tgc" id="tgC" hidden><span id="tgCTx"></span><div class="bar"><i id="tgCBar" style="width:0"></i></div><button id="tgCX">Batal</button></div>
-<button class="xfok" id="xFok" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Keluar layar penuh</button>
+<div class="hud" id="hud" hidden>
+  <button type="button" class="hc tmr" id="hTmr" title="Lama membaca · ketuk untuk jeda"></button>
+  <span class="hc" id="hJuz"></span>
+  <span class="hc hjam" id="hJam"></span>
+  <span style="flex:1"></span>
+  <a class="hc hnx" id="hNx" href="#"></a>
+  <button class="hc hx" id="xFok" aria-label="Keluar layar penuh" title="Keluar layar penuh"><svg class="ic" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+</div>
 <div class="sheet" id="gS" hidden style="place-items:center"><div style="border-radius:20px;max-width:400px;margin:16px">
  <h2 style="margin:0 0 6px" id="gH">Lengkapi data diri</h2>
  <p class="note" style="margin:0 0 14px;font-size:14px" id="gP">Jenis kelamin dan tanggal lahir wajib diisi untuk melanjutkan.</p>
@@ -453,11 +480,37 @@ function renderHome(q=''){
   const i=$('#q');i.oninput=()=>{const p=i.selectionStart;renderHome(i.value);const n=$('#q');n.focus();n.setSelectionRange(p,p)};
 }
 
+// ---------- Timer baca & jam ----------
+// Timer hanya berjalan saat halaman surah terbuka & layar aktif; tersimpan per hari.
+let tm=null;
+function tmMuat(){const t=store.get('timer',null),d=ymd(new Date());tm=t&&t.d===d?{d,acc:t.acc||0,jeda:!!t.jeda,mulai:0}:{d,acc:0,jeda:false,mulai:0}}
+const tmBaca=()=>/^#\d/.test(location.hash)&&!!tok&&document.visibilityState==='visible';
+function tmNow(){if(!tm)tmMuat();return tm.acc+(tm.mulai?Date.now()-tm.mulai:0)}
+function tmSimpan(){store.set('timer',{d:tm.d,acc:tmNow(),jeda:tm.jeda})}
+function jalan(){if(!tm)tmMuat();const d=ymd(new Date());if(d!==tm.d){tm={d,acc:0,jeda:tm.jeda,mulai:0}}
+  const harus=tmBaca()&&!tm.jeda;
+  if(harus&&!tm.mulai)tm.mulai=Date.now();
+  if(!harus&&tm.mulai){tm.acc+=Date.now()-tm.mulai;tm.mulai=0;tmSimpan()}
+  tmTampil()}
+const dua=n=>String(n).padStart(2,'0');
+function tmTampil(){const s=Math.floor(tmNow()/1000),j=Math.floor(s/3600),txt=(j?j+':'+dua(Math.floor(s/60)%60):dua(Math.floor(s/60)))+':'+dua(s%60);
+  const on=/^#\d/.test(location.hash)&&!!tok;
+  for(const b of [$('#tmr'),$('#hTmr')]){b.textContent=on?(tm.jeda?'⏸ ':'⏱ ')+txt:'';b.classList.toggle('jeda',tm.jeda)}
+  $('#tmr0').hidden=!(on&&tm.jeda);
+  const n=new Date();$('#hJam').textContent=dua(n.getHours())+':'+dua(n.getMinutes())}
+function tmJeda(){if(!tm)tmMuat();tm.jeda=!tm.jeda;jalan();tmSimpan();toast(tm.jeda?'Timer dijeda · ketuk lagi untuk lanjut':'Timer berjalan lagi')}
+$('#tmr').onclick=tmJeda;$('#hTmr').onclick=tmJeda;
+$('#tmr0').onclick=()=>{if(!tm)tmMuat();tm.acc=0;tm.mulai=0;tmSimpan();tmTampil();toast('Timer diulang dari nol')};
+document.addEventListener('visibilitychange',jalan);addEventListener('pagehide',()=>{jalan();tmSimpan()});
+setInterval(()=>{jalan();if(tm.mulai&&Date.now()%15000<1000)tmSimpan()},1000);
+function hudNx(nx){const a=$('#hNx');if(nx){a.href='#'+nx.nomor;a.textContent=nx.namaLatin+' ›';a.title='Surat selanjutnya: '+nx.namaLatin}else{a.href='#1';a.textContent='Al-Fatihah ›';a.title='Kembali ke Al-Fatihah'}}
+
 // keterangan Juz di sebelah Daftar Surah, dihitung dari baris ayat paling atas
-function juzUpdate(){const el=$('#juz');if(!cur||nav.hidden||!/^#\d/.test(location.hash)){el.textContent='';return}
-  const atas=(parseFloat(document.documentElement.style.getPropertyValue('--hdr'))||(nav.getBoundingClientRect().bottom))+8;
+function juzUpdate(){const el=$('#juz'),hj=$('#hJuz');if(!cur||nav.hidden||!/^#\d/.test(location.hash)){el.textContent=hj.textContent='';return}
+  const fk=document.body.classList.contains('fokus');
+  const atas=fk?$('#hud').getBoundingClientRect().bottom+8:(parseFloat(document.documentElement.style.getPropertyValue('--hdr'))||(nav.getBoundingClientRect().bottom))+8;
   let a=1;for(const x of app.querySelectorAll('.ay,.ma')){if(x.getBoundingClientRect().bottom>atas){a=+x.id.slice(1);break}}
-  el.textContent='Juz '+juzDari(cur.nomor,a)}
+  el.textContent=hj.textContent='Juz '+juzDari(cur.nomor,a)}
 let juzRaf=0;addEventListener('scroll',()=>{if(!juzRaf)juzRaf=requestAnimationFrame(()=>{juzRaf=0;juzUpdate()})},{passive:true});
 async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   nav.hidden=false;
@@ -467,6 +520,7 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   setTimeout(juzUpdate,350);
   $('#sAyat').innerHTML=s.ayat.map(a=>`<option value="${a.nomorAyat}">Ayat ${a.nomorAyat}</option>`).join('');
   const pv=s.suratSebelumnya,nx=s.suratSelanjutnya;
+  hudNx(nx);
   $('#bPrev').disabled=!pv;$('#tPrev').textContent=pv?pv.namaLatin:'';
   $('#bNext').disabled=!nx;$('#tNext').textContent=nx?nx.namaLatin:'';
   const bism=no!=1&&no!=9?'<div class="bism">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>':'';
@@ -481,6 +535,10 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
     <div><div class="arab">${esc(a.teksArab)} <svg class="mark" viewBox="0 0 100 100" role="img" aria-label="ayat ${a.nomorAyat}"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(a.nomorAyat)}</text></svg></div>
     <p class="lat">${esc(a.teksLatin)}</p>
     <p class="tr"><sup>${a.nomorAyat}</sup> ${esc(a.teksIndonesia)}</p></div></article>`).join('')}
+  <div class="akhir"><p>Selesai ${esc(s.namaLatin)} · ${s.jumlahAyat} ayat</p>
+  ${nx?`<a class="anx" href="#${nx.nomor}"><span><small>Surat selanjutnya</small>${nx.nomor}. ${esc(nx.namaLatin)}</span><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="m9 18 6-6-6-6"/></svg></a>`
+     :`<a class="anx" href="#1"><span><small>Alhamdulillah, khatam</small>Kembali ke Al-Fatihah</span><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="m9 18 6-6-6-6"/></svg></a>`}
+  ${pv?`<br><a class="apv" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:''}</div>
   </div>
   <div class="pager">${pv?`<a class="btn" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:'<span></span>'}${nx?`<a class="btn" href="#${nx.nomor}">${esc(nx.namaLatin)} ›</a>`:''}</div>`;
   applySet();
@@ -687,7 +745,7 @@ $('#tgCX').onclick=()=>{store.set('tgt',null);app.style.paddingBottom='';if(tgOb
 // Semua HP: sembunyikan menu & bilah atas. Browser yang mendukung (Android/PC) sekalian masuk layar penuh sungguhan.
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function fokus(on){
-  document.body.classList.toggle('fokus',on);$('#xFok').hidden=!on;
+  document.body.classList.toggle('fokus',on);$('#hud').hidden=!on;jalan();setTimeout(juzUpdate,60);
   try{
     if(on&&!fsOn()){const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}}
     if(!on&&fsOn()){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f)f.call(document)}
@@ -1260,6 +1318,7 @@ async function route(){
   const grupH=HARIAN.includes(tab);if(grupH&&tok)store.set('subH',tab);
   $('#subT').hidden=!(grupH&&tok);document.querySelectorAll('#subT a').forEach(a=>a.classList.toggle('on',a.dataset.s===tab));
   if(!m&&document.body.classList.contains('fokus'))fokus(false);
+  setTimeout(jalan,0);
   const diSurah=!!(m&&+m[1]>=1&&+m[1]<=114&&tok);$('#bingkai').hidden=!diSurah;document.body.classList.toggle('baca',diSurah);
   const masuk=!!tok;$('#tabs').hidden=!masuk;$('#uBox').hidden=!masuk;$('#uNama').textContent=namaku;
   if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Kegiatan Rutin Jama'ah";scrollTo(0,0);return renderAuth()}
