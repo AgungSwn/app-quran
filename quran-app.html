@@ -307,6 +307,7 @@ body.fokus .shead .sbar,body.fokus .pager{display:none}
 @media(max-width:420px){.hud .hc{padding:0 8px;font-size:13px}.hud{gap:4px}}
 body.fokus #bingkai{top:calc(max(8px,env(safe-area-inset-top)) + 54px)!important}
 body.fokus main{padding-top:calc(max(8px,env(safe-area-inset-top)) + 64px)!important}
+.potong{text-align:center;margin:6px 0 4px;font-size:14px;color:var(--mut)}.potong a{color:var(--pri);font-weight:600}
 .akhir{margin:26px 0 4px;padding:18px 14px;border-top:1px dashed var(--garis);text-align:center}
 .akhir p{margin:0 0 12px;color:var(--mut);font-size:14px}
 .akhir .anx{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:420px;margin:0 auto;min-height:56px;padding:8px 18px;border-radius:16px;background:var(--hijau);color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 6px 16px rgba(15,118,110,.25)}
@@ -530,7 +531,11 @@ let juzRaf=0;addEventListener('scroll',()=>{if(!juzRaf)juzRaf=requestAnimationFr
 async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   nav.hidden=false;
   if(!cache[no]){app.innerHTML='<div class="msg">Memuat surah…</div>';cache[no]=await getJSON(API+'/surat/'+no)}if(rid!==routeSeq)return;
-  const s=cur=cache[no];document.title=s.namaLatin+" — Al-Qur'an Digital";
+  const s=cur=cache[no];
+  // potongan ayat, mis. #2-284-286 → hanya ayat 284 s.d. 286 yang tampil
+  const rg=location.hash.match(/^#(\d{1,3})-(\d{1,3})-(\d{1,3})$/),dari=rg&&+rg[1]===no?+rg[2]:0,smp=dari?+rg[3]:0;
+  const daftarAyat=dari?s.ayat.filter(a=>a.nomorAyat>=dari&&a.nomorAyat<=smp):s.ayat;
+  document.title=s.namaLatin+" — Al-Qur'an Digital";
   $('#sSurah').value=no;
   setTimeout(juzUpdate,350);
   $('#sAyat').innerHTML=s.ayat.map(a=>`<option value="${a.nomorAyat}">Ayat ${a.nomorAyat}</option>`).join('');
@@ -538,24 +543,26 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   hudNx(nx);
   $('#bPrev').disabled=!pv;$('#tPrev').textContent=pv?pv.namaLatin:'';
   $('#bNext').disabled=!nx;$('#tNext').textContent=nx?nx.namaLatin:'';
-  const bism=no!=1&&no!=9?'<div class="bism">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>':'';
+  const bism=no!=1&&no!=9&&!dari?'<div class="bism">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>':'';
   const mk=n=>`<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(n)}</text></svg>`;
   const mus=set.mode==='mushaf';
-  app.innerHTML=`<div class="kertas"><div class="shead"><div class="kep"><div class="an" lang="ar" dir="rtl">${esc(s.nama)}</div><h1>${esc(s.namaLatin)}</h1><p>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat</p></div>
+  app.innerHTML=`<div class="kertas"><div class="shead"><div class="kep"><div class="an" lang="ar" dir="rtl">${esc(s.nama)}</div><h1>${esc(s.namaLatin)}</h1><p>${dari?`Ayat ${dari}–${smp} · ${smp-dari+1} ayat`:`${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat`}</p></div>
   ${bism}</div>
-  ${mus?`<div class="mushaf">${s.ayat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${esc(a.teksArab)} <button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button></span>`).join(' ')}</div>
+  ${dari?`<p class="potong">Menampilkan ayat ${dari}–${smp} saja · <a href="#${no}-${dari}">Baca seluruh surah</a></p>`:''}
+  ${mus?`<div class="mushaf">${daftarAyat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${esc(a.teksArab)} <button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button></span>`).join(' ')}</div>
   <p class="note" style="text-align:center">Ketuk nomor ayat untuk menandai akhir baca.</p>`:
-  s.ayat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
+  daftarAyat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
     <div class="menu"><button class="dots" data-a="${a.nomorAyat}" aria-label="Menu ayat ${a.nomorAyat}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div>
     <div><div class="arab">${esc(a.teksArab)} <svg class="mark" viewBox="0 0 100 100" role="img" aria-label="ayat ${a.nomorAyat}"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(a.nomorAyat)}</text></svg></div>
     <p class="lat">${esc(a.teksLatin)}</p>
     <p class="tr"><sup>${a.nomorAyat}</sup> ${esc(a.teksIndonesia)}</p></div></article>`).join('')}
-  <div class="akhir"><p>Selesai ${esc(s.namaLatin)} · ${s.jumlahAyat} ayat</p>
+  <div class="akhir"><p>${dari?`Selesai ${esc(s.namaLatin)} ayat ${dari}–${smp}`:`Selesai ${esc(s.namaLatin)} · ${s.jumlahAyat} ayat`}</p>
   ${nx?`<a class="anx" href="#${nx.nomor}"><span><small>Surat selanjutnya</small>${nx.nomor}. ${esc(nx.namaLatin)}</span><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="m9 18 6-6-6-6"/></svg></a>`
      :`<a class="anx" href="#1"><span><small>Alhamdulillah, khatam</small>Kembali ke Al-Fatihah</span><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="m9 18 6-6-6-6"/></svg></a>`}
   ${pv?`<br><a class="apv" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:''}</div>
   </div>
   <div class="pager">${pv?`<a class="btn" href="#${pv.nomor}">‹ ${esc(pv.namaLatin)}</a>`:'<span></span>'}${nx?`<a class="btn" href="#${nx.nomor}">${esc(nx.namaLatin)} ›</a>`:''}</div>`;
+  if(dari)$('#sAyat').value=dari;
   applySet();
   document.querySelectorAll('#nav [data-mode]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mode===(mus?'mushaf':'ayat'));b.onclick=()=>{if(b.dataset.mode===set.mode)return;set.mode=b.dataset.mode;applySet();
     // pertahankan posisi: ayat pertama yang terlihat
@@ -814,7 +821,7 @@ async function renderTahajud(){const rid=routeSeq;
 const WIRID=[
   {k:'mulk',nama:'Al-Mulk',ar:'الملك',ket:'Surah ke-67 · 30 ayat',no:67,h:'#67'},
   {k:'waqiah',nama:"Al-Waqi'ah",ar:'الواقعة',ket:'Surah ke-56 · 96 ayat',no:56,h:'#56'},
-  {k:'baqarah',nama:'2 ayat terakhir Al-Baqarah',ar:'اٰمَنَ الرَّسُوْلُ',ket:'Al-Baqarah ayat 285–286',no:2,h:'#2-285'},
+  {k:'baqarah',nama:'3 ayat terakhir Al-Baqarah',ar:'لِلّٰهِ مَا فِى السَّمٰوٰتِ',ket:'Al-Baqarah ayat 284–286',no:2,h:'#2-284-286'},
   {k:'kursi',nama:'Ayat Kursi',ar:'اٰيَةُ الْكُرْسِيِّ',ket:'Al-Baqarah ayat 255',no:2,h:'#2-255'},
   {k:'kahfi',nama:'Al-Kahfi',ar:'الكهف',ket:"Surah ke-18 · 110 ayat · malam/hari Jum'at",no:18,h:'#18',mj:1},
   {k:'ikhlas',nama:'Al-Ikhlas',ar:'الإخلاص',ket:'Surah ke-112 · 4 ayat',no:112,h:'#112'},
@@ -839,7 +846,7 @@ const wirKini=(now=new Date())=>WIRID.filter(w=>!w.mj||malamJumat(now));
 function wFabUpdate(m){const f=$('#wFab'),wb=store.get('wbaca',null);
   const w=wb&&WIRID.find(x=>x.k===wb.k);
   if(!w||!tok||!m||+m[1]!==w.no){if(wb&&location.hash!=='#bacaan'&&!(m&&w&&+m[1]===w.no))store.set('wbaca',null);f.hidden=true;return}
-  f.textContent='✓ Selesai baca '+w.nama;f.hidden=false;
+  f.textContent='✓ Selesai baca '+w.nama.replace(/^\d ayat terakhir (.*)$/,'$1 284–286');f.hidden=false;
   f.onclick=async()=>{f.disabled=true;
     try{await ib('wirid_set',{tanggal:wb.tg,item:w.k,sudah:true});store.set('wbaca',null);toast('Alhamdulillah, '+w.nama+' tercatat');location.hash='#bacaan'}
     catch(e){toast(e.message)}finally{f.disabled=false}}}
@@ -1065,7 +1072,7 @@ async function renderDasbor(){const rid=routeSeq;
   <div class="dl">
     ${baris(bacaHref,'quran',"Baca Al-Qur'an",bacaKet,L.hari_ini||0,'ayat',L.hari_ini>0,null)}
     ${(()=>{const t0=new Date(),L=wirKini(t0),s=new Set(d.wirid||[]),k=L.filter(w=>s.has(w.k)).length,bl=L.filter(w=>!s.has(w.k));
-      const ket=k===L.length?'Semua sudah dibaca, alhamdulillah':malamJumat(t0)&&!s.has('kahfi')?"Malam/hari Jum'at · jangan lupa Al-Kahfi":'Belum: '+bl.slice(0,3).map(w=>w.nama.replace('2 ayat terakhir ','')).join(', ')+(bl.length>3?' …':'');
+      const ket=k===L.length?'Semua sudah dibaca, alhamdulillah':malamJumat(t0)&&!s.has('kahfi')?"Malam/hari Jum'at · jangan lupa Al-Kahfi":'Belum: '+bl.slice(0,3).map(w=>w.nama.replace(/^\d ayat terakhir /,'')).join(', ')+(bl.length>3?' …':'');
       return baris('#bacaan','wirid','Bacaan Harian',ket,k,'/'+L.length,k===L.length,Math.round(k/L.length*100))})()}
     ${(()=>{const D=d.dhuha||{},r=D.rakaat||0;
       return baris('#dhuha','matahari','Sholat Dhuha',r?`Sudah ${r} rakaat, alhamdulillah`:`Belum · ${D.hari7||0} hari dalam 7 hari`,r||0,'rakaat',r>0,null)})()}
@@ -1326,7 +1333,7 @@ async function renderKarakter(){const rid=routeSeq;
 async function route(){
   routeSeq++;
   closePop();aud.pause();playing=null;
-  const hs=location.hash.slice(1),m=hs.match(/^(\d{1,3})(?:-(\d{1,3}))?$/);
+  const hs=location.hash.slice(1),m=hs.match(/^(\d{1,3})(?:-(\d{1,3}))?(?:-(\d{1,3}))?$/);
   // halaman pertama = Dashboard; daftar surah di #quran, surah/ayat di #56 atau #56-92
   if(hs==='harian'){location.replace('#'+store.get('subH','bacaan'));return}
   const tab=hs===''||hs==='masuk'||hs==='daftar'?'dasbor':['dasbor','bacaan','dhuha','utang','sukses','pr','tahajud','karakter','sodaqoh'].includes(hs)?hs:'quran';
@@ -1344,7 +1351,7 @@ async function route(){
   try{
     if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',bacaan:'Bacaan Harian',dhuha:'Sholat Dhuha',karakter:'29 Karakter Luhur',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',tahajud:'Tahajud',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
       await ({dasbor:renderDasbor,bacaan:renderBacaan,dhuha:renderDhuha,karakter:renderKarakter,utang:renderUtang,sukses:renderSukses,pr:renderPR,tahajud:renderTahajud,sodaqoh:renderSodaqoh})[tab]();}
-    else if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]?+m[2]:0);
+    else if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]&&!m[3]?+m[2]:0);
     else{if(!list.length){app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet lalu muat ulang.</div>';return}renderHome()}
   }catch(e){app.innerHTML='<div class="msg">'+esc(e.message&&!/^\d+$/.test(e.message)?e.message:'Gagal memuat data. Periksa koneksi internet lalu muat ulang.')+'</div>'}
 }
