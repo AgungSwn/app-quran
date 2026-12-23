@@ -319,6 +319,7 @@ body.fokus main{padding-top:calc(max(8px,env(safe-area-inset-top)) + 64px)!impor
 .akhir .apv{display:inline-block;margin-top:12px;color:var(--hijau);font-size:14px;text-decoration:none}
 .xfok{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:600;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:var(--tinta);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:10px 0 4px;scroll-margin-top:130px}
+.nb{white-space:nowrap}
 .ma{border-radius:10px;transition:background .3s;scroll-margin-top:140px}
 .ma.hl{background:var(--pri2)}
 .mk{border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit;line-height:1;vertical-align:middle;border-radius:50%}
@@ -530,6 +531,9 @@ function juzUpdate(){const el=$('#juz'),hj=$('#hJuz');if(!cur||nav.hidden||!/^#\
   let a=1;for(const x of app.querySelectorAll('.ay,.ma')){if(x.getBoundingClientRect().bottom>atas){a=+x.id.slice(1);break}}
   el.textContent=hj.textContent='Juz '+juzDari(cur.nomor,a)}
 let juzRaf=0;addEventListener('scroll',()=>{if(!juzRaf)juzRaf=requestAnimationFrame(()=>{juzRaf=0;juzUpdate()})},{passive:true});
+// kata terakhir ayat + tanda ayat dibungkus jadi satu, supaya tanda ayat tidak turun sendirian ke baris berikutnya
+function ekor(t,tanda){t=String(t).trim();const i=t.lastIndexOf(' ');
+  return (i>0?esc(t.slice(0,i))+' ':'')+'<span class="nb">'+esc(i>0?t.slice(i+1):t)+'\u00a0'+tanda+'</span>'}
 async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   nav.hidden=false;
   if(!cache[no]){app.innerHTML='<div class="msg">Memuat surah…</div>';cache[no]=await getJSON(API+'/surat/'+no)}if(rid!==routeSeq)return;
@@ -553,11 +557,11 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   app.innerHTML=`<div class="kertas"><div class="shead"><div class="kep"><div class="an" lang="ar" dir="rtl">${esc(s.nama)}</div><h1>${esc(s.namaLatin)}</h1><p>${dari&&!utuh?(dari===smp?`Ayat ${dari}`:`Ayat ${dari}–${smp} · ${smp-dari+1} ayat`):`${esc(s.arti)} · ${esc(s.tempatTurun)} · ${s.jumlahAyat} ayat`}</p></div>
   ${bism}</div>
   ${dari?`<p class="potong">Menampilkan ${rgT} saja${utuh?'':` · <a href="#${no}-${dari}">Baca seluruh surah</a>`}</p>`:''}
-  ${mus?`<div class="mushaf">${daftarAyat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${esc(a.teksArab)} <button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button></span>`).join(' ')}</div>
+  ${mus?`<div class="mushaf">${daftarAyat.map(a=>`<span class="ma" id="a${a.nomorAyat}">${ekor(a.teksArab,`<button class="mk" data-a="${a.nomorAyat}" aria-label="Ayat ${a.nomorAyat}, ketuk untuk tandai akhir baca">${mk(a.nomorAyat)}</button>`)}</span>`).join(' ')}</div>
   <p class="note" style="text-align:center">Ketuk nomor ayat untuk menandai akhir baca.</p>`:
   daftarAyat.map(a=>`<article class="ay" id="a${a.nomorAyat}">
     <div class="menu"><button class="dots" data-a="${a.nomorAyat}" aria-label="Menu ayat ${a.nomorAyat}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div>
-    <div><div class="arab">${esc(a.teksArab)} <svg class="mark" viewBox="0 0 100 100" role="img" aria-label="ayat ${a.nomorAyat}"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(a.nomorAyat)}</text></svg></div>
+    <div><div class="arab">${ekor(a.teksArab,`<svg class="mark" viewBox="0 0 100 100" role="img" aria-label="ayat ${a.nomorAyat}"><use href="#orn"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central">${arNum(a.nomorAyat)}</text></svg>`)}</div>
     <p class="lat">${esc(a.teksLatin)}</p>
     <p class="tr"><sup>${a.nomorAyat}</sup> ${esc(a.teksIndonesia)}</p></div></article>`).join('')}
   <div class="akhir"><p>${dari?utuh?`Selesai membaca ${esc(s.namaLatin)}`:`Selesai ${esc(s.namaLatin)} ${rgT}`:`Selesai ${esc(s.namaLatin)} · ${s.jumlahAyat} ayat`}</p>
