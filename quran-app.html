@@ -58,7 +58,7 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
   </div>
  </div>
  <nav class="tabs" id="tabs" aria-label="Menu utama">
-  <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#quran" data-t="quran">Al-Qur'an</a><a href="#harian" data-t="harian">Amalan Harian</a><a href="#karakter" data-t="karakter">29 Karakter</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#sodaqoh" data-t="sodaqoh">Sodaqoh</a>
+  <a href="#dasbor" data-t="dasbor">Dashboard</a><a href="#quran" data-t="quran">Al-Qur'an</a><a href="#harian" data-t="harian">Amalan Harian</a><a href="#lain" data-t="lain">Lain Lain</a><a href="#utang" data-t="utang">Utang Puasa</a><a href="#sukses" data-t="sukses">5 Sukses</a><a href="#sodaqoh" data-t="sodaqoh">Sodaqoh</a>
  </nav>
  <div class="nav" id="nav" hidden>
   <div class="nr nr1"><a class="lnk" href="#quran"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Daftar Surah</a><span class="juz" id="juz" title="Juz pada baris ayat paling atas"></span><span class="sp"></span><button type="button" class="tmr" id="tmr"></button><button type="button" class="tmr0" id="tmr0" hidden aria-label="Ulang timer dari nol" title="Ulang dari nol"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -242,8 +242,15 @@ main{max-width:1040px;margin:auto;padding:16px;background:var(--body);min-height
 .prd p{margin:6px 0;font-size:15px}
 .prd .kt{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px}
 @media(max-width:600px){.prd{padding-left:0}}
+.dkb{position:relative;padding-top:14px}
+.dkn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;font-size:14px;margin-bottom:8px}
+.dkar{font-family:var(--af);direction:rtl;text-align:right;font-size:clamp(24px,5.5vw,32px);line-height:2.1;color:light-dark(#000,#fff)}
+.dkp{font-family:'Scheherazade New','Amiri',var(--af),serif;direction:rtl;text-align:right;font-size:clamp(20px,4.6vw,26px);line-height:2;margin:4px 0}
+.dkl{margin:6px 0;line-height:1.7}
+.dkt{margin:8px 0 0;color:var(--mut);line-height:1.7}
 </style>
 <nav class="sub" id="subT" hidden aria-label="Amalan harian"><a href="#bacaan" data-s="bacaan">Bacaan Harian</a><a href="#dhuha" data-s="dhuha">Dhuha</a><a href="#pr" data-s="pr">PR Harian</a><a href="#tahajud" data-s="tahajud">Tahajud</a></nav>
+<nav class="sub" id="subL" hidden aria-label="Lain lain"><a href="#doakes" data-s="doakes">Doa Keselamatan</a><a href="#karakter" data-s="karakter">29 Karakter Luhur</a></nav>
 <main id="app"><div class="msg">Memuat…</div></main>
 
 <style>
@@ -1277,6 +1284,7 @@ async function renderPR(){const rid=routeSeq;
 
 // ---------- Sholat Dhuha ----------
 const HARIAN=['bacaan','dhuha','pr','tahajud'];
+const LAIN=['doakes','karakter'];
 async function renderDhuha(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
   const tg=store.get('dhtg','')||ymd(new Date()),t=pd(tg),isToday=tg===ymd(new Date());
@@ -1302,6 +1310,20 @@ async function renderDhuha(){const rid=routeSeq;
     app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===n));
     try{await ib('dhuha_set',{tanggal:tg,rakaat:n});toast(n?'Tersimpan: '+n+' rakaat':'Dibatalkan');renderDhuha()}
     catch(e){toast(e.message);renderDhuha()}});
+}
+
+// ---------- Doa Keselamatan dan Pengayoman ----------
+const DOAKES=[{"p": ["١– يا الله موداه-موداهان سلوروه جماعة دي بري أمان سلامة لانچار بركة،", "يا الله موداه-موداهان روماه-روماه جماعة، هارتا ميليك جماعة دان اوساها-اوساها جماعة دي بري أمان سلامة لانچار بركة،", "يا الله موداه-موداهان مسجد-مسجد جماعة دي بري أمان سلامة لانچار بركة،", "يا الله موداه-موداهان سموا حق ميليك سبيل الله، فوندوك-فوندوك، تمفات فنديديكان دالام جماعة دي بري أمان سلامة لانچار بركة.", "يا الله موداه-موداهان سموا اوساها جماعة، UB-UB جماعة، كوفراسي٢ جماعة، دي بري أمان سلامة لانچار برحاصل بركة."], "l": ["1 – Ya Allah, mudah-mudahan seluruh jamaah diberi aman, selamat, lancar, barokah.", "Ya Allah, mudah-mudahan rumah-rumah jamaah, harta milik jamaah dan usaha-usaha jamaah diberi aman, selamat, lancar, barokah.", "Ya Allah, mudah-mudahan masjid-masjid jamaah diberi aman, selamat, lancar, barokah.", "Ya Allah, mudah-mudahan semua hak milik sabilillah, pondok-pondok, tempat pendidikan dalam jamaah diberi aman, selamat, lancar, barokah.", "Ya Allah, mudah-mudahan semua usaha jamaah, UB-UB jamaah, koperasi-koperasi jamaah, diberi aman, selamat, lancar, berhasil, barokah."]}, {"p": ["٢– يا الله بريكانلاه كفدا بفاء إمام دان وكيل٢پا بسرتا سلوروه جماعة، واراس، صحة، قوة، سلامات، يوني، ويباوا، جايا، موليا، كايا، سوركا."], "l": ["2 – Ya Allah, berikanlah kepada Bapak Imam dan wakil-wakilnya beserta seluruh jamaah: waras, sehat, kuat, selamat, yuni, wibawa, jaya, mulia, kaya, surga."]}, {"ar": "٣– اَللّٰهُمَّ أَعِزَّ الْجَمَاعَةَ وَأَذِلَّ الْفِرْقَةَ الْكَفَرَةَ.", "arti": "Ya Allah, muliakanlah jamaah dan hinakanlah golongan-golongan yang kafir."}, {"ar": "٤– اَللّٰهُمَّ أَنْجِ أَئِمَّتَنَا، اَللّٰهُمَّ أَنْجِ جَمَاعَتَنَا، اَللّٰهُمَّ انْصُرْ أَئِمَّتَنَا، اَللّٰهُمَّ انْصُرْ جَمَاعَتَنَا، اَللّٰهُمَّ بَارِكْ أَئِمَّتَنَا، اَللّٰهُمَّ بَارِكْ جَمَاعَتَنَا، اَللّٰهُمَّ أَصْلِحْ أَئِمَّتَنَا، اَللّٰهُمَّ أَصْلِحْ جَمَاعَتَنَا، اَللّٰهُمَّ اشْفِ أَئِمَّتَنَا، اَللّٰهُمَّ اشْفِ جَمَاعَتَنَا، اَللّٰهُمَّ احْفَظْ أَئِمَّتَنَا، اَللّٰهُمَّ احْفَظْ جَمَاعَتَنَا.", "arti": "Ya Allah, selamatkanlah imam-imam kami, ya Allah selamatkanlah jamaah kami; ya Allah tolonglah imam-imam kami, ya Allah tolonglah jamaah kami; ya Allah berkahilah imam-imam kami, ya Allah berkahilah jamaah kami; ya Allah perbaikilah imam-imam kami, ya Allah perbaikilah jamaah kami; ya Allah sembuhkanlah imam-imam kami, ya Allah sembuhkanlah jamaah kami; ya Allah jagalah imam-imam kami, ya Allah jagalah jamaah kami."}, {"ar": "٥– اَللّٰهُمَّ نَجِّنَا وَأَهْلِيْنَا وَأَئِمَّتَنَا وَجَمَاعَتَنَا مِنَ الْقَوْمِ الظَّالِمِيْنَ وَأَعْمَالِهِمْ.", "arti": "Ya Allah, selamatkanlah kami, keluarga kami, imam-imam kami dan jamaah kami dari kaum yang dholim dan dari perbuatan-perbuatan mereka."}, {"ar": "٦– اَللّٰهُمَّ أَصْلِحْ لَنَا فِيْ أَئِمَّتِنَا وَجَمَاعَتِنَا وَأَهْلِيْنَا وَأَزْوَاجِنَا وَذُرِّيَّاتِنَا وَأَمْوَالِنَا وَفِيْمَا رَزَقْتَنَا وَبَارِكْ لَنَا فِيْهِمْ فِي الدُّنْيَا وَالْآخِرَةِ.", "arti": "Ya Allah, perbaikilah bagi kami dalam imam-imam kami, jamaah kami, keluarga kami, istri-istri kami, anak keturunan kami, harta-harta kami dan dalam apa yang Engkau rizkikan kepada kami, dan berkahilah bagi kami pada mereka di dunia dan akhirat."}, {"ar": "٧– اَللّٰهُمَّ ثَبِّتْ جَمَاعَتَنَا عَلٰى دِيْنِكَ وَانْصُرْنَا عَلٰى مَنْ عَادَانَا، وَاشْدُدْ وَطْأَتَكَ عَلٰى مَنْ ظَلَمَنَا، وَاشْدُدْ وَطْأَتَكَ عَلٰى مَنْ أَفْسَدَنَا، وَاشْدُدْ وَطْأَتَكَ عَلٰى مَنْ خَانَنَا، وَاشْدُدْ وَطْأَتَكَ عَلٰى مَنْ بَغٰى عَلَيْنَا.", "arti": "Ya Allah, tetapkanlah jamaah kami atas agama-Mu, tolonglah kami atas orang yang memusuhi kami, keraskanlah siksa-Mu atas orang yang mendholimi kami, keraskanlah siksa-Mu atas orang yang merusak kami, keraskanlah siksa-Mu atas orang yang mengkhianati kami, dan keraskanlah siksa-Mu atas orang yang berbuat aniaya kepada kami."}];
+async function renderDoakes(){
+  const md=store.get('dkMode','latin');
+  const no=s=>{const m=s.match(/^([0-9\u0660-\u0669]+)\s*[–-]\s*/);return m?[m[1].replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632),s.slice(m[0].length)]:['',s]};
+  app.innerHTML=`<div class="ph"><div><h1>Doa Keselamatan dan Pengayoman</h1><p>Doa untuk keselamatan imam, jamaah, keluarga dan seluruh milik jamaah.</p></div></div>
+  <div class="seg" role="group" aria-label="Tulisan" style="margin:4px 0 14px"><button type="button" data-dk="latin" aria-pressed="${md==='latin'}">Latin</button><button type="button" data-dk="pegon" aria-pressed="${md==='pegon'}">Pegon</button></div>
+  ${DOAKES.map((it,i)=>{
+    if(it.ar){const [n,ar]=no(it.ar);return `<div class="box dkb"><div class="dkn">${n}</div><div class="dkar">${esc(ar)}</div><p class="dkt"><b>Artinya:</b> ${esc(it.arti)}</p></div>`}
+    const arr=md==='pegon'?it.p:it.l;const [n,first]=no(arr[0]);
+    return `<div class="box dkb"><div class="dkn">${n}</div>${[first,...arr.slice(1)].map(s=>md==='pegon'?`<p class="dkp">${esc(s)}</p>`:`<p class="dkl">${esc(s)}</p>`).join('')}</div>`}).join('')}`;
+  app.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{store.set('dkMode',b.dataset.dk);renderDoakes()});
 }
 
 // ---------- 29 Karakter Luhur ----------
@@ -1348,9 +1370,12 @@ async function route(){
   const hs=location.hash.slice(1),m=hs.match(/^(\d{1,3})(?:-(\d{1,3}))?(?:-(\d{1,3}))?$/);
   // halaman pertama = Dashboard; daftar surah di #quran, surah/ayat di #56 atau #56-92
   if(hs==='harian'){location.replace('#'+store.get('subH','bacaan'));return}
-  const tab=hs===''||hs==='masuk'||hs==='daftar'?'dasbor':['dasbor','bacaan','dhuha','utang','sukses','pr','tahajud','karakter','sodaqoh'].includes(hs)?hs:'quran';
+  if(hs==='lain'){location.replace('#'+store.get('subL','doakes'));return}
+  const tab=hs===''||hs==='masuk'||hs==='daftar'?'dasbor':['dasbor','bacaan','dhuha','utang','sukses','pr','tahajud','karakter','doakes','sodaqoh'].includes(hs)?hs:'quran';
   const grupH=HARIAN.includes(tab);if(grupH&&tok)store.set('subH',tab);
   $('#subT').hidden=!(grupH&&tok);document.querySelectorAll('#subT a').forEach(a=>a.classList.toggle('on',a.dataset.s===tab));
+  const grupL=LAIN.includes(tab);if(grupL&&tok)store.set('subL',tab);
+  $('#subL').hidden=!(grupL&&tok);document.querySelectorAll('#subL a').forEach(a=>a.classList.toggle('on',a.dataset.s===tab));
   if(!m&&document.body.classList.contains('fokus'))fokus(false);
   setTimeout(jalan,0);
   const diSurah=!!(m&&+m[1]>=1&&+m[1]<=114&&tok);$('#bingkai').hidden=!diSurah;document.body.classList.toggle('baca',diSurah);
@@ -1358,11 +1383,11 @@ async function route(){
   if(!masuk){nav.hidden=true;$('#fab').hidden=true;document.title="Masuk — Kegiatan Rutin Jama'ah";scrollTo(0,0);return renderAuth()}
   syncTanda();
   getInfo().then(i=>{const a=document.querySelector('#tabs a[data-t="sodaqoh"]');if(a)a.hidden=i.pengaturan.sodaqoh_aktif==='0'}).catch(()=>{});
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===(grupH?'harian':tab)));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===(grupH?'harian':grupL?'lain':tab)));
   wFabUpdate(m);fabUpdate();tgChip();
   try{
-    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',bacaan:'Bacaan Harian',dhuha:'Sholat Dhuha',karakter:'29 Karakter Luhur',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',tahajud:'Tahajud',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
-      await ({dasbor:renderDasbor,bacaan:renderBacaan,dhuha:renderDhuha,karakter:renderKarakter,utang:renderUtang,sukses:renderSukses,pr:renderPR,tahajud:renderTahajud,sodaqoh:renderSodaqoh})[tab]();}
+    if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',bacaan:'Bacaan Harian',dhuha:'Sholat Dhuha',karakter:'29 Karakter Luhur',doakes:'Doa Keselamatan dan Pengayoman',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',tahajud:'Tahajud',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
+      await ({dasbor:renderDasbor,bacaan:renderBacaan,dhuha:renderDhuha,karakter:renderKarakter,doakes:renderDoakes,utang:renderUtang,sukses:renderSukses,pr:renderPR,tahajud:renderTahajud,sodaqoh:renderSodaqoh})[tab]();}
     else if(m&&+m[1]>=1&&+m[1]<=114)await renderSurah(+m[1],m[2]&&!m[3]?+m[2]:0);
     else{if(!list.length){app.innerHTML='<div class="msg">Gagal memuat daftar surah. Periksa koneksi internet lalu muat ulang.</div>';return}renderHome()}
   }catch(e){app.innerHTML='<div class="msg">'+esc(e.message&&!/^\d+$/.test(e.message)?e.message:'Gagal memuat data. Periksa koneksi internet lalu muat ulang.')+'</div>'}
