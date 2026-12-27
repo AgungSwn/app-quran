@@ -9,6 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'LPMQ Isep Misbah';src:local('LPMQ Isep Misbah'),url('LPMQ%20IsepMisbah.ttf') format('truetype'),url('LPMQIsepMisbah.ttf') format('truetype');font-display:swap}
+/* font yang sama dengan nama lain, khusus spasi antarkata (.sj): lihat fungsi arb */
+@font-face{font-family:'LPMQ Spasi';src:local('LPMQ Isep Misbah'),url('LPMQ%20IsepMisbah.ttf') format('truetype'),url('LPMQIsepMisbah.ttf') format('truetype');font-display:swap}
+.sj{font-family:'LPMQ Spasi',var(--af)}
 :root{color-scheme:light dark;--kt:light-dark(#fffdfe,#231a20);--kt2:light-dark(#fbf3f8,#2a1f27);--bk:light-dark(#e3a6c6,#b4708f);--bk2:light-dark(#f2d6e5,#4a3340);--tinta:light-dark(#1d1220,#f6eaf0);--lat2:light-dark(#c23a86,#f2a3cc);--tr2:light-dark(#5b4a55,#d6c4cd);--kep:light-dark(#f8d3e6,#4a2a3c);--kepTx:light-dark(#8a1d5e,#fbd9ea);--garis:light-dark(#efcadd,#4a3340);--edge:light-dark(#efe7ec,#0c080a);--head:light-dark(#ffffff,#1d141a);--body:light-dark(#f9f4f7,#140e12);--bg:light-dark(#ffffff,#1b1318);--soft:light-dark(#fbf5f8,#21171d);--ink:light-dark(#1d2423,#e8eeec);--mut:light-dark(#6b7573,#9aa7a4);--line:light-dark(#efe4ea,#33252d);--pri:#d60080;--pri2:light-dark(#fce4f1,#3a1229);--gold:#b8874a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -539,8 +542,14 @@ function juzUpdate(){const el=$('#juz'),hj=$('#hJuz');if(!cur||nav.hidden||!/^#\
   el.textContent=hj.textContent='Juz '+juzDari(cur.nomor,a)}
 let juzRaf=0;addEventListener('scroll',()=>{if(!juzRaf)juzRaf=requestAnimationFrame(()=>{juzRaf=0;juzUpdate()})},{passive:true});
 // kata terakhir ayat + tanda ayat dibungkus jadi satu, supaya tanda ayat tidak turun sendirian ke baris berikutnya
-function ekor(t,tanda){t=String(t).trim();const i=t.lastIndexOf(' ');
-  return (i>0?esc(t.slice(0,i))+' ':'')+'<span class="nb">'+esc(i>0?t.slice(i+1):t)+'\u00a0'+tanda+'</span>'}
+function ekor(t,tanda){const k=kataArab(t),akhir=k.pop();
+  return k.map(x=>x+SPASI).join('')+'<span class="nb">'+akhir+'\u00a0'+tanda+'</span>'}
+// Chrome bisa salah memotong baris huruf LPMQ: huruf di awal baris hilang dan huruf di akhir baris dobel (mis. 40:10).
+// Karena itu spasi antarkata dipisah dari teksnya (.sj), dan tanda waqaf yang ditulis setelah spasi ditempel ke kata sebelumnya.
+// Nun wiqayah (U+06E8) milik kata sesudahnya, jadi kedua katanya tidak dipisah.
+const SPASI='<span class="sj"> </span>',nb=x=>'<span class="nb">'+x+'</span>';
+const kataArab=t=>esc(String(t).trim()).split(/ +(?=[^ \p{M}])/u).map(k=>/ \p{M}*\u06e8/u.test(k)?nb(k):k.replace(/[^ ]+(?: +\p{M}+)+(?=(.?))/gu,(m,lanjut)=>nb(m)+(lanjut?'<wbr>':'')));
+const arb=t=>kataArab(t).join(SPASI);
 async function renderSurah(no,ayat,tenang){const rid=routeSeq;
   nav.hidden=false;
   if(!cache[no]){app.innerHTML='<div class="msg">Memuat surah…</div>';cache[no]=await getJSON(API+'/surat/'+no)}if(rid!==routeSeq)return;
@@ -1267,7 +1276,7 @@ async function renderPR(){const rid=routeSeq;
   <div class="box" style="padding:4px 8px">${inf.pr.map(p=>{const x=PR13[p.no-1]||{};return `<div class="pri${done.has(p.no)?' ok':''}"><span class="n">${p.no}</span>
     <button class="prt" data-op="${p.no}" aria-expanded="false"><span>${esc(p.nama)}</span><small>${x.kali?esc(x.kali)+' · ':''}<i>lihat bacaan ▾</i></small></button>
     <input type="checkbox" data-no="${p.no}" aria-label="Sudah: ${esc(p.nama)}"${done.has(p.no)?' checked':''}>
-    ${x.arab?`<div class="prd" hidden><div class="ar2">${esc(x.arab)}</div>${x.rw?`<div class="rw">(${esc(x.rw)})</div>`:''}<p class="lat">${esc(x.lat)}</p><p>${esc(x.arti)}</p>${x.ket?`<p class="kt"><b>Keterangan:</b> ${esc(x.ket)}</p>`:''}</div>`:''}</div>`}).join('')}</div>
+    ${x.arab?`<div class="prd" hidden><div class="ar2">${arb(x.arab)}</div>${x.rw?`<div class="rw">(${esc(x.rw)})</div>`:''}<p class="lat">${esc(x.lat)}</p><p>${esc(x.arti)}</p>${x.ket?`<p class="kt"><b>Keterangan:</b> ${esc(x.ket)}</p>`:''}</div>`:''}</div>`}).join('')}</div>
   <p class="note">Doa-doa ini sebaiknya dikaji bersama guru (mubaligh/mubalighot) supaya amalannya sah dan tidak salah tafsir.</p>`;
   bindOut();
   $('#pPrev').onclick=()=>{store.set('prtg',ymd(addD(t,-1)));renderPR()};
@@ -1320,7 +1329,7 @@ async function renderDoakes(){
   app.innerHTML=`<div class="ph"><div><h1>Doa Keselamatan dan Pengayoman</h1><p>Doa untuk keselamatan imam, jamaah, keluarga dan seluruh milik jamaah.</p></div></div>
   <div class="seg" role="group" aria-label="Tulisan" style="margin:4px 0 14px"><button type="button" data-dk="latin" aria-pressed="${md==='latin'}">Latin</button><button type="button" data-dk="pegon" aria-pressed="${md==='pegon'}">Pegon</button></div>
   ${DOAKES.map((it,i)=>{
-    if(it.ar){const [n,ar]=no(it.ar);return `<div class="box dkb"><div class="dkn">${n}</div><div class="dkar">${esc(ar)}</div><p class="dkt"><b>Artinya:</b> ${esc(it.arti)}</p></div>`}
+    if(it.ar){const [n,ar]=no(it.ar);return `<div class="box dkb"><div class="dkn">${n}</div><div class="dkar">${arb(ar)}</div><p class="dkt"><b>Artinya:</b> ${esc(it.arti)}</p></div>`}
     const arr=md==='pegon'?it.p:it.l;const [n,first]=no(arr[0]);
     return `<div class="box dkb"><div class="dkn">${n}</div>${[first,...arr.slice(1)].map(s=>md==='pegon'?`<p class="dkp">${esc(s)}</p>`:`<p class="dkl">${esc(s)}</p>`).join('')}</div>`}).join('')}`;
   app.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{store.set('dkMode',b.dataset.dk);renderDoakes()});
