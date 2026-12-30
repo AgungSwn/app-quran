@@ -355,9 +355,17 @@ body.baca main{padding-bottom:90px}
 .tkl{display:grid;gap:4px;font-size:14px;font-weight:600;margin:0 0 12px}.tkw{display:grid;grid-template-columns:3fr 2fr;gap:8px}
 .tkr{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin-top:12px}.tkr b{text-align:right}.tkr span{color:var(--mut)}
 .tka{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#tkPi{position:relative}.tkx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:var(--mut);cursor:pointer}
+.tkt{display:flex;justify-content:center;gap:8px;margin-top:14px}.tkt i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tkt i.on{background:var(--pri)}
+.igt{display:grid;gap:8px;margin-top:16px;text-align:left}.igt>div{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:14px}
+.igt small{color:var(--mut);font-size:12px;grid-column:1}.igt span{grid-row:1/3;grid-column:2;color:var(--pri);font-weight:700;font-size:13px;white-space:nowrap}
+/* tombol target: warna soft dengan ikon */
+.sbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:1.5px solid light-dark(#f3b3d5,#7d3a5c);border-radius:14px;background:linear-gradient(180deg,light-dark(#fff0f8,#4a1d36),light-dark(#fbd9ea,#3a1229));color:light-dark(#a3005f,#ffc4e1);font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(214,0,128,.12)}
+.sbtn:active{transform:translateY(1px);box-shadow:none}.sbtn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}.sbtn .ic{width:18px;height:18px;flex:none}
+.sbtn.adabaru{box-shadow:0 0 0 4px var(--pri2)}.sbtn.lebar{width:100%}
 /* label "Ada yang baru" menempel di pojok tombol */
 .adabaru{position:relative;overflow:visible;box-shadow:0 0 0 4px var(--pri2)}
-.adabaru>i{position:absolute;top:-13px;right:-10px;padding:2px 9px;border-radius:99px;background:#ffd24d;color:#4a2a00;font:700 11px/1.5 "Poppins",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2);animation:adabaru 1.6s ease-in-out infinite}
+.adabaru>i{position:absolute;top:-13px;right:-6px;padding:2px 9px;border-radius:99px;background:#ffd24d;color:#4a2a00;font:700 11px/1.5 "Poppins",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2);animation:adabaru 1.6s ease-in-out infinite}
 @keyframes adabaru{50%{transform:scale(1.08)}}
 details.tkd{border-top:1px solid var(--line);padding:12px 0}details.tkd:first-child{border-top:0;padding-top:0}
 .tkd summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}.tkd summary::-webkit-details-marker{display:none}
@@ -843,7 +851,7 @@ function daftarTarget(){
   const urut=[...tks].sort((a,b)=>kel(a)-kel(b)||(kel(a)===2?new Date(b.akhir)-new Date(a.akhir):new Date(a.mulai)-new Date(b.mulai)));
   return urut.map((t,i)=>{const k=kel(t),st=t.terbaca>=t.kali*NA?'Tercapai':k===0?'Sedang berjalan':k===1?'Mulai '+waktuTx(new Date(t.mulai)):'Sudah berakhir';
     return `<details class="tkd"${i===0&&k<2?' open':''}><summary><span><b>${esc(t.nama)}</b><small>${t.kali}× khatam · ${st}</small></span></summary>${kartuTarget(t,false,true)}</details>`}).join('')
-    +`<div class="tka" style="border-top:1px solid var(--line);padding-top:22px;margin-top:0">${tblTarget('btn','+ Tambah target')}</div>`}
+    +`<div class="tka" style="border-top:1px solid var(--line);padding-top:22px;margin-top:0">${tblTarget('sbtn lebar','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Tambah target')}</div>`}
 function kartuTarget(t,tutup=false,tanpaNama=false){
   if(!hurufK)return `<b>${esc(t.nama)}</b><p class="note">Hitungan gagal dimuat. Periksa koneksi internet lalu muat ulang.</p>`;
   const h=hitungT(t),hr=Math.floor(h.hari+1e-6),jm=Math.round((h.hari-hr)*24),lama=[hr?hr+' hari':'',jm>0?jm+' jam':''].filter(Boolean).join(' ');
@@ -856,7 +864,7 @@ function kartuTarget(t,tutup=false,tanpaNama=false){
    :h.belum?`<p class="note" style="margin:12px 0 0">Hitungan dimulai ${waktuTx(new Date(t.mulai))}.</p>`
    :`<div class="tkr"><span>${h.lewat?'Masa target':'Seharusnya'}</span><b>${h.lewat?'sudah berakhir':h.idx?esc(posTx(h.idx))+(t.kali>1?` <small style="font-weight:400">(khatam ke-${h.khatamKe})</small>`:''):'baru dimulai'}</b><span>Bacaan Anda</span><b>${esc(posTx(t.posisi))}</b>
     <span>Selisih</span><b style="color:var(--pri)">${h.selisih<0?`kurang ${angka(-h.selisih)} ayat`:h.selisih?`lebih ${angka(h.selisih)} ayat`:'tepat sesuai target'}</b></div>`}
-  <div class="tka">${h.selesai||h.lewat||h.belum?'':`<a class="pbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="${lanjutT(t)}" data-tktutup>Lanjut baca</a>`}<button type="button" class="btn" data-tkset="${t.id}">Ubah target</button>${tutup?'<button type="button" class="btn" data-tktutup>Tutup</button>':''}</div>`}
+  <div class="tka">${h.selesai||h.lewat||h.belum?'':`<a class="pbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="${lanjutT(t)}" data-tktutup>Lanjut baca</a>`}<button type="button" class="sbtn" data-tkset="${t.id}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Ubah target</button>${tutup?'<button type="button" class="btn" data-tktutup>Tutup</button>':''}</div>`}
 const tkTutup=()=>['tkS','tkH','tkP'].forEach(i=>$('#'+i).hidden=true);
 document.addEventListener('click',e=>{const st=e.target.closest('[data-tkset]');if(st){tkTutup();formTarget(tks.find(t=>t.id===+st.dataset.tkset)||null)}else if(e.target.closest('[data-tktutup]'))tkTutup()});
 function formTarget(pakai){
@@ -889,23 +897,78 @@ function formTarget(pakai){
       tkTutup();$('#tkHi').innerHTML=kartuTarget(tks.find(t=>t.id===j.id),true);$('#tkH').hidden=false;tkSegar()}
     catch(x){er.textContent=x.message}go.disabled=false}}
 const tkSegar=()=>{if(/^#(|dasbor|sukses)$/.test(location.hash||'#'))route()};
+// ---------- halaman 2 popup: hitung mundur Ramadhan & ibadah terdekat ----------
+// Awal bulan Hijriah menurut kalender Kemenag (cocok dengan hari libur SKB 3 Menteri 2027). Lewat dari daftar ini dipakai
+// kalender Umm al-Qura dari browser. 1 Ramadhan selalu mengikuti pengaturan pengurus.
+const AWAL_HJ=[['2026-12-10',7],['2027-01-09',8],['2027-02-08',9],['2027-03-10',10],['2027-04-08',11],['2027-05-08',12],['2027-06-06',1],['2027-07-06',2],['2027-08-04',3],['2027-09-02',4],['2027-10-02',5],['2027-10-31',6],['2027-11-30',7],['2027-12-29',8],['2028-01-28',0]];
+const selisihHari=(a,b)=>Math.round((Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/864e5);
+let fmtHj=null;
+function hijriah(d,rmd){ // {h: tanggal, b: bulan 1..12}; rmd = 1 Ramadhan dari pengaturan
+  if(rmd){const n=selisihHari(d,rmd);if(n>=0&&n<29)return {h:n+1,b:9};
+    // sesaat sebelum 1 Ramadhan pasti masih Sya'ban, walau tanggal di pengaturan digeser
+    if(n<0&&n>=-3){const x=hijriah(addD(d,-3));return x.b===8?{h:Math.min(30,x.h+3),b:8}:{h:30+n+1,b:8}}}
+  for(let i=AWAL_HJ.length-2;i>=0;i--){const n=selisihHari(d,pd(AWAL_HJ[i][0]));if(n>=0&&selisihHari(d,pd(AWAL_HJ[i+1][0]))<0)return {h:n+1,b:AWAL_HJ[i][1]}}
+  fmtHj=fmtHj||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'});
+  const q={};fmtHj.formatToParts(d).forEach(x=>q[x.type]=+x.value);return {h:q.day,b:q.month}}
+// Hari yang tidak disarankan puasa sunnah: Ramadhan, Idul Fitri, Idul Adha & Tasyrik (masing-masing ditambah sehari
+// untuk berjaga-jaga kalau penetapannya bergeser), serta 2 hari terakhir sebelum Ramadhan.
+const bolehPuasa=(d,rmd)=>{const {h,b}=hijriah(d,rmd);return !(b===9||b===10&&h<=2||b===12&&h>=10&&h<=14||hijriah(addD(d,1),rmd).b===9||hijriah(addD(d,2),rmd).b===9)};
+function ibadahDekat(now,rmd){
+  const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),magrib=now>=terbenam(now),ada={};
+  const tambah=(k,nama,i,ket)=>{if(!ada[k])ada[k]={nama,i,ket}};
+  const rentang=(i,syarat)=>{let j=i;while(syarat(j+1))j++;const a=addD(t0,i),z=addD(t0,j);return i===j?fmt(a):fmt(a)+' sampai '+fmt(z)};
+  // setelah Maghrib, puasa dan Jumat hari ini sudah lewat
+  for(let i=magrib?1:0;i<=45;i++){const d=addD(t0,i),{h,b}=hijriah(d,rmd),w=d.getDay(),puasa=bolehPuasa(d,rmd);
+    if(puasa){
+      if(w===1||w===4)tambah('sk','Puasa '+HARI[w],i,fmt(d));
+      if(h>=13&&h<=15)tambah('bidh','Puasa Ayyamul Bidh',i,rentang(i,j=>{const x=hijriah(addD(t0,j),rmd);return x.b===b&&x.h>=13&&x.h<=15&&bolehPuasa(addD(t0,j),rmd)}));
+      if(b===12&&h===9)tambah('arafah','Puasa Arafah',i,fmt(d));
+      if(b===1&&(h===9||h===10))tambah('asyura',"Puasa Tasu'a & Asyura",i,rentang(i,j=>{const x=hijriah(addD(t0,j),rmd);return x.b===1&&(x.h===9||x.h===10)}));
+      if(b===10)tambah('syawal','Puasa 6 hari Syawal',i,'Sampai akhir bulan Syawal')}
+    if(w===5)tambah('kahfi','Baca Al-Kahfi',i,"Malam Jum'at sampai "+fmt(d)+' sebelum Maghrib');
+    if(b===9&&h>=20)tambah('malam10',"I'tikaf 10 malam terakhir",h===20?i:0,h===20?'Mulai malam ke-21, '+fmt(d):'Sampai akhir Ramadhan');
+    if(b===10&&h===1)tambah('fitri','Sholat Idul Fitri',i,fmt(d)+' (perkiraan)');
+    if(b===12&&h===10)tambah('adha','Sholat Idul Adha & qurban',i,fmt(d)+' (perkiraan)')}
+  return Object.values(ada).sort((a,b)=>a.i-b.i).slice(0,4)}
+function halIngat(now,peng){
+  const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),atur=/^\d{4}-\d\d-\d\d$/.test(peng.ramadhan_mulai||'')?pd(peng.ramadhan_mulai):null;
+  let r=atur,th=peng.ramadhan_tahun?' '+peng.ramadhan_tahun+' H':'',n=r?selisihHari(r,t0):-99;
+  const hari=hijriah(t0,atur),di=hari.b===9;
+  // Ramadhan di pengaturan sudah lewat: cari yang berikutnya
+  if(!di&&n<=0){for(n=1;n<400;n++)if(hijriah(addD(t0,n),atur).b===9)break;r=addD(t0,n);th=''}
+  const atas=di?`<p class="note" style="margin:0;font-size:15px">Ramadhan hari ke</p><div class="big" style="font-size:64px">${hari.h}</div><p style="font-weight:700;font-size:18px;margin:8px 0 0">Semangat menuntaskan ibadah!</p>`
+    :`<p style="margin:0;font-weight:700;font-size:20px">Ramadhan kurang</p><div class="big" style="font-size:72px;margin:4px 0">${n}</div><p style="margin:0;font-weight:700;font-size:20px">hari lagi</p><p class="note" style="margin:6px 0 0">1 Ramadhan${esc(th)}: ${fmt(r)} (perkiraan)</p>`;
+  const L=ibadahDekat(now,atur);
+  return atas+`<div class="igt"><b style="font-size:14px">Ibadah terdekat</b>${L.map(x=>`<div><b>${esc(x.nama)}</b><small>${esc(x.ket)}</small><span>${x.i===0?'Hari ini':x.i===1?'Besok':x.i+' hari lagi'}</span></div>`).join('')}</div>`}
 // popup saat aplikasi dibuka: sekali setiap dibuka, tidak berulang saat pindah menu
 async function popTarget(){
   if(tkPop||!tok)return;tkPop=true;
-  try{await muatHuruf()}catch(e){tkPop=false;return}
+  let peng={};
+  try{[peng]=await Promise.all([getInfo().then(x=>x.pengaturan||{}),muatHuruf()])}catch(e){tkPop=false;return}
   const buka=()=>{if(!tok)return;
     // tunggu kalau ada jendela lain (mis. lengkapi data diri)
     if(!list.length||[...document.querySelectorAll('.sheet')].some(x=>!x.hidden)){setTimeout(buka,1500);return}
     const kecil=x=>`<p class="note" style="margin:0 0 6px;font-size:14px">${x}</p>`,besar=x=>`<div style="font-size:26px;font-weight:700;color:var(--pri);line-height:1.25">${x}</div>`,tebal=x=>`<p style="font-weight:700;font-size:18px;margin:10px 0 14px">${x}</p>`;
-    const tb=(a,n)=>`<div style="display:grid;gap:10px;margin-top:22px">${a}<button type="button" class="btn" style="justify-content:center" data-tktutup>${n}</button></div>`;
-    let isi;const tk=tkJalan();
-    if(!tks.length)isi=besar('Yuk, isi target khatam dulu')+`<p class="note" style="font-size:14px;margin:10px 0 0">Tentukan berapa kali khatam serta waktu mulai dan berakhirnya. Aplikasi akan menghitung posisi yang seharusnya sudah dicapai.</p>`+tb(tblTarget('pbtn','Set target khatam'),'Nanti');
-    else{if(!tk)return;const h=hitungT(tk);if(h.selesai||!h.idx)return;
+    const tb=x=>`<div style="display:grid;gap:10px;margin-top:22px">${x}</div>`,ke2='<button type="button" class="btn" style="justify-content:center" data-hal="1">Berikutnya ›</button>';
+    // halaman 1: posisi target yang sedang berjalan (atau ajakan mengisi target)
+    let satu='';const tk=tkJalan(),h=tk&&hitungT(tk);
+    if(!tks.length)satu=besar('Yuk, isi target khatam dulu')+`<p class="note" style="font-size:14px;margin:10px 0 0">Tentukan berapa kali khatam serta waktu mulai dan berakhirnya. Aplikasi akan menghitung posisi yang seharusnya sudah dicapai.</p>`+tb(tblTarget('pbtn','Set target khatam')+ke2);
+    else if(h&&!h.selesai&&h.idx){
       const p=posDari(h.idx),anda=kecil('Bacaan Anda: '+(tk.posisi?'Surat '+esc(posTx(tk.posisi)):'belum mulai')),
-        lanjut=`<a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="${lanjutT(tk)}" data-tktutup>Lanjut baca</a>`,ke=tk.kali>1?kecil('khatam ke-'+h.khatamKe):'',nm=`<p style="margin:0 0 8px"><span class="juz">${esc(tk.nama)}</span></p>`;
-      isi=nm+(h.selisih<0?kecil('Seharusnya saat ini sudah sampai')+besar(`Surat ${esc(namaSurat(p[0]))}<br>ayat ${p[1]}`)+ke+tebal('Ayo semangat!')+anda+tb(lanjut,'Nanti')
-        :besar('Alhamdulillah')+tebal('Bacaan Anda sudah sesuai target saat ini. Pertahankan!')+kecil(`Target saat ini: Surat ${esc(namaSurat(p[0]))} ayat ${p[1]}`)+ke+anda+tb(lanjut,'Tutup'))}
-    $('#tkPi').innerHTML=isi;$('#tkP').hidden=false};
+        lanjut=`<a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="${lanjutT(tk)}" data-tktutup>Lanjut baca</a>`,ke=tk.kali>1?kecil('khatam ke-'+h.khatamKe):'';
+      satu=`<p style="margin:0 0 8px"><span class="juz">${esc(tk.nama)}</span></p>`+(h.selisih<0?kecil('Seharusnya saat ini sudah sampai')+besar(`Surat ${esc(namaSurat(p[0]))}<br>ayat ${p[1]}`)+ke+tebal('Ayo semangat!')
+        :besar('Alhamdulillah')+tebal('Bacaan Anda sudah sesuai target saat ini. Pertahankan!')+kecil(`Target saat ini: Surat ${esc(namaSurat(p[0]))} ayat ${p[1]}`)+ke)+anda+tb(lanjut+ke2)}
+    // halaman 2: Ramadhan & ibadah terdekat (selalu ada)
+    const dua2=halIngat(new Date(),peng)+tb('<button type="button" class="pbtn" data-tktutup>Tutup</button>'+(satu?'<button type="button" class="btn" style="justify-content:center" data-hal="0">‹ Kembali</button>':''));
+    const hal=satu?[satu,dua2]:[dua2],P=$('#tkPi');
+    P.innerHTML='<button type="button" class="tkx" aria-label="Tutup" data-tktutup>×</button>'+hal.map((x,i)=>`<div data-isi${i?' hidden':''}>${x}</div>`).join('')+(hal.length>1?'<div class="tkt" aria-hidden="true"><i class="on"></i><i></i></div>':'');
+    const ke=n=>{if(n<0||n>=hal.length)return;P.querySelectorAll('[data-isi]').forEach((x,i)=>x.hidden=i!==n);P.querySelectorAll('.tkt i').forEach((x,i)=>x.classList.toggle('on',i===n));P.scrollTop=0;kini=n};
+    let kini=0,x0=null,y0=0;
+    P.querySelectorAll('[data-hal]').forEach(b=>b.onclick=()=>ke(+b.dataset.hal));
+    // bisa juga digeser kiri/kanan
+    P.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+    P.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(dy))ke(kini+(dx<0?1:-1))};
+    $('#tkP').hidden=false};
   buka()}
 // aplikasi yang lama di latar belakang (30 menit lebih) dianggap dibuka lagi
 document.addEventListener('visibilitychange',async()=>{
@@ -1218,6 +1281,9 @@ async function renderDasbor(){const rid=routeSeq;
     <div class="dm"><span>${fmt(hari)}</span>${diRamadhan?`<span class="chip">Ramadhan hari ke-${hariKe}</span>`:keR>0?`<span class="chip">${keR} hari lagi Ramadhan ${THH(d.tahun)}</span>`:''}</div>
   </section>
 
+  <h2 class="ds">Target khatam</h2>
+  <div class="box">${daftarTarget()}</div>
+
   <h2 class="ds">Hari ini</h2>
   <div class="dl">
     ${baris(bacaHref,'quran',"Baca Al-Qur'an",bacaKet,L.hari_ini||0,'ayat',L.hari_ini>0,null)}
@@ -1246,9 +1312,6 @@ async function renderDasbor(){const rid=routeSeq;
     <div class="wk">${seri.map((x,i)=>`<div class="${i===6?'sel':''}"><i style="height:${Math.max(3,x.n/13*70)}px"></i><span>${x.n}</span><span>${i===6?'Ini':HARI[x.t.getDay()].slice(0,3)}</span></div>`).join('')}</div>
     <p class="note" style="margin:6px 0 0">Batang = jumlah PR yang dicentang per hari.</p>
   </div>
-
-  <h2 class="ds">Target khatam</h2>
-  <div class="box">${daftarTarget()}</div>
 
   <h2 class="ds">5 Sukses Ramadhan ${THH(d.tahun)}</h2>
   <div class="dl">
