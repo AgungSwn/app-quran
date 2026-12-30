@@ -355,6 +355,10 @@ body.baca main{padding-bottom:90px}
 .tkl{display:grid;gap:4px;font-size:14px;font-weight:600;margin:0 0 12px}.tkw{display:grid;grid-template-columns:3fr 2fr;gap:8px}
 .tkr{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin-top:12px}.tkr b{text-align:right}.tkr span{color:var(--mut)}
 .tka{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+/* label "Ada yang baru" menempel di pojok tombol */
+.adabaru{position:relative;overflow:visible;box-shadow:0 0 0 4px var(--pri2)}
+.adabaru>i{position:absolute;top:-13px;right:-10px;padding:2px 9px;border-radius:99px;background:#ffd24d;color:#4a2a00;font:700 11px/1.5 "Poppins",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2);animation:adabaru 1.6s ease-in-out infinite}
+@keyframes adabaru{50%{transform:scale(1.08)}}
 details.tkd{border-top:1px solid var(--line);padding:12px 0}details.tkd:first-child{border-top:0;padding-top:0}
 .tkd summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}.tkd summary::-webkit-details-marker{display:none}
 .tkd summary>span:first-child{flex:1}.tkd summary small{display:block;font-size:13px;color:var(--mut)}.tkd summary::after{content:'›';font-size:22px;color:var(--mut);transition:transform .15s}.tkd[open] summary::after{transform:rotate(90deg)}
@@ -827,16 +831,19 @@ function hitungT(t,kini=Date.now()){
   return {menit:semua/((a-m)/6e4),hari:(a-m)/864e5,semua,harus,idx:harus?(t.awal+harus-1)%NA+1:0,selisih:t.terbaca-harus,
     khatamKe:harus?Math.floor((harus-1)/NA)+1:1,selesai:t.terbaca>=t.kali*NA,belum:kini<m,lewat:kini>=a}}
 const lanjutT=t=>'#'+(t.posisi?berikut(...posDari(t.posisi)):[1,1]).join('-');
+// label "Ada yang baru" di tombol Set target, hilang sendiri setelah 31 Januari 2027
+const adaBaru=()=>Date.now()<+new Date('2027-02-01T00:00:00+07:00');
+const tblTarget=(kelas,teks)=>`<button type="button" class="${kelas}${adaBaru()?' adabaru':''}" data-tkset>${teks}${adaBaru()?'<i>Ada yang baru</i>':''}</button>`;
 // masa target tidak bertumpuk, jadi paling banyak satu yang sedang berjalan
 const tkJalan=()=>tks.find(t=>new Date(t.mulai)<=Date.now()&&new Date(t.akhir)>Date.now())||null;
 function daftarTarget(){
-  if(!tks.length)return `<b>Target khatam</b><p class="note" style="margin:4px 0 0">Belum ada target khatam. Isi nama target, berapa kali khatam, serta waktu mulai dan berakhirnya.</p><div class="tka"><button type="button" class="pbtn" data-tkset>Set target khatam</button></div>`;
+  if(!tks.length)return `<b>Target khatam</b><p class="note" style="margin:4px 0 0">Belum ada target khatam. Isi nama target, berapa kali khatam, serta waktu mulai dan berakhirnya.</p><div class="tka" style="margin-top:24px">${tblTarget('pbtn','Set target khatam')}</div>`;
   // urutan: sedang berjalan, akan datang, lalu yang sudah berakhir (terbaru dulu)
   const n=Date.now(),kel=t=>new Date(t.akhir)<=n?2:new Date(t.mulai)>n?1:0;
   const urut=[...tks].sort((a,b)=>kel(a)-kel(b)||(kel(a)===2?new Date(b.akhir)-new Date(a.akhir):new Date(a.mulai)-new Date(b.mulai)));
   return urut.map((t,i)=>{const k=kel(t),st=t.terbaca>=t.kali*NA?'Tercapai':k===0?'Sedang berjalan':k===1?'Mulai '+waktuTx(new Date(t.mulai)):'Sudah berakhir';
     return `<details class="tkd"${i===0&&k<2?' open':''}><summary><span><b>${esc(t.nama)}</b><small>${t.kali}× khatam · ${st}</small></span></summary>${kartuTarget(t,false,true)}</details>`}).join('')
-    +`<div class="tka" style="border-top:1px solid var(--line);padding-top:14px;margin-top:0"><button type="button" class="btn" data-tkset>+ Tambah target</button></div>`}
+    +`<div class="tka" style="border-top:1px solid var(--line);padding-top:22px;margin-top:0">${tblTarget('btn','+ Tambah target')}</div>`}
 function kartuTarget(t,tutup=false,tanpaNama=false){
   if(!hurufK)return `<b>${esc(t.nama)}</b><p class="note">Hitungan gagal dimuat. Periksa koneksi internet lalu muat ulang.</p>`;
   const h=hitungT(t),hr=Math.floor(h.hari+1e-6),jm=Math.round((h.hari-hr)*24),lama=[hr?hr+' hari':'',jm>0?jm+' jam':''].filter(Boolean).join(' ');
@@ -890,9 +897,9 @@ async function popTarget(){
     // tunggu kalau ada jendela lain (mis. lengkapi data diri)
     if(!list.length||[...document.querySelectorAll('.sheet')].some(x=>!x.hidden)){setTimeout(buka,1500);return}
     const kecil=x=>`<p class="note" style="margin:0 0 6px;font-size:14px">${x}</p>`,besar=x=>`<div style="font-size:26px;font-weight:700;color:var(--pri);line-height:1.25">${x}</div>`,tebal=x=>`<p style="font-weight:700;font-size:18px;margin:10px 0 14px">${x}</p>`;
-    const tb=(a,n)=>`<div style="display:grid;gap:10px;margin-top:16px">${a}<button type="button" class="btn" style="justify-content:center" data-tktutup>${n}</button></div>`;
+    const tb=(a,n)=>`<div style="display:grid;gap:10px;margin-top:22px">${a}<button type="button" class="btn" style="justify-content:center" data-tktutup>${n}</button></div>`;
     let isi;const tk=tkJalan();
-    if(!tks.length)isi=besar('Yuk, isi target khatam dulu')+`<p class="note" style="font-size:14px;margin:10px 0 0">Tentukan berapa kali khatam serta waktu mulai dan berakhirnya. Aplikasi akan menghitung posisi yang seharusnya sudah dicapai.</p>`+tb('<button type="button" class="pbtn" data-tkset>Set target khatam</button>','Nanti');
+    if(!tks.length)isi=besar('Yuk, isi target khatam dulu')+`<p class="note" style="font-size:14px;margin:10px 0 0">Tentukan berapa kali khatam serta waktu mulai dan berakhirnya. Aplikasi akan menghitung posisi yang seharusnya sudah dicapai.</p>`+tb(tblTarget('pbtn','Set target khatam'),'Nanti');
     else{if(!tk)return;const h=hitungT(tk);if(h.selesai||!h.idx)return;
       const p=posDari(h.idx),anda=kecil('Bacaan Anda: '+(tk.posisi?'Surat '+esc(posTx(tk.posisi)):'belum mulai')),
         lanjut=`<a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="${lanjutT(tk)}" data-tktutup>Lanjut baca</a>`,ke=tk.kali>1?kecil('khatam ke-'+h.khatamKe):'',nm=`<p style="margin:0 0 8px"><span class="juz">${esc(tk.nama)}</span></p>`;
