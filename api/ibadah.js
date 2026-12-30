@@ -90,7 +90,8 @@ const aksi = {
     }
     const token = randomBytes(24).toString('hex');
     await sql`INSERT INTO sesi (token, jamaah_id) VALUES (${token}, ${j.id})`;
-    await sql`INSERT INTO harian (jamaah_id, tanggal) VALUES (${j.id}, ${hariIniWIB()}) ON CONFLICT DO NOTHING`;
+    await sql`INSERT INTO harian (jamaah_id, tanggal, waktu) VALUES (${j.id}, ${hariIniWIB()}, now())
+      ON CONFLICT (jamaah_id, tanggal) DO UPDATE SET waktu = now()`;
     const [jj] = await sql`SELECT gender, to_char(tgl_lahir,'YYYY-MM-DD') AS tgl_lahir FROM jamaah WHERE id = ${j.id}`;
     return { token, nama: j.nama, gender: jj.gender, tgl_lahir: jj.tgl_lahir };
   },
@@ -415,8 +416,9 @@ export default async function handler(req, res) {
     const f = aksi[b.aksi];
     if (!f) throw new Salah('Aksi tidak dikenal');
     const u = tanpaLogin.has(b.aksi) ? null : await siapa(req);
-    // catat hari aktif (sekali per hari per pengguna), dijalankan bersamaan dengan aksinya
-    const catatHari = u ? sql`INSERT INTO harian (jamaah_id, tanggal) VALUES (${u.id}, ${hariIniWIB()}) ON CONFLICT DO NOTHING` : null;
+    // catat hari aktif (satu baris per hari per pengguna, waktu = jam terakhir aktif), dijalankan bersamaan dengan aksinya
+    const catatHari = u ? sql`INSERT INTO harian (jamaah_id, tanggal, waktu) VALUES (${u.id}, ${hariIniWIB()}, now())
+      ON CONFLICT (jamaah_id, tanggal) DO UPDATE SET waktu = now()` : null;
     const hasil = await f(b, req, u);
     if (catatHari) await catatHari.catch(e => console.error(e));
     res.json({ ok: true, ...hasil });

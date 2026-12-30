@@ -80,9 +80,10 @@ async function statistik() {
         CASE WHEN j.tgl_lahir IS NULL THEN NULL ELSE date_part('year', age(${t}::date, j.tgl_lahir))::int END AS usia,
         to_char((j.dibuat AT TIME ZONE 'Asia/Jakarta')::date, 'YYYY-MM-DD') AS daftar,
         to_char(max(h.tanggal), 'YYYY-MM-DD') AS terakhir,
+        to_char((array_agg(h.waktu ORDER BY h.tanggal DESC))[1] AT TIME ZONE 'Asia/Jakarta', 'HH24:MI') AS jam,
         count(h.tanggal) FILTER (WHERE h.tanggal >= ${d7})::int AS aktif7
       FROM jamaah j LEFT JOIN harian h ON h.jamaah_id = j.id
-      GROUP BY j.id ORDER BY max(h.tanggal) DESC NULLS LAST, j.nama`,
+      GROUP BY j.id ORDER BY max(h.tanggal) DESC NULLS LAST, (array_agg(h.waktu ORDER BY h.tanggal DESC))[1] DESC NULLS LAST, j.nama`,
     sql`SELECT count(DISTINCT jamaah_id) FILTER (WHERE tanggal = ${t})::int AS hari_ini,
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7})::int AS h7,
       count(DISTINCT jamaah_id) FILTER (WHERE tanggal >= ${d7} AND item = 'kahfi')::int AS kahfi7,

@@ -174,7 +174,7 @@ function tampilU(){
   $('jmlU').textContent='('+daftarU.length+' orang)';tb.textContent='';$('kosongU').hidden=rows.length>0;
   const L=['Nama','L/P','Usia','Daftar','Terakhir aktif','Aktif 7 hari'];
   for(const u of rows){const tr=document.createElement('tr');
-    const isi=[u.nama,null,u.usia!=null?u.usia+' th':'—',tglS(u.daftar),lalu(u.terakhir),u.aktif7+' hari'];
+    const isi=[u.nama,null,u.usia!=null?u.usia+' th':'—',tglS(u.daftar),lalu(u.terakhir)+(u.jam?' '+u.jam:''),u.aktif7+' hari'];
     isi.forEach((v,i)=>{const td=document.createElement('td');td.dataset.l=L[i];if(i===2||i===5)td.className='r';
       if(i===1){const s=document.createElement('span');s.className='pill '+(u.gender||'x');s.textContent=u.gender||'—';td.append(s)}else td.textContent=v;tr.append(td)});
     tb.append(tr)}
