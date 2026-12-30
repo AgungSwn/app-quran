@@ -328,6 +328,9 @@ body.fokus main{padding-top:calc(max(8px,env(safe-area-inset-top)) + 64px)!impor
 :root{--hijau:light-dark(#0f766e,#11847a)}
 .akhir .apv{display:inline-block;margin-top:12px;color:var(--hijau);font-size:14px;text-decoration:none}
 .xfok{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:600;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* tanda ayat batas akhir baca */
+.batas .mark{color:var(--hijau);--kt:var(--hijau)}
+.batas .mark text{fill:#fff}
 .mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:var(--tinta);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:10px 0 4px;scroll-margin-top:130px}
 .nb{white-space:nowrap}
 .ma{border-radius:10px;transition:background .3s;scroll-margin-top:140px}
@@ -514,7 +517,14 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return (await r.json()).data}
 
 let fabOff=false;
+// tanda ayat batas akhir baca diberi warna khusus; hanya satu ayat, ikut pindah saat ayat lain ditandai
+function batasUpdate(){
+  const l=store.get('last',null),el=l&&cur&&l.no===cur.nomor?app.querySelector('#a'+l.ayat):null;
+  app.querySelectorAll('.batas').forEach(x=>{if(x!==el)x.classList.remove('batas')});
+  if(el)el.classList.add('batas');
+}
 function fabUpdate(){
+  batasUpdate();
   const l=store.get('last',null),f=$('#fab');
   if(!$('#wFab').hidden){f.hidden=true;return}
   // hanya di tab Al-Qur'an (daftar surah & halaman surah) dan saat sudah masuk
@@ -622,7 +632,7 @@ async function renderSurah(no,ayat,tenang){const rid=routeSeq;
    if(b){b.onclick=()=>{if(!f.hidden&&f.onclick)f.onclick();else location.hash='#bacaan'};
      // tombol melayang disembunyikan saat tombol selesai di akhir surat sudah terlihat
      if(window.IntersectionObserver)new IntersectionObserver(e=>f.classList.toggle('sembunyi',e[0].isIntersecting)).observe(b)}}
-  applySet();
+  applySet();batasUpdate();
   document.querySelectorAll('#nav [data-mode]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mode===(mus?'mushaf':'ayat'));b.onclick=()=>{if(b.dataset.mode===set.mode)return;set.mode=b.dataset.mode;applySet();
     // pertahankan posisi: ayat pertama yang terlihat
     let vis=0;for(const a of s.ayat){const el=$('#a'+a.nomorAyat);if(el&&el.getBoundingClientRect().bottom>150){vis=a.nomorAyat;break}}
@@ -816,7 +826,7 @@ function tgSelesai(t){
   store.set('tgt',null);if(tgObs){tgObs.disconnect();tgObs=null}$('#tgC').hidden=true;app.style.paddingBottom='';
   const p=posDari(t.akhir);
   $('#tgDTx').textContent=`Anda sudah membaca ${t.akhir-t.mulai} ayat, sampai ${posLabel(t.akhir)}.`;$('#tgD').hidden=false;
-  $('#tgDMark').onclick=()=>{$('#tgD').hidden=true;if(!p)return;store.set('last',{no:p[0],nama:namaSurat(p[0]),ayat:p[1]});
+  $('#tgDMark').onclick=()=>{$('#tgD').hidden=true;if(!p)return;store.set('last',{no:p[0],nama:namaSurat(p[0]),ayat:p[1]});fabUpdate();
     ib('tandai',{surat:p[0],ayat:p[1]}).then(j=>{tks=j.targets||[];return j}).then(j=>toast('Ditandai: '+namaSurat(p[0])+' ayat '+p[1]+(j.ramadhan?' · dihitung untuk khatam Ramadhan':''))).catch(x=>toast('Ditandai di HP ini, gagal simpan ke akun: '+x.message))};
   $('#tgDX').onclick=()=>$('#tgD').hidden=true;
 }
