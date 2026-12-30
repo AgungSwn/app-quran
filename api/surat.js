@@ -4,6 +4,13 @@ import { sql, cacheLama, gagal } from './_db.js';
 // GET /api/surat/36     -> satu surah lengkap dengan ayat (lewat rewrite ke ?n=36)
 export default async function handler(req, res) {
   try {
+    // GET /api/surat?huruf=1 -> jumlah huruf Arab tiap ayat (tanpa harakat & tanda waqaf), urut dari Al-Fatihah 1 sampai An-Nas 6
+    if (req.query.huruf) {
+      const rows = await sql`SELECT length(regexp_replace(teks_arab, '[^ء-غف-يٱ-ۓ]', '', 'g')) AS n FROM ayat ORDER BY surat, nomor_ayat`;
+      if (rows.length === 6236) cacheLama(res); else res.setHeader('Cache-Control', 'no-store');
+      return res.json({ code: 200, data: rows.map(r => r.n) });
+    }
+
     const n = parseInt(req.query.n, 10);
 
     if (!n) {

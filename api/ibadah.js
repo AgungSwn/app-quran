@@ -31,6 +31,18 @@ function dalamRamadhan(p) {
   const t = hariIniWIB();
   return t >= m && t <= akhir.toISOString().slice(0, 10);
 }
+// ---------- target khatam (diisi sendiri: berapa kali, waktu mulai & berakhir) ----------
+// posisi = batas baca terakhir (0 = belum mulai dari Al-Fatihah), terbaca = jumlah ayat yang sudah dilalui sejak titik awal
+const ambilTarget = async id => (await sql`SELECT kali, mulai, akhir, dari_awal, awal, posisi, terbaca FROM target_baca WHERE jamaah_id = ${id}`)[0] || null;
+const lewat = (o, idx) => idx - o + (idx < o && o >= JUZ30 && idx <= JUZ1_AKHIR ? TOTAL_AYAT : 0);
+async function majukanTarget(id, idx) {
+  const t = await ambilTarget(id); if (!t) return null;
+  if (new Date(t.mulai) > new Date()) {
+    // belum mulai: yang "lanjut bacaan terakhir" ikut bergeser, yang dari Al-Fatihah tetap 0
+    if (!t.dari_awal) await sql`UPDATE target_baca SET awal = ${idx}, posisi = ${idx}, terbaca = 0 WHERE jamaah_id = ${id}`;
+  } else await sql`UPDATE target_baca SET posisi = ${idx}, terbaca = ${Math.max(0, t.terbaca + lewat(t.posisi, idx))} WHERE jamaah_id = ${id}`;
+  return ambilTarget(id);
+}
 class Salah extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
 
 async function siapa(req) {
@@ -125,7 +137,8 @@ const aksi = {
   // ---------- 5 Sukses ----------
   async sukses_get(b, req, u) {
     const tahun = bulat(b.tahun, 1400, 1600); if (!tahun) throw new Salah('Tahun tidak valid');
-    const [hari, [t], [bc], [td]] = await Promise.all([
+    const [target_baca, hari, [t], [bc], [td]] = await Promise.all([
+      ambilTarget(u.id),
       sql`SELECT hari, puasa, tarawih, quran::float AS quran, malam FROM sukses_harian
         WHERE jamaah_id = ${u.id} AND tahun = ${tahun} ORDER BY hari`,
       sql`SELECT target_khatam, zakat, to_char(zakat_tgl,'YYYY-MM-DD') AS zakat_tgl FROM sukses_target
@@ -133,7 +146,7 @@ const aksi = {
       sql`SELECT khatam, idx FROM baca WHERE jamaah_id = ${u.id} AND tahun = ${tahun}`,
       sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`,
     ]);
-    return { tahun, hari, target: t || { target_khatam: 1, zakat: false, zakat_tgl: null },
+    return { tahun, hari, target_baca, target: t || { target_khatam: 1, zakat: false, zakat_tgl: null },
       baca: bc || { khatam: 0, idx: 0 }, tanda: td || null };
   },
   async sukses_hari(b, req, u) {
@@ -159,8 +172,38 @@ const aksi = {
 
   // ---------- Batas baca Al-Qur'an ----------
   async profil(b, req, u) {
-    const [td] = await sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`;
-    return { nama: u.nama, gender: u.gender, tgl_lahir: u.tgl_lahir, tanda: td || null };
+    const [[td], target] = await Promise.all([sql`SELECT surat, ayat FROM tanda WHERE jamaah_id = ${u.id}`, ambilTarget(u.id)]);
+    return { nama: u.nama, gender: u.gender, tgl_lahir: u.tgl_lahir, tanda: td || null, target };
+  },
+  async target_simpan(b, req, u) {
+    const kali = bulat(b.kali, 1, 30), mulai = new Date(b.mulai), akhir = new Date(b.akhir), dariAwal = !!b.dari_awal;
+    if (!kali) throw new Salah('Pilih berapa kali khatam');
+    if (isNaN(mulai) || isNaN(akhir)) throw new Salah('Isi waktu mulai dan berakhir');
+    const jam = (akhir - mulai) / 36e5;
+    if (jam < 1) throw new Salah('Waktu berakhir harus setelah waktu mulai');
+    if (jam > 24 * 1100) throw new Salah('Jangka waktu paling lama 3 tahun');
+    if (akhir <= new Date()) throw new Salah('Waktu berakhir sudah lewat');
+    const m = mulai.toISOString(), a = akhir.toISOString();
+    const lama = await ambilTarget(u.id);
+    // waktu mulai & titik awal tidak berubah: kemajuan bacaan tetap
+    if (lama && +new Date(lama.mulai) === +mulai && lama.dari_awal === dariAwal) {
+      await sql`UPDATE target_baca SET kali = ${kali}, akhir = ${a}, diubah = now() WHERE jamaah_id = ${u.id}`;
+      return { target: await ambilTarget(u.id) };
+    }
+    const [[td], [lg]] = await Promise.all([
+      sql`SELECT (SELECT COALESCE(sum(jumlah_ayat),0) FROM surat WHERE nomor < t.surat)::int + t.ayat AS idx FROM tanda t WHERE t.jamaah_id = ${u.id}`,
+      // bacaan pertama yang tercatat sejak waktu mulai (kalau waktu mulainya sudah lewat)
+      sql`SELECT dari FROM baca_log WHERE jamaah_id = ${u.id} AND waktu >= ${m} ORDER BY waktu, id LIMIT 1`]);
+    const kini = td ? td.idx : 0;
+    let awal = 0, posisi = 0;
+    if (!dariAwal) { awal = lg ? lg.dari : kini; posisi = kini; }
+    else if (lg && lg.dari <= JUZ1_AKHIR) posisi = kini;
+    const terbaca = Math.max(0, lewat(awal, posisi));
+    await sql`INSERT INTO target_baca (jamaah_id, kali, mulai, akhir, dari_awal, awal, posisi, terbaca)
+      VALUES (${u.id}, ${kali}, ${m}, ${a}, ${dariAwal}, ${awal}, ${posisi}, ${terbaca})
+      ON CONFLICT (jamaah_id) DO UPDATE SET kali = EXCLUDED.kali, mulai = EXCLUDED.mulai, akhir = EXCLUDED.akhir,
+        dari_awal = EXCLUDED.dari_awal, awal = EXCLUDED.awal, posisi = EXCLUDED.posisi, terbaca = EXCLUDED.terbaca, diubah = now()`;
+    return { target: await ambilTarget(u.id) };
   },
   async set_profil(b, req, u) {
     if (!['L', 'P'].includes(b.gender)) throw new Salah('Pilih jenis kelamin');
@@ -186,6 +229,7 @@ const aksi = {
     }
     await sql`INSERT INTO tanda (jamaah_id, surat, ayat) VALUES (${u.id}, ${s}, ${a})
       ON CONFLICT (jamaah_id) DO UPDATE SET surat = EXCLUDED.surat, ayat = EXCLUDED.ayat, diubah = now()`;
+    const target = await majukanTarget(u.id, idx);
     const p = await pengaturan();
     let baca = null;
     if (dalamRamadhan(p)) {
@@ -201,7 +245,7 @@ const aksi = {
           idx = EXCLUDED.idx, diubah = now()
         RETURNING khatam, idx`;
     }
-    return { tanda: { surat: s, ayat: a }, baca, ramadhan: !!baca };
+    return { tanda: { surat: s, ayat: a }, baca, ramadhan: !!baca, target };
   },
 
   // ---------- Catatan klik (untuk statistik pengurus) ----------
@@ -218,7 +262,8 @@ const aksi = {
     const d7 = new Date(sampai + 'T00:00:00Z'); d7.setUTCDate(d7.getUTCDate() - 6); const s7 = d7.toISOString().slice(0, 10);
     const p = await pengaturan(), th = parseInt(p.ramadhan_tahun, 10) || 1448;
     // semua query berjalan bersamaan (sekali tunggu, bukan antre satu-satu)
-    const [pr, [ut], [sk], [tg], [bc], [td], [bl], [th7], wr, [dh], [kr]] = await Promise.all([
+    const [target_baca, pr, [ut], [sk], [tg], [bc], [td], [bl], [th7], wr, [dh], [kr]] = await Promise.all([
+      ambilTarget(u.id),
       sql`SELECT to_char(tanggal,'YYYY-MM-DD') AS tanggal, count(*)::int AS n FROM pr_ceklis
         WHERE jamaah_id = ${u.id} AND tanggal BETWEEN ${dari} AND ${sampai} GROUP BY tanggal`,
       sql`SELECT COALESCE(sum(u.jumlah),0)::int AS total,
@@ -246,7 +291,7 @@ const aksi = {
         FROM dhuha WHERE jamaah_id = ${u.id}`,
       sql`SELECT count(*) FILTER (WHERE tanggal = ${sampai})::int AS n FROM karakter WHERE jamaah_id = ${u.id} AND tanggal >= ${s7}`,
     ]);
-    return { hari_ini: sampai, dari, pengaturan: p, tahun: th, baca_log: bl,
+    return { hari_ini: sampai, dari, pengaturan: p, tahun: th, target_baca, baca_log: bl,
       tahajud: { sholat: !!th7.sholat, doa: !!th7.doa, sholat7: th7.sholat7, doa7: th7.doa7 },
       wirid: wr.map(r => r.item),
       dhuha: { rakaat: dh.rakaat || 0, hari7: dh.hari7 }, karakter: kr.n,
