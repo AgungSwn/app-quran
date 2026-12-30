@@ -865,20 +865,34 @@ function tgChip(){
   const tot=t.akhir-t.mulai,sdh=Math.max(0,t.baca-t.mulai);
   c.hidden=false;$('#tgCTx').textContent=`Target: ${sdh}/${tot} ayat`;$('#tgCBar').style.width=Math.round(sdh/tot*100)+'%';
 }
+// target tercapai saat tanda ayat batasnya sampai di baris paling atas layar baca.
+// Ruang kosong di bawah halaman (paddingBottom) membuat ayat terakhir surat pun bisa digulir sampai ke atas;
+// kalau tetap mentok, cukup tandanya terlihat.
+let tgGerak=0; // sejak kapan gulirannya dianggap dari pembaca, bukan dari keAyatRapi (2 detik)
+['wheel','touchmove','keydown','pointerdown'].forEach(k=>addEventListener(k,()=>{tgGerak=0},{passive:true}));
+function tgCek(){
+  const t=store.get('tgt',null);if(!t||!cur||!$('#tgS').hidden||Date.now()<tgGerak)return;
+  const p=posDari(t.akhir),m=p&&p[0]===cur.nomor&&app.querySelector('#a'+p[1]+' .mark');if(!m)return;
+  const r=m.getBoundingClientRect(),y=(r.top+r.bottom)/2,baris=parseFloat(getComputedStyle(m.closest('.arab,.mushaf')).lineHeight)||r.height*1.5;
+  const mentok=scrollY+innerHeight>=document.documentElement.scrollHeight-4&&r.bottom<innerHeight;
+  if(y<=batasAtas()+28+baris*.75||mentok)tgSelesai(t)}
+let tgRaf=0;addEventListener('scroll',()=>{if(!tgRaf)tgRaf=requestAnimationFrame(()=>{tgRaf=0;tgCek()})},{passive:true});
 function tgAmati(){
+  tgGerak=Date.now()+2500;
   if(tgObs){tgObs.disconnect();tgObs=null}
-  tgChip();const t=store.get('tgt',null);app.style.paddingBottom=t?'55vh':'';if(!t||!cur)return;
+  tgChip();const t=store.get('tgt',null);app.style.paddingBottom=t?'100vh':'';if(!t||!cur)return;
+  // ayat batasnya sudah terbaca lalu langsung pindah ke surat berikutnya
+  if(t.baca>=t.akhir&&gIdx(cur.nomor,1)>t.akhir){app.style.paddingBottom='';tgSelesai(t);return}
   tgObs=new IntersectionObserver(es=>{
     const t=store.get('tgt',null);if(!t)return;
     for(const e of es){if(!e.isIntersecting)continue;
       const n=+e.target.id.slice(1),i=gIdx(cur.nomor,n);
-      if(i>t.baca&&i<=t.akhir){t.baca=i;store.set('tgt',t);tgChip()}
-      if(i>=t.akhir){tgSelesai(t);break}}
+      if(i>t.baca&&i<=t.akhir){t.baca=i;store.set('tgt',t);tgChip()}}
   },{rootMargin:'0px 0px -50% 0px',threshold:0});
   app.querySelectorAll('.ay[id],.ma[id]').forEach(el=>tgObs.observe(el));
 }
 function tgSelesai(t){
-  store.set('tgt',null);if(tgObs){tgObs.disconnect();tgObs=null}$('#tgC').hidden=true;app.style.paddingBottom='';
+  store.set('tgt',null);if(tgObs){tgObs.disconnect();tgObs=null}$('#tgC').hidden=true; // ruang bawah dibiarkan sampai halaman dibuka lagi, supaya bacaan tidak melompat
   const p=posDari(t.akhir);
   $('#tgDTx').textContent=`Anda sudah membaca ${t.akhir-t.mulai} ayat, sampai ${posLabel(t.akhir)}.`;$('#tgD').hidden=false;
   $('#tgDMark').onclick=()=>{$('#tgD').hidden=true;if(!p)return;store.set('last',{no:p[0],nama:namaSurat(p[0]),ayat:p[1]});fabUpdate();
