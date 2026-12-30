@@ -953,11 +953,12 @@ async function popTarget(){
     // halaman 1: posisi target yang sedang berjalan (atau ajakan mengisi target)
     let satu='';const tk=tkJalan(),h=tk&&hitungT(tk);
     if(!tks.length)satu=besar('Yuk, isi target khatam dulu')+`<p class="note" style="font-size:14px;margin:10px 0 0">Tentukan berapa kali khatam serta waktu mulai dan berakhirnya. Aplikasi akan menghitung posisi yang seharusnya sudah dicapai.</p>`+tb(tblTarget('pbtn','Set target khatam')+ke2);
-    else if(h&&!h.selesai&&h.idx){
-      const p=posDari(h.idx),anda=kecil('Bacaan Anda: '+(tk.posisi?'Surat '+esc(posTx(tk.posisi)):'belum mulai')),
+    else if(h&&!h.selesai){ // h.idx 0 = target baru saja dimulai, belum ada ayat yang seharusnya tercapai
+      const p=h.idx?posDari(h.idx):null,anda=kecil('Bacaan Anda: '+(tk.posisi?'Surat '+esc(posTx(tk.posisi)):'belum mulai')),
         lanjut=`<a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="${lanjutT(tk)}" data-tktutup>Lanjut baca</a>`,ke=tk.kali>1?kecil('khatam ke-'+h.khatamKe):'';
       satu=`<p style="margin:0 0 8px"><span class="juz">${esc(tk.nama)}</span></p>`+(h.selisih<0?kecil('Seharusnya saat ini sudah sampai')+besar(`Surat ${esc(namaSurat(p[0]))}<br>ayat ${p[1]}`)+ke+tebal('Ayo semangat!')
-        :besar('Alhamdulillah')+tebal('Bacaan Anda sudah sesuai target saat ini. Pertahankan!')+kecil(`Target saat ini: Surat ${esc(namaSurat(p[0]))} ayat ${p[1]}`)+ke)+anda+tb(lanjut+ke2)}
+        :!p&&!h.selisih?besar('Target baru dimulai')+tebal('Ayo semangat!')
+        :besar('Alhamdulillah')+tebal(`Bacaan Anda sudah ${h.selisih?'melewati':'sesuai'} target saat ini. Pertahankan!`)+kecil('Target saat ini: '+(p?`Surat ${esc(namaSurat(p[0]))} ayat ${p[1]}`:'baru dimulai'))+(p?ke:''))+anda+tb(lanjut+ke2)}
     // halaman 2: Ramadhan & ibadah terdekat (selalu ada)
     const dua2=halIngat(new Date(),peng)+tb('<button type="button" class="pbtn" data-tktutup>Tutup</button>'+(satu?'<button type="button" class="btn" style="justify-content:center" data-hal="0">‹ Kembali</button>':''));
     const hal=satu?[satu,dua2]:[dua2],P=$('#tkPi');
