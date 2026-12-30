@@ -329,8 +329,8 @@ body.fokus main{padding-top:calc(max(8px,env(safe-area-inset-top)) + 64px)!impor
 .akhir .apv{display:inline-block;margin-top:12px;color:var(--hijau);font-size:14px;text-decoration:none}
 .xfok{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:600;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 /* tanda ayat batas akhir baca */
-.batas .mark{color:var(--hijau);--kt:var(--hijau)}
-.batas .mark text{fill:#fff}
+.batas .mark{transform:scale(1.35)}
+.batas .mark text{fill:#fff;font-size:30px}
 .mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:var(--tinta);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:10px 0 4px;scroll-margin-top:130px}
 .nb{white-space:nowrap}
 .ma{border-radius:10px;transition:background .3s;scroll-margin-top:140px}
@@ -429,7 +429,7 @@ details.tkd{border-top:1px solid var(--line);padding:12px 0}details.tkd:first-ch
  <div id="tfB" style="overflow:auto;white-space:pre-line;line-height:1.7"></div>
  <div style="text-align:right;margin-top:14px"><button class="btn" id="tfC">Tutup</button></div>
 </div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" style="fill:var(--kt)"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" style="stroke:var(--kt)" stroke-width="2" stroke-dasharray="3 4"/><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orn" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" style="fill:var(--kt)"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" style="stroke:var(--kt)" stroke-width="2" stroke-dasharray="3 4"/><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol><symbol id="ornB" viewBox="0 0 100 100"><path d="M35.5 14.9C37.7 5.7 44.8 7.3 50.0 0.0C55.2 7.3 62.3 5.7 64.5 14.9C72.7 10.0 76.5 16.1 85.4 14.6C83.9 23.5 90.0 27.3 85.1 35.5C94.3 37.7 92.7 44.8 100.0 50.0C92.7 55.2 94.3 62.3 85.1 64.5C90.0 72.7 83.9 76.5 85.4 85.4C76.5 83.9 72.7 90.0 64.5 85.1C62.3 94.3 55.2 92.7 50.0 100.0C44.8 92.7 37.7 94.3 35.5 85.1C27.3 90.0 23.5 83.9 14.6 85.4C16.1 76.5 10.0 72.7 14.9 64.5C5.7 62.3 7.3 55.2 0.0 50.0C7.3 44.8 5.7 37.7 14.9 35.5C10.0 27.3 16.1 23.5 14.6 14.6C23.5 16.1 27.3 10.0 35.5 14.9Z" style="fill:var(--hijau)"/><path d="M50.0 4.5L52.9 9.1 50.0 13.0 47.1 9.1ZM82.2 17.8L80.9 23.1 76.2 23.8 76.9 19.1ZM95.5 50.0L90.9 52.9 87.0 50.0 90.9 47.1ZM82.2 82.2L76.9 80.9 76.2 76.2 80.9 76.9ZM50.0 95.5L47.1 90.9 50.0 87.0 52.9 90.9ZM17.8 82.2L19.1 76.9 23.8 76.2 23.1 80.9ZM4.5 50.0L9.1 47.1 13.0 50.0 9.1 52.9ZM17.8 17.8L23.1 19.1 23.8 23.8 19.1 23.1Z" fill="#f3d48a"/><path d="M67.8 7.0h0M93.0 32.2h0M93.0 67.8h0M67.8 93.0h0M32.2 93.0h0M7.0 67.8h0M7.0 32.2h0M32.2 7.0h0" fill="none" stroke="#c9973f" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="33" fill="none" stroke="#f3d48a" stroke-width="2.5"/><circle cx="50" cy="50" r="28.5" fill="none" stroke="#f3d48a" stroke-width="1.2" stroke-dasharray="1.5 2.5"/></symbol></svg>
 <div class="sheet" id="tgS" hidden><div>
  <h2>Target baca</h2>
  <p class="note" id="tgFrom" style="margin:0 0 6px"></p>
@@ -520,8 +520,9 @@ let fabOff=false;
 // tanda ayat batas akhir baca diberi warna khusus; hanya satu ayat, ikut pindah saat ayat lain ditandai
 function batasUpdate(){
   const l=store.get('last',null),el=l&&cur&&l.no===cur.nomor?app.querySelector('#a'+l.ayat):null;
-  app.querySelectorAll('.batas').forEach(x=>{if(x!==el)x.classList.remove('batas')});
-  if(el)el.classList.add('batas');
+  const hias=(x,ya)=>{x.classList.toggle('batas',ya);const u=x.querySelector('.mark use');if(u)u.setAttribute('href',ya?'#ornB':'#orn')};
+  app.querySelectorAll('.batas').forEach(x=>{if(x!==el)hias(x,false)});
+  if(el)hias(el,true);
 }
 function fabUpdate(){
   batasUpdate();
