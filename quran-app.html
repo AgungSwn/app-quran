@@ -355,6 +355,9 @@ body.baca main{padding-bottom:90px}
 .tkl{display:grid;gap:4px;font-size:14px;font-weight:600;margin:0 0 12px}.tkw{display:grid;grid-template-columns:3fr 2fr;gap:8px}
 .tkr{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin-top:12px}.tkr b{text-align:right}.tkr span{color:var(--mut)}
 .tka{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+details.tkd{border-top:1px solid var(--line);padding:12px 0}details.tkd:first-child{border-top:0;padding-top:0}
+.tkd summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}.tkd summary::-webkit-details-marker{display:none}
+.tkd summary>span:first-child{flex:1}.tkd summary small{display:block;font-size:13px;color:var(--mut)}.tkd summary::after{content:'›';font-size:22px;color:var(--mut);transition:transform .15s}.tkd[open] summary::after{transform:rotate(90deg)}
 #tkP{place-items:center;padding:16px}#tkP>div{border-radius:20px;max-width:400px;text-align:center}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
 .row input[type=range]{width:160px;accent-color:var(--pri)}
@@ -430,13 +433,14 @@ body.baca main{padding-bottom:90px}
  <div style="display:grid;gap:10px"><button class="pbtn" id="tgDMark">Tandai akhir baca di sini</button><button class="btn" id="tgDX" style="justify-content:center">Tutup</button></div>
 </div></div>
 <div class="sheet" id="tkS" hidden><div>
- <h2>Set target khatam</h2>
+ <h2 id="tkJ">Set target khatam</h2>
+ <label class="tkl">Nama target<input class="in" id="tkN" maxlength="40" placeholder="mis. Ramadhan 2027" autocomplete="off"></label>
  <label class="tkl">Berapa kali khatam<select class="in" id="tkK"></select></label>
  <div class="tkl">Waktu mulai<div class="tkw"><input class="in" type="date" id="tkM" aria-label="Tanggal mulai"><input class="in" type="time" id="tkMj" aria-label="Jam mulai"></div></div>
  <div class="tkl">Waktu berakhir<div class="tkw"><input class="in" type="date" id="tkA" aria-label="Tanggal berakhir"><input class="in" type="time" id="tkAj" aria-label="Jam berakhir"></div></div>
  <div class="tkl">Mulai membaca dari<div class="seg" style="margin:0"><button type="button" data-tk="1" aria-pressed="true">Al-Fatihah</button><button type="button" data-tk="0" aria-pressed="false">Bacaan terakhir</button></div><small class="note" id="tkKet" style="font-weight:400"></small></div>
  <p class="err" id="tkErr"></p>
- <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="tkX">Batal</button><button class="pbtn" id="tkGo">Hitung &amp; simpan</button></div>
+ <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="tkDel" style="margin-right:auto;color:var(--pri)" hidden>Hapus</button><button class="btn" id="tkX">Batal</button><button class="pbtn" id="tkGo">Hitung &amp; simpan</button></div>
 </div></div>
 <div class="sheet" id="tkH" hidden><div><div id="tkHi"></div></div></div>
 <div class="sheet" id="tkP" hidden><div role="dialog" aria-modal="true" aria-label="Target khatam" id="tkPi"></div></div>
@@ -624,7 +628,7 @@ app.addEventListener('click',e=>{
     p.innerHTML=`<button data-act="last"><svg class="ic" viewBox="0 0 24 24" style="color:var(--pri)"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Tandai akhir baca</button>`;
     p.onclick=ev=>{const act=ev.target.dataset.act;if(!act)return;const a=cur.ayat[n-1];closePop();
       if(act==='last'){store.set('last',{no:cur.nomor,nama:cur.namaLatin,ayat:n});fabUpdate();
-        ib('tandai',{surat:cur.nomor,ayat:n}).then(j=>{tk=j.target||null;return j}).then(j=>toast('Ditandai: '+cur.namaLatin+' ayat '+n+(j.ramadhan?' · dihitung untuk khatam Ramadhan':''))).catch(x=>toast('Ditandai di HP ini, gagal simpan ke akun: '+x.message))}
+        ib('tandai',{surat:cur.nomor,ayat:n}).then(j=>{tks=j.targets||[];return j}).then(j=>toast('Ditandai: '+cur.namaLatin+' ayat '+n+(j.ramadhan?' · dihitung untuk khatam Ramadhan':''))).catch(x=>toast('Ditandai di HP ini, gagal simpan ke akun: '+x.message))}
       if(act==='play')play(n);
       if(act==='tafsir')tafsir(n);
       if(act==='copy')copy(`${a.teksArab}\n\n${a.teksLatin}\n\n"${a.teksIndonesia}" (QS. ${cur.namaLatin}: ${n})`);
@@ -694,7 +698,7 @@ function bukaDataDiri(wajib){gPilih=store.get('gender','');$('#gLahir').value=st
   document.querySelectorAll('[data-wg]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.wg===gPilih));
   $('#gH').textContent=wajib?'Lengkapi data diri':'Ubah data diri';$('#gP').hidden=!wajib;$('#gX').hidden=wajib;$('#gS').hidden=false}
 function wajibGender(){if(tok&&(!store.get('gender','')||!store.get('lahir','')))bukaDataDiri(true)}
-async function syncTanda(){if(sinkron||!tok)return;sinkron=true;try{const j=await ib('profil');store.set('gender',j.gender||'');store.set('lahir',j.tgl_lahir||'');wajibGender();if(j.tanda){store.set('last',{no:j.tanda.surat,nama:namaSurat(j.tanda.surat),ayat:j.tanda.ayat});fabUpdate()}tk=j.target||null;popTarget()}catch(e){}}
+async function syncTanda(){if(sinkron||!tok)return;sinkron=true;try{const j=await ib('profil');store.set('gender',j.gender||'');store.set('lahir',j.tgl_lahir||'');wajibGender();if(j.tanda){store.set('last',{no:j.tanda.surat,nama:namaSurat(j.tanda.surat),ayat:j.tanda.ayat});fabUpdate()}tks=j.targets||[];popTarget()}catch(e){}}
 const PR13=[{"no":1,"arab":"لاَ إِلٰهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيْكَ لَهُ لَهُ اْلمُلْكُ وَ لَهُ اْلحَمْدُ وَ هُوَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ","rw":"رواه البخارى كتاب الدعوات","lat":"Laailaaha illallahu wahdahu laa syariikalahu lahulmulku walahulhamdu wahuwa ‘ala kulli syai-in qodiir","arti":"Tiada Tuhan selain Alloh yang maha esa, tiada sekutu baginya, baginya/miliknya kerajaan, dan baginya/miliknya segala puji, dan Dia maha kuasa atas segala sesuatu","ket":"Dibaca 100 x dalam sehari, keutamannya : A. Mendapat pahala seperti memerdekakan 10 budak, b. Ditulis 100 kebaikan, c. Dihapus 100 kejelekan, d. Dijaga dari gangguan Syetan, e. Tiada yang membandinginya kecuali orang yang membaca lebih banyak dari100 x","judul":"Tahlil: Laa ilaaha illallahu wahdahu","kali":"100× sehari"},{"no":2,"arab":"سُبْحَانَ اللهِ وَ بِحَمْدِهِ","rw":"رواه البخارى كتاب الدعوات","lat":"Subhanallah wabihamdihi","arti":"Maha suci Alloh dan dengan pujiannya","ket":"Dibaca 100 x dalam sehari, keutamannya : Diampuni dosanya meskipun sebanyak buih samudera","judul":"Subhanallah wabihamdihi","kali":"100× sehari"},{"no":3,"arab":"سُبْحَانَ اللهِ وَ بِحَمْدِهِ سُبْحَانَ اللهِ اْلعَظِيْمِ","rw":"رواه البخارى كتاب الدعوات ٦/١٠٧","lat":"Subhanallah wabihamdihi, subhanallahil’adzhim","arti":"Maha suci Alloh dan dengan pujiannya, maha suci Alloh lagi maha agung","ket":"Dua kalimat yang dapat memperberat timbangan amal dihari Qiyamah","judul":"Subhanallah wabihamdihi, subhanallahil 'adzim","kali":""},{"no":4,"arab":"لاَ إِلٰهَ إِلاَّ اللهُ وَ اللهُ أَكْبَرُ وَ لاَ حَوْلَ وَ لاَ قُوَّةَ إِلاَّ بِاللهِ","rw":"رواه الترمذى","lat":"Laa ilaaha illallaahu wallaahu akbar walaa haula walaa quwwata illa billah","arti":"Tiada Tuhan selain Alloh, dan Alloh maha besar, dan tiada daya serta upaya melainkan dengan seizin Alloh","ket":"Diampuni dosanya meskipun sebanyak buih samudera","judul":"Laa ilaaha illallah wallahu akbar","kali":""},{"no":5,"arab":"أَسْتَغْفِرُ اللهَ الَّذِى لاَ إِلٰهَ إِلاَّ هُوَ اْلحَيَّ اْلقَيُّوْمَ وَ اَتُوْبُ اِلَيْهِ","rw":"رواه ابو داود","lat":"Astaghfirullahalladzi laa ilaaha illa huwalhayyalqayyuma wa atuubu ilaihi","arti":"Aku minta ampun kepada Alloh yang tiada Tuhan selainnya, Dia maha hidup lagi maha meramut, dan aku bertaubat kepadanya","ket":"Diampuni dosa meskipun telah lari dari perang","judul":"Istighfar: Astaghfirullahalladzi","kali":""},{"no":6,"arab":"رَضِيْتُ بِاللهِ رَبًّا وَ بِاْلإِسْلاَمِ دِيْنًا وَ بِمُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَ سَلَّمَ رَسُلاً","rw":"رواه ابو داود","lat":"Radhiitu billaahi rabba, wabil islaami diina, wabimuhammadin shallallaahu ‘alaihi wasallam rasuula","arti":"Aku senang kepada Alloh sebagai Tuhan, dan dengan Islam sebagai agama, dan dengan Nabi Muhammad Shollalloohu ‘alaihi wasallam sebagai utusan","ket":"Wajib masuk surga bagi yang membacanya","judul":"Radhiitu billahi rabba","kali":""},{"no":7,"arab":"سُبْحَانَكَ اللّٰهُمَّ وَ بِحَمْدِكَ أَشْهَدُ أَنْ لاَ إِلٰهَ إِلاَّ أَنْتَ أَسْتَغْفِرُكَ وَ أَتُوْبُ إِلَيْكَ","rw":"رواه الترمذى","lat":"Subhanakallaahumma wabihamdika, asyhadu alla ilaaha illa annta, astaghfiruka wa atuubu ilaika","arti":"Maha suci Engkau ya Alloh, dan dengan pujianmu aku bersaksi bahwa tiada Tuhan selain Engkau, aku minta ampun kepadamu, dan aku bertaubat kepadamu dibaca saat akan berdiri dari duduk (bila dalam duduknya tidak ingat kepada Alloh)","ket":"Diampuni lahan dan dosanya selama duduk","judul":"Subhanakallahumma wabihamdika","kali":"saat berdiri dari duduk"},{"no":8,"arab":"رَبِّ اغْفِرْلِى وَ تُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيْمُ","rw":"رواه ابو داود","lat":"Rabbighfirlii watubb ‘alayya, innaka anntattawwaaburrahiim","arti":"Ya Tuhan, ampunilan saya…………… ya Tuhan, ampunilan saya, dan terimalah taubat atasku, sesungguhnya Engkau maha penerima taubat lagi maha penyayang","ket":"Amalan yang biasa dibaca oleh Nabi Muhammad Saw sebanyak 100 x setiap duduk","judul":"Rabbighfirli watub 'alayya","kali":"100× setiap duduk"},{"no":9,"arab":"بِسْمِ اللهِ الَّذِى لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِى اْلأَرْضِ وَ لاَ فِى السَّمَاءِ وَ هُوَ السَّمِيْعُ اْلعَلِيْمُ","rw":"رواه الترمذى","lat":"Bismillaahilladzi laa yadhurru ma’as mihi syaiun fil ardhi wa laa fissamaai wahuwassamii’ul ‘aliim","arti":"Dengan nama Alloh, yang tidak memudlorotkan beserta namanya, sesuatu di langit dan di bumi, dan Dia maha mendengar lagi maha mengetahui","ket":"Dibaca 3 x pagi dan 3 x sore, dijaga dari segala bahaya/kemudlorotan","judul":"Bismillahilladzi laa yadhurru","kali":"3× pagi, 3× sore"},{"no":10,"arab":"اَللّٰهُمَّ أَنْتَ رَبِّى لاَ إِلٰهَ إِلاَّ أَنْتَ خَلَقْتَنِى وَ أَنَا عَبْدُكَ وَ أَنَا عَلَى عَهْدِكَ وَ وَعْدِكَ مَا اسْتَطَعْتُ أَعُوْذُبِكَ مِنْ شَرِّمَا صَنَعْتُ وَ أَبُوْءُ إِلَيْكَ بِنِعْمَتِكَ عَلَيَّ وَ أَعْتَرِفُ بِذُنُوْبِى فَاغْفِرْلِى ذُنُوْبِى إِنَّهُ لاَ يَغْفِرُ الذُّنُوْبَ إِلاَّ أَنْتَ","rw":"رواه الترمذى ج ١٢ ابواب الدعاء","lat":"Allahumma anta rabbi laa ilaaha illa anta, khalaqtani, wa ana ‘abduka, wa ana ‘ala ‘ahdika wawa’ dika mastatha’tu, a’udzubika min syarrima shana’tu, wa abuu-u ilaika, bini’matika ‘alayya, wa a’tarifu bidzunuubii, faghfirlii dzunuubii, innahu laayaghfirudzunuuba illa anta.","arti":"Ya Alloh Engkau Tuhanku, tiada Tuhan selain Engkau, Engkau telah menciptakanku, dan aku hambamu, dan aku atas petunjukmu dan janjimu semampuku, aku berlindung kepadamu dari jeleknya apa-apa yang telah kuperbuat, dan aku kembali kepadamu berkat nikmatmu (yang diberikan) kepadaku, dan aku mengetahui pada dosa-dosaku, maka ampunilah aku, sesungguhnya tiada yang bisa mengampuni dosa-dosa selain Engkau","ket":"Raja istighfar ini dibaca pagi dan sore, keutamaannya : Dibaca waktu pagi dan bila meninggal sebelum sore, maka wajib masuk surga. Dibaca waktu sore dan bila meninggal sebelum pagi, maka wajib masuk surga","judul":"Sayyidul istighfar: Allahumma anta rabbi","kali":"pagi & sore"},{"no":11,"arab":"لاَ إِلٰهَ إِلاَّ اللهُ اْلعَلِيُّ اْلحَلِيْمُ لاَ إِلٰهَ إِلاَّ اللهُ رَبُّ اْلعَرْشِ اْلعَظِيْمِ لاَ إِلٰهَ إِلاَّ اللهُ رَبُّ السَّمٰوَاتِ وَ اْلاَرْضِ وَ رَبُّ اْلعَرْشِ اْلكَرِيْمِ","rw":"رواه الترمذى","lat":"Laa ilaaha illallahul’aliyyul haliim, laa ilaaha illallahu rabbil arysyil ‘adziim, laa ilaaha illallahu rabbissamawaati wal ardhi wa rabbil arysil kariim","arti":"Tiada Tuhan selain Alloh yang maha luhur lagi maha aris, tiada Tuhan selain Alloh, Tuhannya singgasana yang agung, tiada Tuhan selain Alloh, Tuhannya beberapa langit dan bumi, dan Tuhannya singgasana yang mulya","ket":"Dibaca ketika tertimpa kesusahan","judul":"Doa ketika tertimpa kesusahan","kali":"saat susah"},{"no":12,"arab":"سُبْحَانَ اللهِ · اَلْحَمْدُ ِللهِ · اَللهُ أَكْبَرُ · لاَ إِلٰهَ إِلاَّ اللهُ","rw":"رواه الترمذى","lat":"Subhanallah 100x, Alhamdulillah 100x, Allahu Akbar 100x, Laa ilaaha illallah 100x","arti":"Maha suci Alloh 100 x, segala puji bagi Alloh 100 x, tiada Tuhan selain Alloh 100 x, Alloh maha besar 100 x","ket":"Dzikir pagi dan sore, a. Tasbih = mendapat pahala seperti menunaikan ibadah haji 100 x, b. Tahmid = mendapat pahala seperti menyerahkan 100 ekor kuda untuk Sabilillah atau seperti ikut berperang dalam Sabilillah 100 x, c.  Tahlil = mendapat pahala seperti memerdekakan 100 budak Bani isma’il, d. Takbir = tiada yang membandingi orang yang membacanya kecuali orang lain yang membaca sama banyak atau lebih banyak","judul":"Tasbih, tahmid, takbir, tahlil","kali":"masing-masing 100×, pagi & sore"},{"no":13,"arab":"اَلْحَمْدُ ِللهِ الَّذِى عَافَانِى مِمَّا ابْتَلاَكَ بِهِ وَ فَضَّلَنِى عَلَى كَثِيْرٍ مِمَّن خَلَقَ تَفْضِيْلاً","rw":"رواه الترمذى","lat":"Alhamdulillaahilladzii ‘aafaanii mimmabtalaaka bihi, wa fadhodhlanii ‘ala katsiirin mimman khalaqa tafdhiilan","arti":"Segala puji bagi Alloh, yang telah menyelamatkan saya dari apa-apa yang kau coba dengan apa-apa, dan yang telah memberi kefadlolan kepadaku daripada orang-orang yang Alloh ciptakan dengan sungguh-sungguh memberi kefadlolan","ket":"Do’a ketika melihat orang yang tertimpa cobaan, keutamaannya : Cobaan yang dilihat tersebut tidak akan menimpa orang yang membacanya","judul":"Doa melihat orang tertimpa cobaan","kali":"saat melihat"}];
 let tok=store.get('tok',''),namaku=store.get('nama',''),info=null;
 async function ib(aksi,data={}){
@@ -708,7 +712,7 @@ async function ib(aksi,data={}){
 let routeSeq=0;
 async function getInfo(){if(!info)info=await ib('info');return info}
 const whoLine=()=>'';function bindOut(){}
-async function keluar(){try{await ib('keluar')}catch(e){}tok='';tk=null;tkPop=false;sinkron=false;tkTutup();namaku='';store.set('tok','');store.set('nama','');store.set('gender','');store.set('lahir','');$('#gS').hidden=true;
+async function keluar(){try{await ib('keluar')}catch(e){}tok='';tks=[];tkPop=false;sinkron=false;tkTutup();namaku='';store.set('tok','');store.set('nama','');store.set('gender','');store.set('lahir','');$('#gS').hidden=true;
   // kalau dibuka lewat halaman pembungkus, kembali ke layar perkenalan
   try{if(window.parent!==window){window.parent.postMessage({candi:'keluar'},'*');return}}catch(e){}
   route()}
@@ -801,14 +805,14 @@ function tgSelesai(t){
   const p=posDari(t.akhir);
   $('#tgDTx').textContent=`Anda sudah membaca ${t.akhir-t.mulai} ayat, sampai ${posLabel(t.akhir)}.`;$('#tgD').hidden=false;
   $('#tgDMark').onclick=()=>{$('#tgD').hidden=true;if(!p)return;store.set('last',{no:p[0],nama:namaSurat(p[0]),ayat:p[1]});
-    ib('tandai',{surat:p[0],ayat:p[1]}).then(j=>{tk=j.target||null;return j}).then(j=>toast('Ditandai: '+namaSurat(p[0])+' ayat '+p[1]+(j.ramadhan?' · dihitung untuk khatam Ramadhan':''))).catch(x=>toast('Ditandai di HP ini, gagal simpan ke akun: '+x.message))};
+    ib('tandai',{surat:p[0],ayat:p[1]}).then(j=>{tks=j.targets||[];return j}).then(j=>toast('Ditandai: '+namaSurat(p[0])+' ayat '+p[1]+(j.ramadhan?' · dihitung untuk khatam Ramadhan':''))).catch(x=>toast('Ditandai di HP ini, gagal simpan ke akun: '+x.message))};
   $('#tgDX').onclick=()=>$('#tgD').hidden=true;
 }
 $('#tgCX').onclick=()=>{store.set('tgt',null);app.style.paddingBottom='';if(tgObs){tgObs.disconnect();tgObs=null}$('#tgC').hidden=true;toast('Target baca dibatalkan')};
 
 // ================= Target khatam: huruf per menit & posisi yang seharusnya =================
 // /surat?huruf=1 = jumlah huruf Arab (tanpa harakat & tanda waqaf) tiap ayat, urut 1..6236
-const NA=6236;let tk=null,hurufK=null,tkPop=false,tkSembunyi=0;
+const NA=6236;let tks=[],hurufK=null,tkPop=false,tkSembunyi=0;
 async function muatHuruf(){if(hurufK)return;const d=await getJSON(API+'/surat?huruf=1').catch(()=>{throw new Error('Gagal memuat data huruf, coba lagi')});
   const k=[0];d.forEach(n=>k.push(k[k.length-1]+n));if(k.length!==NA+1)throw new Error('Data huruf tidak lengkap');hurufK=k}
 const angka=n=>n.toLocaleString('id-ID',{maximumFractionDigits:n<100?1:0});
@@ -823,12 +827,21 @@ function hitungT(t,kini=Date.now()){
   return {menit:semua/((a-m)/6e4),hari:(a-m)/864e5,semua,harus,idx:harus?(t.awal+harus-1)%NA+1:0,selisih:t.terbaca-harus,
     khatamKe:harus?Math.floor((harus-1)/NA)+1:1,selesai:t.terbaca>=t.kali*NA,belum:kini<m,lewat:kini>=a}}
 const lanjutT=t=>'#'+(t.posisi?berikut(...posDari(t.posisi)):[1,1]).join('-');
-function kartuTarget(t,tutup=false){
-  if(!t)return `<b>Target khatam</b><p class="note" style="margin:4px 0 0">Belum ada target khatam. Isi berapa kali khatam serta waktu mulai dan berakhirnya.</p><div class="tka"><button type="button" class="pbtn" data-tkset>Set target khatam</button></div>`;
-  if(!hurufK)return `<b>Target ${t.kali}× khatam</b><p class="note">Hitungan gagal dimuat. Periksa koneksi internet lalu muat ulang.</p>`;
+// masa target tidak bertumpuk, jadi paling banyak satu yang sedang berjalan
+const tkJalan=()=>tks.find(t=>new Date(t.mulai)<=Date.now()&&new Date(t.akhir)>Date.now())||null;
+function daftarTarget(){
+  if(!tks.length)return `<b>Target khatam</b><p class="note" style="margin:4px 0 0">Belum ada target khatam. Isi nama target, berapa kali khatam, serta waktu mulai dan berakhirnya.</p><div class="tka"><button type="button" class="pbtn" data-tkset>Set target khatam</button></div>`;
+  // urutan: sedang berjalan, akan datang, lalu yang sudah berakhir (terbaru dulu)
+  const n=Date.now(),kel=t=>new Date(t.akhir)<=n?2:new Date(t.mulai)>n?1:0;
+  const urut=[...tks].sort((a,b)=>kel(a)-kel(b)||(kel(a)===2?new Date(b.akhir)-new Date(a.akhir):new Date(a.mulai)-new Date(b.mulai)));
+  return urut.map((t,i)=>{const k=kel(t),st=t.terbaca>=t.kali*NA?'Tercapai':k===0?'Sedang berjalan':k===1?'Mulai '+waktuTx(new Date(t.mulai)):'Sudah berakhir';
+    return `<details class="tkd"${i===0&&k<2?' open':''}><summary><span><b>${esc(t.nama)}</b><small>${t.kali}× khatam · ${st}</small></span></summary>${kartuTarget(t,false,true)}</details>`}).join('')
+    +`<div class="tka" style="border-top:1px solid var(--line);padding-top:14px;margin-top:0"><button type="button" class="btn" data-tkset>+ Tambah target</button></div>`}
+function kartuTarget(t,tutup=false,tanpaNama=false){
+  if(!hurufK)return `<b>${esc(t.nama)}</b><p class="note">Hitungan gagal dimuat. Periksa koneksi internet lalu muat ulang.</p>`;
   const h=hitungT(t),hr=Math.floor(h.hari+1e-6),jm=Math.round((h.hari-hr)*24),lama=[hr?hr+' hari':'',jm>0?jm+' jam':''].filter(Boolean).join(' ');
   const pct=Math.min(100,Math.round(t.terbaca/(t.kali*NA)*100));
-  return `<b>Target ${t.kali}× khatam</b><p class="note" style="margin:2px 0 12px">${waktuTx(new Date(t.mulai))} sampai ${waktuTx(new Date(t.akhir))} · ${lama}</p>
+  return `${tanpaNama?'':`<b style="font-size:18px">${esc(t.nama)}</b>`}<p class="note" style="margin:2px 0 12px">${tanpaNama?'':t.kali+'× khatam · '}${waktuTx(new Date(t.mulai))} sampai ${waktuTx(new Date(t.akhir))} · ${lama}</p>
   <div class="big">${angka(h.menit)}</div><div style="font-weight:600;margin-top:4px">huruf per menit</div>
   <div class="tkr"><span>Per jam</span><b>± ${angka(h.menit*60)} huruf</b>${h.hari>=1?`<span>Per hari</span><b>± ${angka(h.menit*1440)} huruf</b><span>Setara per hari</span><b>${angka(t.kali*30/h.hari)} juz · ± ${angka(Math.ceil(t.kali*NA/h.hari))} ayat</b>`:''}</div>
   <div class="bar" style="margin-top:14px"><i style="width:${pct}%"></i></div><p class="note" style="margin:0">${pct}% dari target sudah dibaca</p>
@@ -836,12 +849,19 @@ function kartuTarget(t,tutup=false){
    :h.belum?`<p class="note" style="margin:12px 0 0">Hitungan dimulai ${waktuTx(new Date(t.mulai))}.</p>`
    :`<div class="tkr"><span>${h.lewat?'Masa target':'Seharusnya'}</span><b>${h.lewat?'sudah berakhir':h.idx?esc(posTx(h.idx))+(t.kali>1?` <small style="font-weight:400">(khatam ke-${h.khatamKe})</small>`:''):'baru dimulai'}</b><span>Bacaan Anda</span><b>${esc(posTx(t.posisi))}</b>
     <span>Selisih</span><b style="color:var(--pri)">${h.selisih<0?`kurang ${angka(-h.selisih)} ayat`:h.selisih?`lebih ${angka(h.selisih)} ayat`:'tepat sesuai target'}</b></div>`}
-  <div class="tka">${h.selesai||h.lewat?'':`<a class="pbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="${lanjutT(t)}" data-tktutup>Lanjut baca</a>`}<button type="button" class="btn" data-tkset>${h.selesai||h.lewat?'Set target baru':'Ubah target'}</button>${tutup?'<button type="button" class="btn" data-tktutup>Tutup</button>':''}</div>`}
+  <div class="tka">${h.selesai||h.lewat||h.belum?'':`<a class="pbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="${lanjutT(t)}" data-tktutup>Lanjut baca</a>`}<button type="button" class="btn" data-tkset="${t.id}">Ubah target</button>${tutup?'<button type="button" class="btn" data-tktutup>Tutup</button>':''}</div>`}
 const tkTutup=()=>['tkS','tkH','tkP'].forEach(i=>$('#'+i).hidden=true);
-document.addEventListener('click',e=>{if(e.target.closest('[data-tkset]')){tkTutup();formTarget()}else if(e.target.closest('[data-tktutup]'))tkTutup()});
-function formTarget(){
-  const pakai=tk&&hurufK&&!hitungT(tk).lewat&&!hitungT(tk).selesai?tk:null,m=pakai?new Date(pakai.mulai):new Date(),a=pakai?new Date(pakai.akhir):addD(m,30),jam=d=>dua(d.getHours())+':'+dua(d.getMinutes());
-  if(!pakai)a.setHours(m.getHours(),m.getMinutes(),0,0);
+document.addEventListener('click',e=>{const st=e.target.closest('[data-tkset]');if(st){tkTutup();formTarget(tks.find(t=>t.id===+st.dataset.tkset)||null)}else if(e.target.closest('[data-tktutup]'))tkTutup()});
+function formTarget(pakai){
+  const jam=d=>dua(d.getHours())+':'+dua(d.getMinutes());let m=new Date(),a;
+  if(pakai){m=new Date(pakai.mulai);a=new Date(pakai.akhir)}
+  else{ // usulan 30 hari dari sekarang; kalau bertumpuk, mulai setelah target terakhir berakhir
+    m.setSeconds(0,0);const plus=d=>{const x=new Date(d);x.setDate(x.getDate()+30);return x};a=plus(m);
+    if(tks.some(t=>new Date(t.mulai)<a&&new Date(t.akhir)>m)){m=new Date(Math.max(...tks.map(t=>+new Date(t.akhir))));a=plus(m)}}
+  $('#tkJ').textContent=pakai?'Ubah target khatam':'Set target khatam';$('#tkN').value=pakai?pakai.nama:'';
+  const del=$('#tkDel');del.hidden=!pakai;del.textContent='Hapus';let yakin=false;
+  del.onclick=async()=>{if(!yakin){yakin=true;del.textContent='Yakin hapus?';return}
+    try{tks=(await ib('target_hapus',{id:pakai.id})).targets;tkTutup();toast('Target dihapus');tkSegar()}catch(x){$('#tkErr').textContent=x.message}};
   const pilih=[1,2,3,4,5,6,10];if(pakai&&!pilih.includes(pakai.kali))pilih.push(pakai.kali);
   $('#tkK').innerHTML=pilih.map(n=>`<option value="${n}">${n}× khatam</option>`).join('');$('#tkK').value=pakai?pakai.kali:1;
   $('#tkM').value=ymd(m);$('#tkMj').value=jam(m);$('#tkA').value=ymd(a);$('#tkAj').value=jam(a);$('#tkErr').textContent='';
@@ -852,15 +872,16 @@ function formTarget(){
   $('#tkX').onclick=tkTutup;$('#tkS').hidden=false;
   $('#tkGo').onclick=async()=>{const go=$('#tkGo'),er=$('#tkErr');er.textContent='';
     const w=(t,j)=>new Date($(t).value+'T'+($(j).value||'00:00')),M=w('#tkM','#tkMj'),A=w('#tkA','#tkAj');
+    const nama=$('#tkN').value.trim();if(!nama){er.textContent='Isi nama target, mis. Ramadhan 2027';$('#tkN').focus();return}
     if(isNaN(M)||isNaN(A)){er.textContent='Isi waktu mulai dan berakhir';return}
     if(A-M<36e5){er.textContent='Waktu berakhir harus setelah waktu mulai';return}
     // waktu mulai yang tidak diubah dikirim persis seperti semula, supaya kemajuan bacaan tidak terhapus
     const sama=pakai&&ymd(m)===$('#tkM').value&&jam(m)===$('#tkMj').value;
     go.disabled=true;
-    try{await muatHuruf();tk=(await ib('target_simpan',{kali:+$('#tkK').value,mulai:sama?pakai.mulai:M.toISOString(),akhir:A.toISOString(),dari_awal:awal})).target;
-      tkTutup();$('#tkHi').innerHTML=kartuTarget(tk,true);$('#tkH').hidden=false;
-      if(/^#(|dasbor|sukses)$/.test(location.hash||'#'))route()}
+    try{await muatHuruf();const j=await ib('target_simpan',{id:pakai?pakai.id:undefined,nama,kali:+$('#tkK').value,mulai:sama?pakai.mulai:M.toISOString(),akhir:A.toISOString(),dari_awal:awal});tks=j.targets;
+      tkTutup();$('#tkHi').innerHTML=kartuTarget(tks.find(t=>t.id===j.id),true);$('#tkH').hidden=false;tkSegar()}
     catch(x){er.textContent=x.message}go.disabled=false}}
+const tkSegar=()=>{if(/^#(|dasbor|sukses)$/.test(location.hash||'#'))route()};
 // popup saat aplikasi dibuka: sekali setiap dibuka, tidak berulang saat pindah menu
 async function popTarget(){
   if(tkPop||!tok)return;tkPop=true;
@@ -870,20 +891,20 @@ async function popTarget(){
     if(!list.length||[...document.querySelectorAll('.sheet')].some(x=>!x.hidden)){setTimeout(buka,1500);return}
     const kecil=x=>`<p class="note" style="margin:0 0 6px;font-size:14px">${x}</p>`,besar=x=>`<div style="font-size:26px;font-weight:700;color:var(--pri);line-height:1.25">${x}</div>`,tebal=x=>`<p style="font-weight:700;font-size:18px;margin:10px 0 14px">${x}</p>`;
     const tb=(a,n)=>`<div style="display:grid;gap:10px;margin-top:16px">${a}<button type="button" class="btn" style="justify-content:center" data-tktutup>${n}</button></div>`;
-    let isi;
-    if(!tk)isi=besar('Yuk, isi target khatam dulu')+`<p class="note" style="font-size:14px;margin:10px 0 0">Tentukan berapa kali khatam serta waktu mulai dan berakhirnya. Aplikasi akan menghitung posisi yang seharusnya sudah dicapai.</p>`+tb('<button type="button" class="pbtn" data-tkset>Set target khatam</button>','Nanti');
-    else{const h=hitungT(tk);if(h.selesai||h.belum||h.lewat||!h.idx)return;
+    let isi;const tk=tkJalan();
+    if(!tks.length)isi=besar('Yuk, isi target khatam dulu')+`<p class="note" style="font-size:14px;margin:10px 0 0">Tentukan berapa kali khatam serta waktu mulai dan berakhirnya. Aplikasi akan menghitung posisi yang seharusnya sudah dicapai.</p>`+tb('<button type="button" class="pbtn" data-tkset>Set target khatam</button>','Nanti');
+    else{if(!tk)return;const h=hitungT(tk);if(h.selesai||!h.idx)return;
       const p=posDari(h.idx),anda=kecil('Bacaan Anda: '+(tk.posisi?'Surat '+esc(posTx(tk.posisi)):'belum mulai')),
-        lanjut=`<a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="${lanjutT(tk)}" data-tktutup>Lanjut baca</a>`,ke=tk.kali>1?kecil('khatam ke-'+h.khatamKe):'';
-      isi=h.selisih<0?kecil('Seharusnya saat ini sudah sampai')+besar(`Surat ${esc(namaSurat(p[0]))}<br>ayat ${p[1]}`)+ke+tebal('Ayo semangat!')+anda+tb(lanjut,'Nanti')
-        :besar('Alhamdulillah')+tebal('Bacaan Anda sudah sesuai target saat ini. Pertahankan!')+kecil(`Target saat ini: Surat ${esc(namaSurat(p[0]))} ayat ${p[1]}`)+ke+anda+tb(lanjut,'Tutup')}
+        lanjut=`<a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="${lanjutT(tk)}" data-tktutup>Lanjut baca</a>`,ke=tk.kali>1?kecil('khatam ke-'+h.khatamKe):'',nm=`<p style="margin:0 0 8px"><span class="juz">${esc(tk.nama)}</span></p>`;
+      isi=nm+(h.selisih<0?kecil('Seharusnya saat ini sudah sampai')+besar(`Surat ${esc(namaSurat(p[0]))}<br>ayat ${p[1]}`)+ke+tebal('Ayo semangat!')+anda+tb(lanjut,'Nanti')
+        :besar('Alhamdulillah')+tebal('Bacaan Anda sudah sesuai target saat ini. Pertahankan!')+kecil(`Target saat ini: Surat ${esc(namaSurat(p[0]))} ayat ${p[1]}`)+ke+anda+tb(lanjut,'Tutup'))}
     $('#tkPi').innerHTML=isi;$('#tkP').hidden=false};
   buka()}
 // aplikasi yang lama di latar belakang (30 menit lebih) dianggap dibuka lagi
 document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState==='hidden'){tkSembunyi=Date.now();return}
   if(!tok||!tkSembunyi||Date.now()-tkSembunyi<18e5||!$('#tkP').hidden)return;
-  tkSembunyi=0;try{tk=(await ib('profil')).target||null;tkPop=false;popTarget()}catch(e){}});
+  tkSembunyi=0;try{tks=(await ib('profil')).targets||[];tkPop=false;popTarget()}catch(e){}});
 
 // ================= Layar penuh (khusus halaman Al-Qur'an) =================
 // Semua HP: sembunyikan menu & bilah atas. Browser yang mendukung (Android/PC) sekalian masuk layar penuh sungguhan.
@@ -1151,14 +1172,14 @@ function nasehatHariIni(){
 // ---------- Dashboard ----------
 async function renderDasbor(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
-  const [d]=await Promise.all([ib('dashboard'),muatHuruf().catch(()=>{})]);if(rid!==routeSeq)return;tk=d.target_baca||null;
+  const [d]=await Promise.all([ib('dashboard'),muatHuruf().catch(()=>{})]);if(rid!==routeSeq)return;tks=d.targets||[];
   // Kamis malam: Al-Kahfi dicatat di tanggal Jum'at besok, ambil status centangnya
   if(new Date().getDay()===4&&malamJumat()){const J=ymd(addD(pd(d.hari_ini),1));
     const w=await ib('wirid_get',{dari:J,sampai:J}).catch(()=>null);if(rid!==routeSeq)return;
     d.wirid=[...(d.wirid||[]),...(w?.hari?.[J]||[]).filter(k=>WIRID.some(z=>z.mj&&z.k===k))]}
   const hari=pd(d.hari_ini),mulai=pd(d.pengaturan.ramadhan_mulai),keR=Math.round((mulai-hari)/864e5),hariKe=-keR+1;
   const diRamadhan=hariKe>=1&&hariKe<=30;
-  const U=d.utang,sisa=U.total-U.sudah,tkAktif=tk&&new Date(tk.mulai)<=new Date()&&new Date(tk.akhir)>new Date(),S=tkAktif?{...d.sukses,target_khatam:tk.kali}:d.sukses,B=tkAktif?{khatam:Math.floor(tk.terbaca/NA),idx:tk.terbaca%NA}:d.baca,L=d.baca_log||{},td=d.tanda;
+  const U=d.utang,sisa=U.total-U.sudah,tk=tkJalan(),tkAktif=!!tk,S=tkAktif?{...d.sukses,target_khatam:tk.kali}:d.sukses,B=tkAktif?{khatam:Math.floor(tk.terbaca/NA),idx:tk.terbaca%NA}:d.baca,L=d.baca_log||{},td=d.tanda;
   const pr=d.pr[d.hari_ini]||0;
   const seri=Array.from({length:7},(_,i)=>{const x=addD(hari,i-6);return {t:x,n:d.pr[ymd(x)]||0}});
   const dariL=i=>posLabel(i>=6236?1:i+1);
@@ -1220,7 +1241,7 @@ async function renderDasbor(){const rid=routeSeq;
   </div>
 
   <h2 class="ds">Target khatam</h2>
-  <div class="box">${kartuTarget(tk)}</div>
+  <div class="box">${daftarTarget()}</div>
 
   <h2 class="ds">5 Sukses Ramadhan ${THH(d.tahun)}</h2>
   <div class="dl">
@@ -1300,7 +1321,7 @@ async function renderSukses(){const rid=routeSeq;
   app.innerHTML='<div class="msg">Memuat…</div>';
   const inf=await getInfo(),thR=+inf.pengaturan.ramadhan_tahun||1448;if(rid!==routeSeq)return;
   const th=store.get('sth',thR);
-  const [d]=await Promise.all([ib('sukses_get',{tahun:th}),muatHuruf().catch(()=>{})]);if(rid!==routeSeq)return;tk=d.target_baca||null;const kini=th===thR;
+  const [d]=await Promise.all([ib('sukses_get',{tahun:th}),muatHuruf().catch(()=>{})]);if(rid!==routeSeq)return;tks=d.targets||[];const kini=th===thR;
   const H={};d.hari.forEach(x=>H[x.hari]=x);const T=d.target;
   const mulai=th===thR?pd(inf.pengaturan.ramadhan_mulai):null,hariIni=ymd(new Date());
   const sum=k=>d.hari.reduce((a,x)=>a+(k==='quran'?+x.quran:x[k]?1:0),0);
@@ -1318,7 +1339,7 @@ async function renderSukses(){const rid=routeSeq;
   <div class="sum">
     ${card('1. Puasa',sum('puasa'),30,'hari puasa')}
     ${card('2. Tarawih',sum('tarawih'),30,'malam tarawih')}
-    ${kini?`<div class="box" style="grid-column:1/-1"><div style="font-weight:700;margin-bottom:10px">3. Baca Qur'an</div>${kartuTarget(tk)}</div>`:`<div class="box"><b>3. Baca Qur'an</b><div class="big" style="font-size:34px;margin-top:6px">${B.khatam}<span style="font-size:.5em;color:var(--mut)"> / ${T.target_khatam} khatam</span></div>
+    ${kini?`<div class="box" style="grid-column:1/-1"><div style="font-weight:700;margin-bottom:10px">3. Baca Qur'an</div>${daftarTarget()}</div>`:`<div class="box"><b>3. Baca Qur'an</b><div class="big" style="font-size:34px;margin-top:6px">${B.khatam}<span style="font-size:.5em;color:var(--mut)"> / ${T.target_khatam} khatam</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div><small>${pct}% dari target · ${posDari(B.idx)?'batas Ramadhan: Juz '+juzDari(...posDari(B.idx)):'belum mulai dihitung'}</small>
       <small>Terakhir baca: ${posisi}</small>
       <div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pri2)"><b style="font-size:14px">Target harian</b>
