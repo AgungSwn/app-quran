@@ -823,10 +823,10 @@ function sasaranKhatam(t,mulai){
     if(i>mulai)return {akhir:i,d,tgl:new Date(mlm-1)};
     if(mlm>=akhirT)return null}
   return null}
-let tgKe=0;
+let tgKe=0,tgManual=false;
 async function isiSesuai(l,mulai){
   const ke=++tgKe,J=$('#tgSJ'),K=$('#tgSK'),radio=v=>document.querySelector('input[name=tg][value='+v+']').checked=true;
-  let ubah=false;$('#tgS').oninput=$('#tgS').onpointerdown=()=>{ubah=true};
+  let ubah=false;tgManual=false;$('#tgS').oninput=$('#tgS').onpointerdown=e=>{ubah=true;if(e.target&&(e.target.id==='tgSur'||e.target.id==='tgAy'))tgManual=true};
   const isi=(s,a)=>{$('#tgSur').value=s;$('#tgAy').max=(list.find(x=>x.nomor===s)||{}).jumlahAyat||286;$('#tgAy').value=a};
   // tanpa target khatam: tetap bisa dipilih sendiri, isian awalnya 10 ayat lagi
   const manual=teks=>{J.textContent='Sampai dengan…';K.innerHTML=teks;if(!ubah)radio('n')};
@@ -841,7 +841,7 @@ async function isiSesuai(l,mulai){
   const kini=pas?(kurang>0?Math.min(NA,mulai+kurang):0):(sk.idx>mulai?sk.idx:0);
   if(kini){
     if(!ubah){isi(...posDari(kini));radio('s')}
-    K.innerHTML=`<span><b>${esc(t.nama)}</b> · Seharusnya hari ini jam ${jamTx(new Date())} sudah sampai <b>${esc(posTx(sk.idx))}</b>, jadi kurang <b>${angka(kini-mulai)} ayat</b>.</span>`;return}
+    K.innerHTML=`<span><b>${esc(t.nama)}</b> · Seharusnya hari ini jam ${jamTx(new Date())} sudah sampai <b>${esc(posTx(sk.idx))}</b>, jadi kurang <b>${angka(kini-mulai)} ayat</b>.<br><small>Tanda jingga ikut maju mengikuti waktu selama Anda membaca.</small></span>`;return}
   // bacaan sudah melewati posisi seharusnya: tawarkan jatah sampai akhir hari ini / besok
   const x=sasaranKhatam(t,mulai);
   const lebih=pas?-kurang:0,info=`Seharusnya hari ini jam ${jamTx(new Date())} sudah sampai ${esc(posTx(sk.idx))}. Alhamdulillah, bacaan Anda sudah sesuai target${lebih>0?` (lebih ${angka(lebih)} ayat)`:''}.`;
@@ -861,12 +861,23 @@ function bukaTarget(l){
     const m=document.querySelector('input[name=tg]:checked').value;let akhir=0;
     if(m==='n'){const n=parseInt($('#tgN').value,10);if(!(n>=1)){$('#tgErr').textContent='Isi jumlah ayat';return}akhir=Math.min(6236,mulai+n)}
     if(m==='s'){akhir=gIdx(+$('#tgSur').value,Math.max(1,parseInt($('#tgAy').value,10)||1));if(akhir<=mulai){$('#tgErr').textContent='Pilih ayat setelah posisi sekarang';return}}
-    store.set('tgt',akhir?{mulai,akhir,baca:mulai}:null);store.set('tgtTanda',akhir);$('#tgS').hidden=true;
+    const tkI=m==='s'&&!tgManual&&tkJalan();
+    store.set('tgt',akhir?{mulai,akhir,baca:mulai,...(tkI?{ikut:tkI.id}:{})}:null);store.set('tgtTanda',akhir);$('#tgS').hidden=true;
     const nx=posDari(Math.min(6236,mulai+1))||[l.no,l.ayat];
     if(location.hash==='#'+nx[0]+'-'+nx[1])route();else location.hash=nx[0]+'-'+nx[1];
   };
 }
 let tgObs=null;
+// target "Sesuai target khatam" yang tidak diubah sendiri: tanda jingga ikut maju mengikuti posisi seharusnya saat ini
+let tgIkutT=0;
+function tgIkut(){
+  const t=store.get('tgt',null);if(!t||!t.ikut)return;
+  if(!hurufK){muatHuruf().then(tgIkut).catch(()=>{});return}
+  const tk=tks.find(x=>x.id===t.ikut);if(!tk||new Date(tk.akhir)<=Date.now())return;
+  const sk=hitungT(tk),kurang=sk.harus-tk.terbaca,idx=kurang>0?Math.min(NA,tk.posisi+kurang):0;
+  if(idx>t.akhir){t.akhir=idx;store.set('tgt',t);store.set('tgtTanda',idx);batasUpdate();tgChip();
+    if(tgObs){const p=posDari(idx);if(p&&cur&&p[0]===cur.nomor)tgAmati()}}}
+setInterval(()=>{if(Date.now()-tgIkutT>=30000&&/^#\d/.test(location.hash)){tgIkutT=Date.now();tgIkut()}},5000);
 function tgChip(){
   const t=store.get('tgt',null),c=$('#tgC');
   if(!t||!/^#\d/.test(location.hash)){c.hidden=true;return}
@@ -886,7 +897,7 @@ function tgCek(){
   if(y<=batasAtas()+28+baris*.75||mentok)tgSelesai(t)}
 let tgRaf=0;addEventListener('scroll',()=>{if(!tgRaf)tgRaf=requestAnimationFrame(()=>{tgRaf=0;tgCek()})},{passive:true});
 function tgAmati(){
-  tgGerak=Date.now()+2500;
+  tgGerak=Date.now()+2500;tgIkutT=0;
   if(tgObs){tgObs.disconnect();tgObs=null}
   tgChip();const t=store.get('tgt',null);app.style.paddingBottom=t?'100vh':'';if(!t||!cur)return;
   // ayat batasnya sudah terbaca lalu langsung pindah ke surat berikutnya
