@@ -334,6 +334,10 @@ body.fokus main{padding-top:calc(max(8px,env(safe-area-inset-top)) + 64px)!impor
 .batas .mark text,.sasaran .mark text{fill:#fff;font-size:30px}
 .mushaf{font-family:var(--af);direction:rtl;text-align:justify;text-align-last:right;font-size:var(--fs,40px);line-height:2.5;color:var(--tinta);-webkit-text-stroke:var(--tb,0) currentColor;paint-order:stroke fill;padding:10px 0 4px;scroll-margin-top:130px}
 .nb{white-space:nowrap}
+.mw{position:relative;display:inline-block}
+.mw[data-l]::after{content:attr(data-l);position:absolute;top:calc(100% - 2px);left:50%;transform:translateX(-50%);font:700 11px/1.2 Poppins,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;direction:ltr;pointer-events:none}
+.batas .mw[data-l]::after{color:light-dark(#0b7a43,#5fd39a)}
+.sasaran .mw[data-l]::after{color:var(--sasaran)}
 .ma{border-radius:10px;transition:background .3s;scroll-margin-top:140px}
 .ma.hl{background:var(--pri2)}
 .mk{border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit;line-height:1;vertical-align:middle;border-radius:50%}
@@ -523,7 +527,10 @@ let fabOff=false;
 // tanda ayat yang diberi warna & ornamen khusus, masing-masing hanya satu ayat:
 // .batas (hijau) = batas akhir baca, ikut pindah saat ayat lain ditandai; .sasaran (jingga) = ayat akhir target baca yang dipilih
 function hiasAyat(kelas,orn,el){
-  const hias=(x,ya)=>{x.classList.toggle(kelas,ya);const u=x.querySelector('.mark use');if(u)u.setAttribute('href',ya?orn:'#orn')};
+  const lbl={batas:'Awal',sasaran:'Akhir'}[kelas];
+  const hias=(x,ya)=>{x.classList.toggle(kelas,ya);const u=x.querySelector('.mark use');if(u)u.setAttribute('href',ya?orn:'#orn');
+    // tulisan kecil di bawah tanda ayat: hijau = Awal, jingga = Akhir
+    const w=x.querySelector('.mw');if(w){if(ya)w.dataset.l=lbl;else if(w.dataset.l===lbl)delete w.dataset.l}};
   app.querySelectorAll('.'+kelas).forEach(x=>{if(x!==el)hias(x,false)});
   if(el)hias(el,true);
 }
@@ -595,7 +602,7 @@ function juzUpdate(){const el=$('#juz'),hj=$('#hJuz');if(!cur||nav.hidden||!/^#\
 let juzRaf=0;addEventListener('scroll',()=>{if(!juzRaf)juzRaf=requestAnimationFrame(()=>{juzRaf=0;juzUpdate()})},{passive:true});
 // kata terakhir ayat + tanda ayat dibungkus jadi satu, supaya tanda ayat tidak turun sendirian ke baris berikutnya
 function ekor(t,tanda){const k=kataArab(t),akhir=k.pop();
-  return k.map(x=>x+SPASI).join('')+'<span class="nb">'+akhir+'\u00a0'+tanda+'</span>'}
+  return k.map(x=>x+SPASI).join('')+'<span class="nb">'+akhir+'\u00a0<span class="mw">'+tanda+'</span></span>'}
 // Chrome bisa salah memotong baris huruf LPMQ: huruf di awal baris hilang dan huruf di akhir baris dobel (mis. 40:10).
 // Karena itu spasi antarkata dipisah dari teksnya (.sj), dan tanda waqaf yang ditulis setelah spasi ditempel ke kata sebelumnya.
 // Nun wiqayah (U+06E8) milik kata sesudahnya, jadi kedua katanya tidak dipisah.
