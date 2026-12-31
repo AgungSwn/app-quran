@@ -936,14 +936,17 @@ const angka=n=>n.toLocaleString('id-ID',{maximumFractionDigits:n<100?1:0});
 const jamTx=d=>dua(d.getHours())+'.'+dua(d.getMinutes());
 const waktuTx=d=>d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear()+' '+dua(d.getHours())+'.'+dua(d.getMinutes());
 const posTx=i=>{const p=posDari(i);return p?namaSurat(p[0])+' ayat '+p[1]:'Belum mulai'};
+// khatam = sampai akhir (An-Nas). Target yang dimulai di tengah: khatam pertama cukup sampai An-Nas,
+// khatam berikutnya penuh dari Al-Fatihah sampai An-Nas.
+const totAyatT=t=>(NA-t.awal%NA)+(t.kali-1)*NA;
 function hitungT(t,kini=Date.now()){
-  const m=+new Date(t.mulai),a=+new Date(t.akhir),tot=hurufK[NA],semua=t.kali*tot,f=Math.max(0,Math.min(1,(kini-m)/(a-m)));
+  const m=+new Date(t.mulai),a=+new Date(t.akhir),tot=hurufK[NA],aw=t.awal%NA,semua=(tot-hurufK[aw])+(t.kali-1)*tot,totA=totAyatT(t),f=Math.max(0,Math.min(1,(kini-m)/(a-m)));
   // posisi seharusnya: maju f bagian dari seluruh huruf, dihitung dari titik awal
-  const x=hurufK[t.awal]+f*semua+1e-6,q=Math.floor(x/tot),r=x-q*tot;let lo=0,hi=NA;
+  const x=hurufK[aw]+f*semua+1e-6,q=Math.floor(x/tot),r=x-q*tot;let lo=0,hi=NA;
   while(lo<hi){const c=(lo+hi+1)>>1;if(hurufK[c]<=r)lo=c;else hi=c-1}
-  const harus=Math.max(0,Math.min(t.kali*NA,f>=1?t.kali*NA:q*NA+lo-t.awal));
+  const harus=Math.max(0,Math.min(totA,f>=1?totA:q*NA+lo-aw));
   return {menit:semua/((a-m)/6e4),hari:(a-m)/864e5,semua,harus,idx:harus?(t.awal+harus-1)%NA+1:0,selisih:t.terbaca-harus,
-    khatamKe:harus?Math.floor((harus-1)/NA)+1:1,selesai:t.terbaca>=t.kali*NA,belum:kini<m,lewat:kini>=a}}
+    totA,khatamKe:harus?Math.floor((aw+harus-1)/NA)+1:1,selesai:t.terbaca>=totA,belum:kini<m,lewat:kini>=a}}
 const lanjutT=t=>'#'+(t.posisi?berikut(...posDari(t.posisi)):[1,1]).join('-');
 // label "Ada yang baru" di tombol Set target, hilang sendiri setelah 31 Januari 2027
 const adaBaru=()=>Date.now()<+new Date('2027-02-01T00:00:00+07:00');
@@ -955,16 +958,16 @@ function daftarTarget(){
   // urutan: sedang berjalan, akan datang, lalu yang sudah berakhir (terbaru dulu)
   const n=Date.now(),kel=t=>new Date(t.akhir)<=n?2:new Date(t.mulai)>n?1:0;
   const urut=[...tks].sort((a,b)=>kel(a)-kel(b)||(kel(a)===2?new Date(b.akhir)-new Date(a.akhir):new Date(a.mulai)-new Date(b.mulai)));
-  return urut.map((t,i)=>{const k=kel(t),st=t.terbaca>=t.kali*NA?'Tercapai':k===0?'Sedang berjalan':k===1?'Mulai '+waktuTx(new Date(t.mulai)):'Sudah berakhir';
+  return urut.map((t,i)=>{const k=kel(t),st=t.terbaca>=totAyatT(t)?'Tercapai':k===0?'Sedang berjalan':k===1?'Mulai '+waktuTx(new Date(t.mulai)):'Sudah berakhir';
     return `<details class="tkd"${i===0&&k<2?' open':''}><summary><span><b>${esc(t.nama)}</b><small>${t.kali}× khatam · ${st}</small></span></summary>${kartuTarget(t,false,true)}</details>`}).join('')
     +`<div class="tka" style="border-top:1px solid var(--line);padding-top:22px;margin-top:0">${tblTarget('sbtn lebar','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Tambah target')}</div>`}
 function kartuTarget(t,tutup=false,tanpaNama=false){
   if(!hurufK)return `<b>${esc(t.nama)}</b><p class="note">Hitungan gagal dimuat. Periksa koneksi internet lalu muat ulang.</p>`;
   const h=hitungT(t),hr=Math.floor(h.hari+1e-6),jm=Math.round((h.hari-hr)*24),lama=[hr?hr+' hari':'',jm>0?jm+' jam':''].filter(Boolean).join(' ');
-  const pct=Math.min(100,Math.round(t.terbaca/(t.kali*NA)*100));
-  return `${tanpaNama?'':`<b style="font-size:18px">${esc(t.nama)}</b>`}<p class="note" style="margin:2px 0 12px">${tanpaNama?'':t.kali+'× khatam · '}${waktuTx(new Date(t.mulai))} sampai ${waktuTx(new Date(t.akhir))} · ${lama}</p>
+  const pct=Math.min(100,Math.round(t.terbaca/h.totA*100));
+  return `${tanpaNama?'':`<b style="font-size:18px">${esc(t.nama)}</b>`}<p class="note" style="margin:2px 0 12px">${tanpaNama?'':t.kali+'× khatam · '}${waktuTx(new Date(t.mulai))} sampai ${waktuTx(new Date(t.akhir))} · ${lama}${t.awal%NA?`<br>Mulai ${esc(posTx(t.awal%NA+1))} sampai An-Nas${t.kali>1?`, lalu ${t.kali-1}× lagi dari Al-Fatihah sampai An-Nas`:''} · ${angka(h.totA)} ayat`:''}</p>
   <div class="big">${angka(h.menit)}</div><div style="font-weight:600;margin-top:4px">huruf per menit</div>
-  <div class="tkr"><span>Per jam</span><b>± ${angka(h.menit*60)} huruf</b>${h.hari>=1?`<span>Per hari</span><b>± ${angka(h.menit*1440)} huruf</b><span>Setara per hari</span><b>${angka(t.kali*30/h.hari)} juz · ± ${angka(Math.ceil(t.kali*NA/h.hari))} ayat</b>`:''}</div>
+  <div class="tkr"><span>Per jam</span><b>± ${angka(h.menit*60)} huruf</b>${h.hari>=1?`<span>Per hari</span><b>± ${angka(h.menit*1440)} huruf</b><span>Setara per hari</span><b>${angka(h.totA/NA*30/h.hari)} juz · ± ${angka(Math.ceil(h.totA/h.hari))} ayat</b>`:''}</div>
   <div class="bar" style="margin-top:14px"><i style="width:${pct}%"></i></div><p class="note" style="margin:0">${pct}% dari target sudah dibaca</p>
   ${h.selesai?`<p style="margin:12px 0 0;font-weight:700;color:var(--pri)">Alhamdulillah, target ${t.kali}× khatam sudah tercapai.</p>`
    :h.belum?`<p class="note" style="margin:12px 0 0">Hitungan dimulai ${waktuTx(new Date(t.mulai))}.</p>`
@@ -988,7 +991,7 @@ function formTarget(pakai){
   $('#tkM').value=ymd(m);$('#tkMj').value=jam(m);$('#tkA').value=ymd(a);$('#tkAj').value=jam(a);$('#tkErr').textContent='';
   const l=store.get('last',null);let awal=pakai?pakai.dari_awal:true;
   const seg=()=>{document.querySelectorAll('[data-tk]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tk==='1')===awal));
-    $('#tkKet').textContent=awal?'':l?`Terakhir: ${namaSurat(l.no)} ayat ${l.ayat}`:'Belum ada tanda baca, jadi dihitung dari Al-Fatihah.'};seg();
+    $('#tkKet').textContent=awal?'':l?`Terakhir: ${namaSurat(l.no)} ayat ${l.ayat}. Khatam pertama cukup sampai An-Nas; khatam berikutnya dari Al-Fatihah sampai An-Nas.`:'Belum ada tanda baca, jadi dihitung dari Al-Fatihah.'};seg();
   document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{awal=b.dataset.tk==='1';seg()});
   $('#tkX').onclick=tkTutup;$('#tkS').hidden=false;
   $('#tkGo').onclick=async()=>{const go=$('#tkGo'),er=$('#tkErr');er.textContent='';
