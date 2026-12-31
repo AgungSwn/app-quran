@@ -836,10 +836,18 @@ async function isiSesuai(l,mulai){
   if(ke!==tgKe)return;
   const t=tkJalan();
   if(!t)return manual('Belum ada target khatam yang berjalan. <button type="button" class="tlink" data-tkset>Set target khatam</button>');
+  // patokan sama dengan Dashboard: posisi yang seharusnya sudah tercapai SAAT INI
+  const sk=hitungT(t),pas=(t.awal+t.terbaca)%NA===mulai,kurang=sk.harus-t.terbaca;
+  const kini=pas?(kurang>0?Math.min(NA,mulai+kurang):0):(sk.idx>mulai?sk.idx:0);
+  if(kini){
+    if(!ubah){isi(...posDari(kini));radio('s')}
+    K.innerHTML=`<span><b>${esc(t.nama)}</b> · Seharusnya hari ini jam ${jamTx(new Date())} sudah sampai <b>${esc(posTx(sk.idx))}</b>, jadi kurang <b>${angka(kini-mulai)} ayat</b>.</span>`;return}
+  // bacaan sudah melewati posisi seharusnya: tawarkan jatah sampai akhir hari ini / besok
   const x=sasaranKhatam(t,mulai);
-  if(!x)return manual('Alhamdulillah, bacaan sudah memenuhi target '+esc(t.nama)+'.');
+  const lebih=pas?-kurang:0,info=`Seharusnya hari ini jam ${jamTx(new Date())} sudah sampai ${esc(posTx(sk.idx))}. Alhamdulillah, bacaan Anda sudah sesuai target${lebih>0?` (lebih ${angka(lebih)} ayat)`:''}.`;
+  if(!x)return manual(info);
   if(!ubah){isi(...posDari(x.akhir));radio('s')}
-  K.innerHTML=`<span><b>${esc(t.nama)}</b> · target sampai akhir ${x.d===0?'hari ini':x.d===1?'besok':fmt(x.tgl)}, ${angka(x.akhir-mulai)} ayat lagi${x.d?'. Target hari ini sudah tercapai.':''}</span>`}
+  K.innerHTML=`<span><b>${esc(t.nama)}</b> · ${info} Lanjut sampai jatah akhir ${x.d===0?'hari ini':x.d===1?'besok':fmt(x.tgl)}: ${esc(posTx(x.akhir))}, ${angka(x.akhir-mulai)} ayat lagi.</span>`}
 function bukaTarget(l){
   const mulai=gIdx(l.no,l.ayat)%NA; // selesai An-Nas = mulai lagi dari Al-Fatihah
   {const [s,a]=berikut(l.no,l.ayat);$('#tgFrom').textContent='Mulai dari QS '+namaSurat(s)+' ayat '+a+'.'}
@@ -907,6 +915,7 @@ const NA=6236;let tks=[],hurufK=null,tkPop=false,tkSembunyi=0;
 async function muatHuruf(){if(hurufK)return;const d=await getJSON(API+'/surat?huruf=1').catch(()=>{throw new Error('Gagal memuat data huruf, coba lagi')});
   const k=[0];d.forEach(n=>k.push(k[k.length-1]+n));if(k.length!==NA+1)throw new Error('Data huruf tidak lengkap');hurufK=k}
 const angka=n=>n.toLocaleString('id-ID',{maximumFractionDigits:n<100?1:0});
+const jamTx=d=>dua(d.getHours())+'.'+dua(d.getMinutes());
 const waktuTx=d=>d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear()+' '+dua(d.getHours())+'.'+dua(d.getMinutes());
 const posTx=i=>{const p=posDari(i);return p?namaSurat(p[0])+' ayat '+p[1]:'Belum mulai'};
 function hitungT(t,kini=Date.now()){
@@ -941,8 +950,8 @@ function kartuTarget(t,tutup=false,tanpaNama=false){
   <div class="bar" style="margin-top:14px"><i style="width:${pct}%"></i></div><p class="note" style="margin:0">${pct}% dari target sudah dibaca</p>
   ${h.selesai?`<p style="margin:12px 0 0;font-weight:700;color:var(--pri)">Alhamdulillah, target ${t.kali}× khatam sudah tercapai.</p>`
    :h.belum?`<p class="note" style="margin:12px 0 0">Hitungan dimulai ${waktuTx(new Date(t.mulai))}.</p>`
-   :`<div class="tkr"><span>${h.lewat?'Masa target':'Seharusnya'}</span><b>${h.lewat?'sudah berakhir':h.idx?esc(posTx(h.idx))+(t.kali>1?` <small style="font-weight:400">(khatam ke-${h.khatamKe})</small>`:''):'baru dimulai'}</b><span>Bacaan Anda</span><b>${esc(posTx(t.posisi))}</b>
-    <span>Selisih</span><b style="color:var(--pri)">${h.selisih<0?`kurang ${angka(-h.selisih)} ayat`:h.selisih?`lebih ${angka(h.selisih)} ayat`:'tepat sesuai target'}</b></div>`}
+   :`<div class="tkr"><span>${h.lewat?'Masa target':`Seharusnya hari ini jam ${jamTx(new Date())}`}</span><b>${h.lewat?'sudah berakhir':h.idx?esc(posTx(h.idx))+(t.kali>1?` <small style="font-weight:400">(khatam ke-${h.khatamKe})</small>`:''):'baru dimulai'}</b><span>Bacaan Anda</span><b>${esc(posTx(t.posisi))}</b>
+    <span>Jadi</span><b style="color:var(--pri)">${h.selisih<0?`kurang ${angka(-h.selisih)} ayat`:h.selisih?`lebih ${angka(h.selisih)} ayat`:'tepat sesuai target'}</b></div>`}
   <div class="tka">${h.selesai||h.lewat||h.belum?'':`<a class="pbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="${lanjutT(t)}" data-tktutup>Lanjut baca</a>`}<button type="button" class="sbtn" data-tkset="${t.id}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Ubah target</button>${tutup?'<button type="button" class="btn" data-tktutup>Tutup</button>':''}</div>`}
 const tkTutup=()=>['tgS','tkS','tkH','tkP'].forEach(i=>$('#'+i).hidden=true);
 document.addEventListener('click',e=>{const st=e.target.closest('[data-tkset]');if(st){tkTutup();formTarget(tks.find(t=>t.id===+st.dataset.tkset)||null)}else if(e.target.closest('[data-tktutup]'))tkTutup()});
@@ -1035,9 +1044,9 @@ async function popTarget(){
     else if(h&&!h.selesai){ // h.idx 0 = target baru saja dimulai, belum ada ayat yang seharusnya tercapai
       const p=h.idx?posDari(h.idx):null,anda=kecil('Bacaan Anda: '+(tk.posisi?'Surat '+esc(posTx(tk.posisi)):'belum mulai')),
         lanjut=`<a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="${lanjutT(tk)}" data-tktutup>Lanjut baca</a>`,ke=tk.kali>1?kecil('khatam ke-'+h.khatamKe):'';
-      satu=`<p style="margin:0 0 8px"><span class="juz">${esc(tk.nama)}</span></p>`+(h.selisih<0?kecil('Seharusnya saat ini sudah sampai')+besar(`Surat ${esc(namaSurat(p[0]))}<br>ayat ${p[1]}`)+ke+tebal('Ayo semangat!')
+      satu=`<p style="margin:0 0 8px"><span class="juz">${esc(tk.nama)}</span></p>`+(h.selisih<0?kecil(`Seharusnya hari ini jam ${jamTx(new Date())} sudah sampai`)+besar(`Surat ${esc(namaSurat(p[0]))}<br>ayat ${p[1]}`)+ke+tebal(`Jadi kurang ${angka(-h.selisih)} ayat. Ayo semangat!`)
         :!p&&!h.selisih?besar('Target baru dimulai')+tebal('Ayo semangat!')
-        :besar('Alhamdulillah')+tebal(`Bacaan Anda sudah ${h.selisih?'melewati':'sesuai'} target saat ini. Pertahankan!`)+kecil('Target saat ini: '+(p?`Surat ${esc(namaSurat(p[0]))} ayat ${p[1]}`:'baru dimulai'))+(p?ke:''))+anda+tb(lanjut+ke2)}
+        :besar('Alhamdulillah')+tebal(`Bacaan Anda sudah ${h.selisih?'melewati':'sesuai'} target saat ini. Pertahankan!`)+kecil(`Seharusnya hari ini jam ${jamTx(new Date())}: `+(p?`Surat ${esc(namaSurat(p[0]))} ayat ${p[1]}`:'baru dimulai')+(h.selisih>0?` · lebih ${angka(h.selisih)} ayat`:''))+(p?ke:''))+anda+tb(lanjut+ke2)}
     // halaman 2: Ramadhan & ibadah terdekat (selalu ada)
     const dua2=halIngat(new Date(),peng)+tb('<button type="button" class="pbtn" data-tktutup>Tutup</button>'+(satu?'<button type="button" class="btn" style="justify-content:center" data-hal="0">‹ Kembali</button>':''));
     const hal=satu?[satu,dua2]:[dua2],P=$('#tkPi');
