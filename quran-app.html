@@ -875,6 +875,8 @@ function bukaTarget(l){
   };
 }
 let tgObs=null;
+// halaman Bacaan Harian (#67-1-30, #2-255-255) bukan bagian dari target baca Al-Qur'an
+const diBacaanH=()=>/^#\d{1,3}-\d{1,3}-\d{1,3}$/.test(location.hash);
 // target "Sesuai target khatam" yang tidak diubah sendiri: tanda jingga ikut maju mengikuti posisi seharusnya saat ini
 let tgIkutT=0;
 function tgIkut(){
@@ -887,7 +889,7 @@ function tgIkut(){
 setInterval(()=>{if(Date.now()-tgIkutT>=30000&&/^#\d/.test(location.hash)){tgIkutT=Date.now();tgIkut()}},5000);
 function tgChip(){
   const t=store.get('tgt',null),c=$('#tgC');
-  if(!t||!/^#\d/.test(location.hash)){c.hidden=true;return}
+  if(!t||!/^#\d/.test(location.hash)||diBacaanH()){c.hidden=true;return}
   const tot=t.akhir-t.mulai,sdh=Math.max(0,t.baca-t.mulai);
   c.hidden=false;$('#tgCTx').textContent=`Target: ${sdh}/${tot} ayat`;$('#tgCBar').style.width=Math.round(sdh/tot*100)+'%';
 }
@@ -897,7 +899,7 @@ function tgChip(){
 let tgGerak=0; // sejak kapan gulirannya dianggap dari pembaca, bukan dari keAyatRapi (2 detik)
 ['wheel','touchmove','keydown','pointerdown'].forEach(k=>addEventListener(k,()=>{tgGerak=0},{passive:true}));
 function tgCek(){
-  const t=store.get('tgt',null);if(!t||!cur||!$('#tgS').hidden||Date.now()<tgGerak)return;
+  const t=store.get('tgt',null);if(!t||!cur||diBacaanH()||!$('#tgS').hidden||Date.now()<tgGerak)return;
   const p=posDari(t.akhir),m=p&&p[0]===cur.nomor&&app.querySelector('#a'+p[1]+' .mark');if(!m)return;
   const r=m.getBoundingClientRect(),y=(r.top+r.bottom)/2,baris=parseFloat(getComputedStyle(m.closest('.arab,.mushaf')).lineHeight)||r.height*1.5;
   const mentok=scrollY+innerHeight>=document.documentElement.scrollHeight-4&&r.bottom<innerHeight;
@@ -906,7 +908,7 @@ let tgRaf=0;addEventListener('scroll',()=>{if(!tgRaf)tgRaf=requestAnimationFrame
 function tgAmati(){
   tgGerak=Date.now()+2500;tgIkutT=0;
   if(tgObs){tgObs.disconnect();tgObs=null}
-  tgChip();const t=store.get('tgt',null);app.style.paddingBottom=t?'100vh':'';if(!t||!cur)return;
+  tgChip();const t=diBacaanH()?null:store.get('tgt',null);app.style.paddingBottom=t?'100vh':'';if(!t||!cur)return;
   // ayat batasnya sudah terbaca lalu langsung pindah ke surat berikutnya
   if(t.baca>=t.akhir&&gIdx(cur.nomor,1)>t.akhir){app.style.paddingBottom='';tgSelesai(t);return}
   tgObs=new IntersectionObserver(es=>{
@@ -1690,7 +1692,7 @@ async function route(){
   syncTanda();
   getInfo().then(i=>{const a=document.querySelector('#tabs a[data-t="sodaqoh"]');if(a)a.hidden=i.pengaturan.sodaqoh_aktif==='0'}).catch(()=>{});
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===(grupH?'harian':grupL?'lain':tab)));
-  wFabUpdate(m);fabUpdate();tgChip();
+  wFabUpdate(m);fabUpdate();tgChip();if(!m)app.style.paddingBottom='';
   try{
     if(tab!=='quran'){nav.hidden=true;scrollTo(0,0);document.title={dasbor:'Dashboard',bacaan:'Bacaan Harian',dhuha:'Sholat Dhuha',karakter:'29 Karakter Luhur',doakes:'Doa Keselamatan dan Pengayoman',utang:'Utang Puasa',sukses:'5 Sukses',pr:'PR Harian',tahajud:'Tahajud',sodaqoh:'Sodaqoh'}[tab]+' — Kegiatan Rutin Jama\'ah';
       await ({dasbor:renderDasbor,bacaan:renderBacaan,dhuha:renderDhuha,karakter:renderKarakter,doakes:renderDoakes,utang:renderUtang,sukses:renderSukses,pr:renderPR,tahajud:renderTahajud,sodaqoh:renderSodaqoh})[tab]();}
